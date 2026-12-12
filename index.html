@@ -475,58 +475,72 @@
                     <div id="stickerPickerGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 pb-1"></div>
                 </div>
 
-                <!-- Panel 2: 7 Pixel Filters -->
+                <!-- Panel 2: 7 Pixel Filters (Visual Preview Grid) -->
                 <div id="edPanel-filter" class="hidden">
-                    <div id="editorFilterGrid" class="flex gap-1.5 overflow-x-auto pb-1 hide-scrollbar sm:grid sm:grid-cols-4"></div>
+                    <div id="editorFilterGrid" class="grid grid-cols-4 gap-2 pb-1"></div>
                 </div>
 
-                <!-- Panel 3: 5 IKEA Shark Frame Themes -->
+                <!-- Panel 3: 5 IKEA Shark Frame Themes (Visual Mini Poster Grid) -->
                 <div id="edPanel-theme" class="hidden">
-                    <div id="editorThemeGrid" class="flex gap-1.5 overflow-x-auto pb-1 hide-scrollbar sm:grid sm:grid-cols-3"></div>
+                    <div id="editorThemeGrid" class="grid grid-cols-5 gap-1.5 sm:gap-2 pb-1"></div>
                 </div>
 
-                <!-- Panel 4: Editable IKEA Price Tag -->
-                <div id="edPanel-price" class="hidden space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-600">顯示喺底部嘅價錢牌文字</span>
-                        <label class="flex items-center gap-1.5 text-xs font-black cursor-pointer text-ikeaBlue">
-                            <input type="checkbox" id="togglePriceTag" checked onchange="renderEditorCanvas(true)" class="w-4 h-4 accent-pink-500">
-                            <span>顯示價錢牌</span>
+                <!-- Panel 4: Redesigned IKEA Hanging Price Tag Customizer -->
+                <div id="edPanel-price" class="hidden space-y-2 pb-1">
+                    <!-- Top Row: IKEA Tag Style Toggle Card -->
+                    <div class="flex items-center justify-between bg-white/85 border border-ikeaBlue/12 rounded-2xl px-3 py-2 shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-ikeaYellow text-ikeaBlue font-black text-sm flex items-center justify-center shadow-inner">🏷️</span>
+                            <div class="leading-tight">
+                                <div class="text-xs font-black text-ikeaBlue">顯示 IKEA 鯊魚吊牌</div>
+                                <div class="text-[10px] font-bold text-slate-500">自訂價錢、名稱與簡介</div>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="togglePriceTag" checked onchange="onPriceTagToggleChange()" class="sr-only peer">
+                            <div class="w-11 h-6 rounded-full bg-slate-300 peer-checked:bg-gradient-to-r peer-checked:from-[#FF4D9D] peer-checked:to-[#FF79B7] transition-all after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-all peer-checked:after:translate-x-5"></div>
                         </label>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">貨幣</label>
-                            <select id="inputCurrency" onchange="renderEditorCanvas(true)" class="w-full px-2 py-1.5 rounded-xl border border-ikeaBlue/20 font-black text-xs bg-white/90 text-ikeaBlue">
-                                <option value="HK$">HK$</option>
-                                <option value="NT$">NT$</option>
-                                <option value="US$">US$</option>
-                                <option value="¥">¥</option>
-                                <option value="€">€</option>
-                            </select>
-                        </div>
-                        <div class="col-span-2">
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">自訂價錢</label>
-                            <input type="text" id="inputPrice" value="149.90" maxlength="10" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border border-ikeaBlue/20 focus:border-pink-400 outline-none font-black text-sm bg-white/90 text-ikeaBlue">
-                        </div>
-                    </div>
+                    <!-- Mini IKEA Tag Editor Card (White Top + Yellow Quick Bar) -->
+                    <div id="priceTagFieldsWrap" class="rounded-2xl overflow-hidden border border-ikeaBlue/15 bg-white/92 shadow-sm transition-opacity">
+                        <!-- White Tag Info Section -->
+                        <div class="p-2.5 space-y-2">
+                            <!-- Currency Segmented Pills + Big Price Input -->
+                            <div class="flex items-center gap-2">
+                                <input type="hidden" id="inputCurrency" value="HK$">
+                                <div id="currencyPillGroup" class="flex items-center bg-slate-100/90 p-0.5 rounded-xl border border-slate-200/80 shrink-0">
+                                    <button type="button" onclick="setCurrency('HK$')" data-cur="HK$" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black bg-ikeaBlue text-ikeaYellow shadow-sm transition-all">HK$</button>
+                                    <button type="button" onclick="setCurrency('$')" data-cur="$" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black text-slate-600 transition-all">$</button>
+                                    <button type="button" onclick="setCurrency('NT$')" data-cur="NT$" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black text-slate-600 transition-all">NT$</button>
+                                    <button type="button" onclick="setCurrency('¥')" data-cur="¥" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black text-slate-600 transition-all">¥</button>
+                                </div>
+                                <input type="text" id="inputPrice" value="149.90" maxlength="10" placeholder="輸入價錢" oninput="renderEditorCanvas(true)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border-2 border-ikeaBlue/20 focus:border-[#FF4D9D] outline-none font-black text-base text-charcoal bg-sky-50/40 text-right tracking-tight">
+                            </div>
 
-                    <div class="flex flex-wrap gap-1.5">
-                        <button onclick="setQuickPrice('149.90')" class="px-3 py-1 rounded-full bg-ikeaYellow text-ikeaBlue text-xs font-black shadow-sm">149.90</button>
-                        <button onclick="setQuickPrice('520')" class="px-3 py-1 rounded-full bg-ikeaYellow text-ikeaBlue text-xs font-black shadow-sm">520</button>
-                        <button onclick="setQuickPrice('9999')" class="px-3 py-1 rounded-full bg-ikeaYellow text-ikeaBlue text-xs font-black shadow-sm">9999</button>
-                        <button onclick="setQuickPrice('無價')" class="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-xs font-black shadow-sm">無價</button>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">產品名稱</label>
-                            <input type="text" id="inputTitle" value="Shaku 限量版" maxlength="18" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border border-ikeaBlue/20 focus:border-pink-400 outline-none font-bold text-xs bg-white/90 text-charcoal">
+                            <!-- Title & Subtitle Pill Inputs -->
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 focus-within:border-[#FF4D9D]">
+                                    <span class="text-xs shrink-0">✨</span>
+                                    <input type="text" id="inputTitle" value="Shaku 限量版" maxlength="18" placeholder="產品名稱" oninput="renderEditorCanvas(true)" class="w-full min-w-0 bg-transparent outline-none font-black text-xs text-charcoal">
+                                </div>
+                                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 focus-within:border-[#FF4D9D]">
+                                    <span class="text-xs shrink-0">💬</span>
+                                    <input type="text" id="inputSubtitle" value="全場最可愛 · 鯊魚認證!" maxlength="24" placeholder="點列簡介" oninput="renderEditorCanvas(true)" class="w-full min-w-0 bg-transparent outline-none font-bold text-xs text-charcoal">
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">搞笑副標題</label>
-                            <input type="text" id="inputSubtitle" value="全場最可愛 · 鯊魚認證!" maxlength="24" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border border-ikeaBlue/20 focus:border-pink-400 outline-none font-bold text-xs bg-white/90 text-charcoal">
+
+                        <!-- IKEA Yellow Quick Price Strip -->
+                        <div class="bg-[#FFDB00]/90 px-2.5 py-1.5 flex items-center justify-between gap-1.5 border-t border-ikeaBlue/10">
+                            <span class="text-[10px] font-black text-ikeaBlue shrink-0">⚡ 快捷價</span>
+                            <div class="flex items-center gap-1 overflow-x-auto hide-scrollbar">
+                                <button type="button" onclick="setQuickPrice('149.90')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/90 hover:bg-white text-ikeaBlue text-[11px] font-black shadow-sm active:scale-95">149.90</button>
+                                <button type="button" onclick="setQuickPrice('520.00')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/90 hover:bg-white text-ikeaBlue text-[11px] font-black shadow-sm active:scale-95">520.00</button>
+                                <button type="button" onclick="setQuickPrice('088.88')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/90 hover:bg-white text-ikeaBlue text-[11px] font-black shadow-sm active:scale-95">088.88</button>
+                                <button type="button" onclick="setQuickPrice('9999')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/90 hover:bg-white text-ikeaBlue text-[11px] font-black shadow-sm active:scale-95">9999</button>
+                                <button type="button" onclick="setQuickPrice('無價')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-[11px] font-black shadow-sm active:scale-95">無價 💖</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -609,9 +623,9 @@
     <script src="js/pose-coach.js?v=20261212p"></script>
     <script src="js/stickers.js?v=20261212p"></script>
     <script src="js/ar-headgear.js?v=20261212p"></script>
-    <script src="js/filters-capture.js?v=20261212p"></script>
+    <script src="js/filters-capture.js?v=20261212s"></script>
     <script src="js/camera.js?v=20261212p"></script>
-    <script src="js/editor.js?v=20261212r"></script>
+    <script src="js/editor.js?v=20261212s"></script>
     <script src="js/main.js?v=20261212p"></script>
 </body>
 </html>

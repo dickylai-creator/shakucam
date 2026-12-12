@@ -1,26 +1,87 @@
 // ==========================================
 // 9. PIXEL-LEVEL IMAGEDATA FILTERS (7 FILTERS)
 // ==========================================
+let filterThumbCacheSrc = null;
+let filterThumbCache = {};
+
+function getFilterPreviewDataURL(filterId) {
+    const src = capturedCanvases[0] || capturedCanvases.find(Boolean) || null;
+    if (src !== filterThumbCacheSrc) {
+        filterThumbCacheSrc = src;
+        filterThumbCache = {};
+    }
+    if (filterThumbCache[filterId]) return filterThumbCache[filterId];
+
+    const size = 96;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+
+    if (src) {
+        const scale = Math.max(size / src.width, size / src.height);
+        const dw = src.width * scale;
+        const dh = src.height * scale;
+        ctx.drawImage(src, (size - dw) / 2, (size - dh) / 2, dw, dh);
+    } else {
+        // Colorful fallback mini studio preview if no photo captured yet
+        const g = ctx.createLinearGradient(0, 0, size, size);
+        g.addColorStop(0, '#93C5FD');
+        g.addColorStop(0.55, '#FDE68A');
+        g.addColorStop(1, '#FBCFE8');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, size, size);
+        drawPureCanvasShark(ctx, size * 0.5, size * 0.56, size * 0.55, 'normal');
+    }
+
+    applyPixelFilter(ctx, size, size, filterId);
+    const url = c.toDataURL('image/jpeg', 0.85);
+    filterThumbCache[filterId] = url;
+    return url;
+}
+
+const FILTER_SWATCHES = {
+    original: 'linear-gradient(135deg,#93C5FD,#FDE68A,#F9A8D4)',
+    nordic: 'linear-gradient(135deg,#E0F2FE,#BAE6FD,#F0F9FF)',
+    vintage: 'linear-gradient(135deg,#FDE68A,#D97706,#78350F)',
+    pink: 'linear-gradient(135deg,#FCE7F3,#F472B6,#FBCFE8)',
+    bw: 'linear-gradient(135deg,#F8FAFC,#64748B,#0F172A)',
+    ocean: 'linear-gradient(135deg,#38BDF8,#0284C7,#0C4A6E)',
+    vivid: 'linear-gradient(135deg,#FF4D9D,#FFDB00,#38BDF8)'
+};
+
 function renderDrawerFilterStrip() {
     const el = document.getElementById('drawerFilterStrip');
     if (!el) return;
     el.innerHTML = FILTERS.map(f => `
-        <button onclick="setFilter('${f.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black transition-all ${
+        <button onclick="setFilter('${f.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black transition-all flex items-center gap-1.5 ${
             currentFilter === f.id ? 'bg-ikeaYellow text-ikeaBlue shadow' : 'bg-white/15 text-white'
-        }">${f.name}</button>
+        }">
+            <span class="w-3 h-3 rounded-full border border-white/80 shrink-0" style="background:${FILTER_SWATCHES[f.id] || '#FFF'}"></span>
+            <span>${f.name}</span>
+        </button>
     `).join('');
 }
 
 function renderEditorFilterButtons() {
     const el = document.getElementById('editorFilterGrid');
     if (!el) return;
-    el.innerHTML = FILTERS.map(f => `
-        <button onclick="setFilter('${f.id}')" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-black border transition-all active:scale-95 ${
-            currentFilter === f.id
-                ? 'bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white border-white shadow-md'
-                : 'bg-white/85 text-ikeaBlue border-ikeaBlue/15 hover:bg-white'
-        }">${f.name}</button>
-    `).join('');
+    el.innerHTML = FILTERS.map(f => {
+        const active = currentFilter === f.id;
+        return `
+            <button onclick="setFilter('${f.id}')" class="p-1.5 rounded-2xl border transition-all active:scale-95 flex flex-col items-center gap-1 ${
+                active
+                    ? 'bg-gradient-to-b from-pink-100/95 to-white border-[#FF4D9D] ring-2 ring-[#FF4D9D]/45 shadow-md'
+                    : 'bg-white/80 border-ikeaBlue/12 hover:bg-white shadow-sm'
+            }">
+                <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shadow-inner border border-white/80">
+                    <img src="${getFilterPreviewDataURL(f.id)}" alt="${f.name}" class="w-full h-full object-cover pointer-events-none">
+                    ${active ? '<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#FF4D9D] text-white text-[9px] font-black flex items-center justify-center shadow">✓</span>' : ''}
+                </div>
+                <span class="text-[10px] font-black leading-tight text-center ${active ? 'text-[#E11D74]' : 'text-ikeaBlue'}">${f.name}</span>
+            </button>
+        `;
+    }).join('');
 }
 
 function setFilter(filterId) {

@@ -39,23 +39,123 @@ function closeEditorToolDrawer() {
     });
 }
 
+const themePreviewCache = {};
+
+function getThemePreviewDataURL(themeId) {
+    if (themePreviewCache[themeId]) return themePreviewCache[themeId];
+    // Render authentic 1/10-scale miniature 9:16 poster preview using the real wallpaper & card painters
+    const tw = 108, th = 192;
+    const c = document.createElement('canvas');
+    c.width = tw;
+    c.height = th;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.scale(0.1, 0.1);
+
+    drawStoryOuterWallpaper(ctx, 1080, 1920, themeId);
+
+    // Mini 1x4 card on the left + mini vertical IKEA price tag on the bottom-right
+    const cx = 124, cy = 90, cw = 556, ch = 1740;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 18, 46, 0.35)';
+    ctx.shadowBlur = 40;
+    ctx.shadowOffsetY = 16;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.roundRect(cx, cy, cw, ch, 26);
+    ctx.fill();
+    ctx.restore();
+
+    const isDark = drawCardBackdrop(ctx, cx, cy, cw, ch, themeId, 26);
+
+    // 4 cute mini photo slot placeholders
+    for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = isDark ? 'rgba(255,255,255,0.20)' : '#DBEAFE';
+        ctx.beginPath();
+        ctx.roundRect(cx + 34, cy + 92 + i * 380, cw - 68, 344, 18);
+        ctx.fill();
+    }
+
+    // Mini yellow IKEA price tag preview silhouette in bottom-right
+    ctx.save();
+    ctx.translate(870, 1570);
+    ctx.rotate(-0.06);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.roundRect(-130, -210, 260, 420, 18);
+    ctx.fill();
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(-95, -45, 190, 26);
+    ctx.fillStyle = '#FFDB00';
+    ctx.beginPath();
+    ctx.roundRect(-114, 58, 228, 138, 12);
+    ctx.fill();
+    ctx.fillStyle = '#0058A3';
+    ctx.beginPath();
+    ctx.arc(0, 122, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+    const url = c.toDataURL('image/png');
+    themePreviewCache[themeId] = url;
+    return url;
+}
+
+const THEME_SHORT_NAMES = {
+    ikea_tag: '經典藍黃',
+    nordic_white: '北歐極簡',
+    deep_sea: '深海派對',
+    sakura_pink: '粉嫩櫻花',
+    vintage_black: '復古菲林'
+};
+
 function renderEditorThemeButtons() {
     const el = document.getElementById('editorThemeGrid');
-    el.innerHTML = THEMES.map(t => `
-        <button onclick="setTheme('${t.id}')" class="shrink-0 whitespace-nowrap px-3 py-2 rounded-2xl border text-left flex items-center gap-1.5 transition-all active:scale-95 ${
-            currentTheme === t.id
-                ? 'bg-gradient-to-r from-[#0058A3] to-[#0E74CE] text-ikeaYellow border-white shadow-md'
-                : 'bg-white/85 text-ikeaBlue border-ikeaBlue/15 hover:bg-white'
-        }">
-            <span class="text-base">${t.emoji}</span>
-            <span class="text-xs font-black">${t.name}</span>
-        </button>
-    `).join('');
+    if (!el) return;
+    el.innerHTML = THEMES.map(t => {
+        const active = currentTheme === t.id;
+        return `
+            <button onclick="setTheme('${t.id}')" title="${t.name}" class="p-1 sm:p-1.5 rounded-2xl border transition-all active:scale-95 flex flex-col items-center gap-1 ${
+                active
+                    ? 'bg-gradient-to-b from-pink-100/95 to-white border-[#FF4D9D] ring-2 ring-[#FF4D9D]/45 shadow-md'
+                    : 'bg-white/80 border-ikeaBlue/12 hover:bg-white shadow-sm'
+            }">
+                <div class="relative w-full aspect-[9/16] max-w-[60px] rounded-xl overflow-hidden shadow-sm border border-white/85">
+                    <img src="${getThemePreviewDataURL(t.id)}" alt="${t.name}" class="w-full h-full object-cover pointer-events-none">
+                    ${active ? '<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#FF4D9D] text-white text-[9px] font-black flex items-center justify-center shadow">✓</span>' : ''}
+                </div>
+                <span class="text-[10px] font-black leading-tight text-center truncate w-full ${active ? 'text-[#E11D74]' : 'text-ikeaBlue'}">${THEME_SHORT_NAMES[t.id] || t.name}</span>
+            </button>
+        `;
+    }).join('');
 }
 
 function setTheme(themeId) {
     currentTheme = themeId;
     renderEditorThemeButtons();
+    renderEditorCanvas(true);
+}
+
+function setCurrency(cur) {
+    const input = document.getElementById('inputCurrency');
+    if (input) input.value = cur;
+    document.querySelectorAll('#currencyPillGroup .cur-pill').forEach(btn => {
+        const active = btn.dataset.cur === cur;
+        btn.className = active
+            ? 'cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black bg-ikeaBlue text-ikeaYellow shadow-sm transition-all'
+            : 'cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black text-slate-600 transition-all';
+    });
+    renderEditorCanvas(true);
+}
+
+function onPriceTagToggleChange() {
+    const checked = document.getElementById('togglePriceTag').checked;
+    const wrap = document.getElementById('priceTagFieldsWrap');
+    if (wrap) {
+        wrap.classList.toggle('opacity-45', !checked);
+        wrap.classList.toggle('pointer-events-none', !checked);
+    }
     renderEditorCanvas(true);
 }
 
