@@ -4,7 +4,7 @@
 function onCameraStatusClick() {
     if (isCameraActive) {
         stopCamera();
-        showToast('已切換為「示範影樓」', '🎬');
+        showToast(t('toastDemoMode'), '🎬');
     } else {
         startCamera(true);
     }
@@ -89,10 +89,10 @@ function updateCameraStatusBadge() {
     if (!badge) return;
     if (isCameraActive) {
         badge.className = 'px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-coralAccent text-white';
-        badge.innerHTML = '<span>🔴</span><span>實時<span class="hidden sm:inline">鏡頭</span></span>';
+        badge.innerHTML = `<span>🔴</span><span>${t('camLiveShort')}<span class="hidden sm:inline">${t('camLiveLong')}</span></span>`;
     } else {
         badge.className = 'px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-ikeaYellow text-ikeaBlue';
-        badge.innerHTML = '<span>🎬</span><span>示範<span class="hidden sm:inline">影樓</span></span>';
+        badge.innerHTML = `<span>🎬</span><span>${t('camDemoShort')}<span class="hidden sm:inline">${t('camDemoLong')}</span></span>`;
     }
 }
 
@@ -223,7 +223,7 @@ function drawCameraSourceToCanvas(ctx, cw, ch, now, runFaceDetect = false) {
 
     if (runFaceDetect && sharkHeadgearEnabled) {
         if (isCameraActive) detectLiveFaces(now, cw, ch);
-        else setARStatusText(uploadedPhotoImg ? '✨ 相片人臉對位中' : '🎭 示範追蹤中');
+        else setARStatusText(uploadedPhotoImg ? t('arPhotoTrack') : t('arDemoTrack'));
     }
 }
 
@@ -281,7 +281,7 @@ function drawFourCutViewfinderMask(ctx, cw, ch) {
     // Label above the 4:3 frame (when space exists)
     if (crop.y >= 32) {
         ctx.font = '900 12px "Noto Sans TC", Inter, sans-serif';
-        const label = '🎞️ 人生四格 4:3 橫度取景框';
+        const label = t('fourCutMaskLabel');
         const tw = ctx.measureText(label).width + 20;
         const lx = (cw - tw) / 2, ly = crop.y - 28;
         ctx.fillStyle = 'rgba(0, 88, 163, 0.88)';

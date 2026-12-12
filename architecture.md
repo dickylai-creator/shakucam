@@ -13,7 +13,8 @@ Shaku-cam is a 100% client-side, zero-build static web application designed for 
 | `assets/sample-*.png` | — | Landing screen sample finished photo previews (`sample-single.png`, `sample-fourcut.png`) | `#modeScreen` |
 | `css/styles.css` | 120 | Full-screen camera stage, glassmorphism pills/sheets, keyframe animations, shutter button & canvas touch styles | `#cameraScreen`, `#cameraCanvas`, `.glass-pill`, `.glass-sheet`, `.native-shutter-btn`, `#editorCanvas` |
 | `js/data.js` | 119 | Static catalogs & presets | `POSES`, `FILTERS`, `THEMES`, `STICKER_CATALOG`, `HEADGEAR_STYLES`, `REVIEWS` |
-| `js/state.js` | 58 | Shared mutable global application state | `appMode`, `currentPoseId`, `capturedCanvases`, `sharkHeadgearEnabled`, `trackedFaces`, `liveStickers`, `editorStickers` |
+| `js/state.js` | 60 | Shared mutable global application state | `appMode`, `currentPoseId`, `capturedCanvases`, `sharkHeadgearEnabled`, `trackedFaces`, `liveStickers`, `editorStickers` |
+| `js/i18n.js` | 430 | Auto phone-language detection (`zh`/`en` UI), trilingual iOS-safe Web Speech coach (`yue` Cantonese / `cmn` Mandarin / `en` English) & voice commands | `detectDeviceLanguages`, `t`, `applyUILanguage`, `toggleUILang`, `unlockSpeechEngine`, `speakCoach`, `speakCoachCommand`, `setVoiceLang`, `cycleVoiceCoach` |
 | `js/ui-nav.js` | 155 | Screen navigation, fullscreen toggle, collapsible camera bottom drawer & toast notifications | `openModeScreen`, `enterCameraMode`, `returnToCamera`, `openEditor`, `toggleFullscreenMode`, `toggleDrawerTab`, `closeDrawer`, `showToast` |
 | `js/pose-coach.js` | 327 | Pose selection, center SVG overlays (shark / human outline / combo), Cantonese `zh-HK` speech synthesis & 4-cut slot strip | `selectPose`, `pickRandomPose`, `getSharkPoseSVG`, `getHumanOutlineSVG`, `renderCenterOverlay`, `setOverlayMode`, `toggleVoiceCoach`, `selectSlot`, `setFourCutLayout`, `renderFourCutMiniSlots` |
 | `js/stickers.js` | 335 | Vector shark & sticker Canvas 2D drawing, live on-screen stickers, editor stickers, and unified mouse/touch drag handling | `drawPureCanvasShark`, `drawStickerVector`, `addLiveSticker`, `modifySelectedLiveSticker`, `deleteSelectedLiveSticker`, `clearLiveStickers`, `addSticker`, `setupCanvasStickerDragging`, `setupCameraCanvasStickerDragging`, `setupEditorCanvasDragging` |
@@ -30,7 +31,7 @@ Shaku-cam is a 100% client-side, zero-build static web application designed for 
 All scripts are loaded as classic `<script>` tags in `index.html` (no ES module bundler needed for local `file://` or GitHub Pages compatibility), so they share the global scope and **must remain in dependency order**:
 
 ```text
-data.js ─▶ state.js ─▶ ui-nav.js ─▶ pose-coach.js ─▶ stickers.js ─▶ ar-headgear.js ─▶ filters-capture.js ─▶ camera.js ─▶ editor.js ─▶ main.js
+data.js ─▶ state.js ─▶ i18n.js ─▶ ui-nav.js ─▶ pose-coach.js ─▶ stickers.js ─▶ ar-headgear.js ─▶ filters-capture.js ─▶ camera.js ─▶ editor.js ─▶ main.js
 ```
 
 - **`js/data.js` & `js/state.js`** load first so constants and global state variables are initialized before any module references them.

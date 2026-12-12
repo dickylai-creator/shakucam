@@ -21,12 +21,15 @@ function getStickerPreviewDataURL(type) {
 function renderDrawerLiveStickerStrip() {
     const el = document.getElementById('drawerLiveStickerStrip');
     if (!el) return;
-    el.innerHTML = STICKER_CATALOG.map(s => `
-        <button onclick="addLiveSticker('${s.id}')" class="shrink-0 px-2 py-1 rounded-full text-[11px] font-black bg-white/15 hover:bg-white/25 text-white border border-white/20 active:scale-95 transition-all flex items-center gap-1">
-            <img src="${getStickerPreviewDataURL(s.id)}" alt="${s.name}" class="w-5 h-5 object-contain pointer-events-none">
-            <span>${s.name}</span>
-        </button>
-    `).join('');
+    el.innerHTML = STICKER_CATALOG.map(s => {
+        const sname = getStickerName(s);
+        return `
+            <button onclick="addLiveSticker('${s.id}')" class="shrink-0 px-2 py-1 rounded-full text-[11px] font-black bg-white/15 hover:bg-white/25 text-white border border-white/20 active:scale-95 transition-all flex items-center gap-1">
+                <img src="${getStickerPreviewDataURL(s.id)}" alt="${sname}" class="w-5 h-5 object-contain pointer-events-none">
+                <span>${sname}</span>
+            </button>
+        `;
+    }).join('');
 }
 
 function updateLiveStickerControlsUI() {
@@ -235,12 +238,15 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected) {
 function renderStickerPicker() {
     const el = document.getElementById('stickerPickerGrid');
     if (!el) return;
-    el.innerHTML = STICKER_CATALOG.map(s => `
-        <button onclick="addSticker('${s.id}')" title="${s.name}" class="p-1.5 rounded-2xl bg-sky-100/55 hover:bg-white/95 border border-ikeaBlue/10 shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-90 transition-transform">
-            <img src="${getStickerPreviewDataURL(s.id)}" alt="${s.name}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-[0_2px_4px_rgba(0,88,163,0.22)] pointer-events-none">
-            <span class="text-[10px] font-black text-ikeaBlue/90 truncate w-full text-center leading-tight">${s.name}</span>
-        </button>
-    `).join('');
+    el.innerHTML = STICKER_CATALOG.map(s => {
+        const sname = getStickerName(s);
+        return `
+            <button onclick="addSticker('${s.id}')" title="${sname}" class="p-1.5 rounded-2xl bg-sky-100/55 hover:bg-white/95 border border-ikeaBlue/10 shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-90 transition-transform">
+                <img src="${getStickerPreviewDataURL(s.id)}" alt="${sname}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-[0_2px_4px_rgba(0,88,163,0.22)] pointer-events-none">
+                <span class="text-[10px] font-black text-ikeaBlue/90 truncate w-full text-center leading-tight">${sname}</span>
+            </button>
+        `;
+    }).join('');
 }
 
 function addSticker(type) {
@@ -464,7 +470,7 @@ function setupCameraCanvasStickerDragging() {
             isActive: () => sharkHeadgearEnabled,
             getStartValue: () => headgearScale,
             onMove: next => setHeadgearScaleValue(next),
-            onEnd: () => showToast(`📏 鯊魚頭套大細：${Math.round(headgearScale * 100)}%`, '🦈')
+            onEnd: () => showToast(t('toastPinchScale', { pct: Math.round(headgearScale * 100) }), '🦈')
         }
     );
 }

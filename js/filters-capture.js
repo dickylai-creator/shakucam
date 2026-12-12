@@ -58,7 +58,7 @@ function renderDrawerFilterStrip() {
             currentFilter === f.id ? 'bg-ikeaYellow text-ikeaBlue shadow' : 'bg-white/15 text-white'
         }">
             <span class="w-3 h-3 rounded-full border border-white/80 shrink-0" style="background:${FILTER_SWATCHES[f.id] || '#FFF'}"></span>
-            <span>${f.name}</span>
+            <span>${getFilterName(f)}</span>
         </button>
     `).join('');
 }
@@ -68,6 +68,7 @@ function renderEditorFilterButtons() {
     if (!el) return;
     el.innerHTML = FILTERS.map(f => {
         const active = currentFilter === f.id;
+        const fname = getFilterName(f);
         return `
             <button onclick="setFilter('${f.id}')" class="p-1.5 rounded-2xl border transition-all active:scale-95 flex flex-col items-center gap-1 ${
                 active
@@ -75,10 +76,10 @@ function renderEditorFilterButtons() {
                     : 'bg-white/80 border-ikeaBlue/12 hover:bg-white shadow-sm'
             }">
                 <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shadow-inner border border-white/80">
-                    <img src="${getFilterPreviewDataURL(f.id)}" alt="${f.name}" class="w-full h-full object-cover pointer-events-none">
+                    <img src="${getFilterPreviewDataURL(f.id)}" alt="${fname}" class="w-full h-full object-cover pointer-events-none">
                     ${active ? '<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#FF4D9D] text-white text-[9px] font-black flex items-center justify-center shadow">✓</span>' : ''}
                 </div>
-                <span class="text-[10px] font-black leading-tight text-center ${active ? 'text-[#E11D74]' : 'text-ikeaBlue'}">${f.name}</span>
+                <span class="text-[10px] font-black leading-tight text-center ${active ? 'text-[#E11D74]' : 'text-ikeaBlue'}">${fname}</span>
             </button>
         `;
     }).join('');
@@ -141,8 +142,9 @@ function applyPixelFilter(ctx, width, height, filterId) {
 function cycleTimer() {
     const order = [0, 3, 5];
     timerSeconds = order[(order.indexOf(timerSeconds) + 1) % order.length];
-    document.getElementById('timerLabel').textContent = timerSeconds === 0 ? '即影' : `${timerSeconds}秒`;
-    showToast(`倒數計時：${timerSeconds === 0 ? '即時影相' : timerSeconds + ' 秒'}`, '⏱️');
+    const label = timerSeconds === 0 ? t('timerInstant') : t('timerSec', { n: timerSeconds });
+    document.getElementById('timerLabel').textContent = label;
+    showToast(t('toastTimer', { label }), '⏱️');
 }
 
 function playShutterSound() {
@@ -169,6 +171,7 @@ function stopAutoSequence() {
 
 function startAutoFourCutSequence() {
     if (isCountingDown) return;
+    unlockSpeechEngine();
     closeDrawer();
     deselectLiveSticker();
     isAutoSequence = true;
@@ -179,21 +182,32 @@ function startAutoFourCutSequence() {
 function runNextFourCutShot() {
     if (!isAutoSequence) return;
     selectSlot(activeSlotIndex);
-    runCountdownAndCapture(() => {
+    const pose = POSES.find(x => x.id === fourCutPoses[activeSlotIndex]) || POSES[0];
+    const leadDelay = voiceEnabled ? 1150 : 120;
+    if (voiceEnabled) {
+        speakCoachCommand('shotStart', { num: activeSlotIndex + 1, pose: getPoseSpokenName(pose) });
+    }
+    setTimeout(() => {
         if (!isAutoSequence) return;
-        if (activeSlotIndex < 3) {
-            activeSlotIndex++;
-            setTimeout(runNextFourCutShot, 750);
-        } else {
-            isAutoSequence = false;
-            showToast('🎉 四格全部影好晒！即刻進入編輯器！', '🎞️');
-            setTimeout(openEditor, 550);
-        }
-    });
+        runCountdownAndCapture(() => {
+            if (!isAutoSequence) return;
+            if (activeSlotIndex < 3) {
+                if (voiceEnabled) speakCoachCommand('shotGood');
+                activeSlotIndex++;
+                setTimeout(runNextFourCutShot, 1100);
+            } else {
+                isAutoSequence = false;
+                if (voiceEnabled) speakCoachCommand('allDone');
+                showToast(t('toastFourCutDone'), '🎞️');
+                setTimeout(openEditor, 700);
+            }
+        });
+    }, leadDelay);
 }
 
 function triggerShutterCapture() {
     if (isCountingDown) return;
+    unlockSpeechEngine();
     closeDrawer();
     deselectLiveSticker();
     isAutoSequence = false;
@@ -203,8 +217,10 @@ function triggerShutterCapture() {
         } else {
             renderFourCutMiniSlots();
             if (capturedCanvases.every(c => c !== null)) {
-                showToast('🎉 4 格齊晒！撳右上「✨ 整靚相」開始編輯！', '🎞️');
+                if (voiceEnabled) speakCoachCommand('allDone');
+                showToast(t('toastFourCutReady'), '🎞️');
             } else {
+                if (voiceEnabled) speakCoachCommand('shotGood');
                 const nextEmpty = capturedCanvases.findIndex(c => c === null);
                 if (nextEmpty !== -1) selectSlot(nextEmpty);
             }
@@ -214,6 +230,7 @@ function triggerShutterCapture() {
 
 function runCountdownAndCapture(onDone) {
     if (timerSeconds === 0) {
+        if (voiceEnabled) speakCoachCommand('cheese');
         captureCurrentFrame();
         onDone();
         return;
@@ -228,7 +245,7 @@ function runCountdownAndCapture(onDone) {
     ov.classList.add('flex');
     if (appMode === 'fourcut') {
         const p = POSES.find(x => x.id === fourCutPoses[activeSlotIndex]) || POSES[0];
-        slotPill.textContent = `第 ${activeSlotIndex + 1} / 4 格 · ${p.name}`;
+        slotPill.textContent = t('slotCountPill', { n: activeSlotIndex + 1, pose: getPoseName(p) });
         slotPill.classList.remove('hidden');
     } else {
         slotPill.classList.add('hidden');
@@ -236,24 +253,24 @@ function runCountdownAndCapture(onDone) {
 
     const tick = () => {
         if (!isCountingDown) return;
-        num.textContent = count > 0 ? count : '茄子!';
+        num.textContent = count > 0 ? count : t('cheeseText');
         num.classList.remove('animate-count-pop');
         void num.offsetWidth;
         num.classList.add('animate-count-pop');
 
         if (count > 0) {
-            if (voiceEnabled) speakCantonese(String(count));
+            if (voiceEnabled) speakCoachCommand('countdown', { n: count });
             count--;
-            setTimeout(tick, 920);
+            setTimeout(tick, 950);
         } else {
-            if (voiceEnabled) speakCantonese('茄子');
+            if (voiceEnabled) speakCoachCommand('cheese');
             setTimeout(() => {
                 ov.classList.add('hidden');
                 ov.classList.remove('flex');
                 isCountingDown = false;
                 captureCurrentFrame();
                 onDone();
-            }, 280);
+            }, 340);
         }
     };
     tick();

@@ -14,7 +14,7 @@ function getEditorDockExpandedH() {
 
 function updateExpandButtonLabel() {
     const btn = document.getElementById('btnExpandEditorDrawer');
-    if (btn) btn.textContent = editorDrawerExpanded ? '▾ 細啲' : '▴ 拉高';
+    if (btn) btn.textContent = editorDrawerExpanded ? t('shrinkBtn') : t('expandBtn');
 }
 
 function setEditorDrawerHeight(px, animate = true) {
@@ -135,10 +135,10 @@ function switchEditorTab(tab, forceOpen = false) {
     }
 
     const titles = {
-        sticker: '🦈 點選貼紙（上下拉動可調高度）',
-        filter: '🎨 相片濾鏡（7 款實景預覽）',
-        theme: '🖼️ IKEA 鯊魚主題（5 款海報）',
-        price: '🏷️ 自訂 IKEA 鯊魚吊牌'
+        sticker: t('edTitleSticker'),
+        filter: t('edTitleFilter'),
+        theme: t('edTitleTheme'),
+        price: t('edTitlePrice')
     };
     const titleEl = document.getElementById('editorDrawerTitle');
     if (titleEl) titleEl.textContent = titles[tab] || '';
@@ -492,19 +492,21 @@ const THEME_SHORT_NAMES = {
 function renderEditorThemeButtons() {
     const el = document.getElementById('editorThemeGrid');
     if (!el) return;
-    el.innerHTML = THEMES.map(t => {
-        const active = currentTheme === t.id;
+    el.innerHTML = THEMES.map(th => {
+        const active = currentTheme === th.id;
+        const fullName = getThemeName(th);
+        const shortName = getThemeShortName(th);
         return `
-            <button onclick="setTheme('${t.id}')" title="${t.name}" class="p-1 sm:p-1.5 rounded-2xl border transition-all active:scale-95 flex flex-col items-center gap-1 ${
+            <button onclick="setTheme('${th.id}')" title="${fullName}" class="p-1 sm:p-1.5 rounded-2xl border transition-all active:scale-95 flex flex-col items-center gap-1 ${
                 active
                     ? 'bg-gradient-to-b from-pink-100/95 to-white border-[#FF4D9D] ring-2 ring-[#FF4D9D]/45 shadow-md'
                     : 'bg-white/80 border-ikeaBlue/12 hover:bg-white shadow-sm'
             }">
                 <div class="relative w-full aspect-[9/16] max-w-[60px] rounded-xl overflow-hidden shadow-sm border border-white/85">
-                    <img src="${getThemePreviewDataURL(t.id)}" alt="${t.name}" class="w-full h-full object-cover pointer-events-none">
+                    <img src="${getThemePreviewDataURL(th.id)}" alt="${fullName}" class="w-full h-full object-cover pointer-events-none">
                     ${active ? '<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#FF4D9D] text-white text-[9px] font-black flex items-center justify-center shadow">✓</span>' : ''}
                 </div>
-                <span class="text-[10px] font-black leading-tight text-center truncate w-full ${active ? 'text-[#E11D74]' : 'text-ikeaBlue'}">${THEME_SHORT_NAMES[t.id] || t.name}</span>
+                <span class="text-[10px] font-black leading-tight text-center truncate w-full ${active ? 'text-[#E11D74]' : 'text-ikeaBlue'}">${shortName}</span>
             </button>
         `;
     }).join('');

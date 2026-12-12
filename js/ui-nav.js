@@ -12,6 +12,7 @@ function openModeScreen() {
 }
 
 function enterCameraMode(mode) {
+    unlockSpeechEngine();
     appMode = mode;
     capturedCanvases = [null, null, null, null];
     activeSlotIndex = 0;
@@ -48,6 +49,11 @@ function enterCameraMode(mode) {
         selectPose(currentPoseId, false);
     }
 
+    if (voiceEnabled) {
+        const activePose = POSES.find(p => p.id === currentPoseId) || POSES[0];
+        speakCoachCommand('welcome', { pose: getPoseSpokenName(activePose) });
+    }
+
     startRenderLoop();
     // Auto-attempt live camera silently so user gets real camera right away
     if (!isCameraActive) {
@@ -72,8 +78,8 @@ function openEditor() {
 
     document.getElementById('editorLayoutBar').classList.toggle('hidden', appMode !== 'fourcut');
     document.getElementById('editorScoreNum').textContent = Math.floor(Math.random() * 5) + 95;
-    const review = REVIEWS[Math.floor(Math.random() * REVIEWS.length)];
-    document.getElementById('editorReviewPill').textContent = `🦈 評語：${review}`;
+    const review = getRandomReview();
+    document.getElementById('editorReviewPill').textContent = `${t('reviewPrefix')}${review}`;
 
     switchEditorTab('sticker', true);
     renderEditorFilterButtons();
@@ -112,10 +118,10 @@ function toggleDrawerTab(tab) {
     drawer.classList.remove('hidden');
 
     const titles = {
-        pose: '💃 揀選 Pose（左右滑動）',
-        ar: '🦈 鯊魚頭套 · 螢幕貼紙 · 濾鏡',
-        assist: '📐 畫面中心輔助設定',
-        tip: '💡 Shaku 導師貼士'
+        pose: t('drawerPoseTitle'),
+        ar: t('drawerArTitle'),
+        assist: t('drawerAssistTitle'),
+        tip: t('drawerTipTitle')
     };
     document.getElementById('drawerTitle').textContent = titles[tab] || '';
 

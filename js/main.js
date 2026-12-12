@@ -23,11 +23,10 @@ function startLandingMascotShow() {
 }
 
 window.onload = function() {
+    detectDeviceLanguages();
+    initSpeechEngine();
     startLandingMascotShow();
-    renderHeadgearStyleButtons();
-    renderDrawerLiveStickerStrip();
-    renderDrawerFilterStrip();
-    selectPose('cheek', false);
+    applyUILanguage(false);
     setupCameraCanvasStickerDragging();
     setupEditorCanvasDragging();
     setupEditorDockDragging();

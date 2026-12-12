@@ -10,15 +10,18 @@ function selectPose(poseId, shouldSpeak = true) {
         renderFourCutMiniSlots();
     }
 
-    document.getElementById('poseHintText').textContent = `${pose.name} · ${pose.cue}`;
-    document.getElementById('drawerSpeechText').textContent = pose.speech;
-    document.getElementById('drawerStepsList').innerHTML = pose.steps.map(s => `<div class="bg-white/10 rounded-lg px-2.5 py-1">${s}</div>`).join('');
+    document.getElementById('poseHintText').textContent = `${getPoseName(pose)} · ${getPoseCue(pose)}`;
+    document.getElementById('drawerSpeechText').textContent = getPoseDisplaySpeech(pose);
+    document.getElementById('drawerStepsList').innerHTML = getPoseSteps(pose).map(s => `<div class="bg-white/10 rounded-lg px-2.5 py-1">${s}</div>`).join('');
 
     renderDrawerPoseStrip();
     renderCenterOverlay();
 
     if (shouldSpeak && voiceEnabled) {
-        speakCantonese(`${pose.name}！${pose.speech}`);
+        unlockSpeechEngine();
+        const spokenName = getPoseSpokenName(pose);
+        const spokenTip = getPoseSpeech(pose);
+        speakCoach(voiceLang === 'en' ? `${spokenName}! ${spokenTip}` : `${spokenName}！${spokenTip}`);
     }
 }
 
@@ -33,19 +36,23 @@ function renderDrawerPoseStrip() {
             }">
                 <div class="flex items-center justify-between">
                     <span class="text-xl">${p.emoji}</span>
-                    <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${active ? 'bg-ikeaBlue text-ikeaYellow' : 'bg-white/15 text-blue-100'}">${p.tag}</span>
+                    <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${active ? 'bg-ikeaBlue text-ikeaYellow' : 'bg-white/15 text-blue-100'}">${getPoseTag(p)}</span>
                 </div>
-                <div class="font-black text-xs truncate">${p.name}</div>
+                <div class="font-black text-xs truncate">${getPoseName(p)}</div>
             </button>
         `;
     }).join('');
 }
 
 function pickRandomPose() {
+    unlockSpeechEngine();
     const others = POSES.filter(p => p.id !== currentPoseId);
     const next = others[Math.floor(Math.random() * others.length)] || POSES[0];
-    selectPose(next.id, true);
-    showToast(`隨機 Pose：${next.emoji} ${next.name}`, '🎲');
+    selectPose(next.id, false);
+    if (voiceEnabled) {
+        speakCoachCommand('randomPose', { pose: getPoseSpokenName(next), speech: getPoseSpeech(next) });
+    }
+    showToast(t('toastRandomPose', { emoji: next.emoji, name: getPoseName(next) }), '🎲');
 }
 
 function getSharkPoseSVG(poseId, compact = false, animate = true) {
@@ -238,43 +245,24 @@ function updateOverlaySettings() {
 }
 
 function toggleKeepShark() {
+    unlockSpeechEngine();
     keepSharkInPhoto = !keepSharkInPhoto;
     const btn = document.getElementById('btnKeepShark');
     btn.className = keepSharkInPhoto
         ? 'bg-coralAccent text-white px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shadow active:scale-95 transition-all'
         : 'glass-pill text-white px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 active:scale-95 transition-all';
-    showToast(keepSharkInPhoto ? '📸 合照模式 ON：影相會保留隻鯊魚！' : '已關閉合照模式', '🦈');
-}
-
-function toggleVoiceCoach() {
-    voiceEnabled = !voiceEnabled;
-    document.querySelectorAll('.voice-icon').forEach(el => el.textContent = voiceEnabled ? '🔊' : '🔇');
-    if (!voiceEnabled && 'speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
+    if (keepSharkInPhoto && voiceEnabled) {
+        speakCoachCommand('keepSharkOn');
     }
-    showToast(voiceEnabled ? '已開啟廣東話語音指導' : '已靜音語音指導', voiceEnabled ? '🔊' : '🔇');
+    showToast(keepSharkInPhoto ? t('toastKeepSharkOn') : t('toastKeepSharkOff'), '🦈');
 }
 
 function speakCurrentTip() {
+    unlockSpeechEngine();
     const pose = POSES.find(p => p.id === currentPoseId) || POSES[0];
-    speakCantonese(`${pose.name}！${pose.speech}`, true);
-}
-
-function speakCantonese(text, force = false) {
-    if (!force && !voiceEnabled) return;
-    if (!('speechSynthesis' in window)) return;
-    try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'zh-HK';
-        u.rate = 1.05;
-        u.pitch = 1.06;
-        const voices = window.speechSynthesis.getVoices();
-        const hk = voices.find(v => v.lang && (v.lang.toLowerCase().includes('zh-hk') || v.lang.toLowerCase().includes('yue')))
-            || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
-        if (hk) u.voice = hk;
-        window.speechSynthesis.speak(u);
-    } catch (e) {}
+    const spokenName = getPoseSpokenName(pose);
+    const spokenTip = getPoseSpeech(pose);
+    speakCoach(voiceLang === 'en' ? `${spokenName}! ${spokenTip}` : `${spokenName}！${spokenTip}`, true);
 }
 
 // ==========================================

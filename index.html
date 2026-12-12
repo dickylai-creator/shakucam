@@ -83,14 +83,19 @@
         </div>
 
         <!-- Header -->
-        <header class="relative z-10 px-4 pb-2 flex items-center justify-between max-w-4xl w-full mx-auto" style="padding-top: max(14px, env(safe-area-inset-top));">
-            <div class="y2k-pink-pill px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-white font-black text-xs sm:text-sm tracking-wide">
-                <span>🦈</span><span>鯊魚影相館</span>
+        <header class="relative z-10 px-4 pb-2 flex items-center justify-between gap-2 max-w-4xl w-full mx-auto" style="padding-top: max(14px, env(safe-area-inset-top));">
+            <div class="y2k-pink-pill px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-white font-black text-xs sm:text-sm tracking-wide shrink-0">
+                <span>🦈</span><span data-i18n="brandBadge">鯊魚影相館</span>
             </div>
-            <button onclick="toggleVoiceCoach()" id="modeVoiceBtn" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-bold flex items-center gap-1.5 border border-white/30 shadow-sm active:scale-95 transition-transform">
-                <span class="voice-icon">🔊</span>
-                <span>廣東話導師</span>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleUILang()" id="modeLangBtn" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-black border border-white/30 shadow-sm active:scale-95 transition-transform">
+                    EN
+                </button>
+                <button onclick="cycleVoiceCoach()" id="modeVoiceBtn" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-bold flex items-center gap-1 border border-white/30 shadow-sm active:scale-95 transition-transform">
+                    <span class="voice-icon">🔊</span>
+                    <span id="modeVoiceLabel">廣東話導師</span>
+                </button>
+            </div>
         </header>
 
         <!-- Center Content -->
@@ -99,12 +104,12 @@
             <div class="text-center flex flex-col items-center">
                 <div id="landingMascot" onclick="landingPoseIdx++; renderLandingMascot();" class="w-48 h-48 sm:w-56 sm:h-56 -mb-1 flex items-center justify-center cursor-pointer active:scale-95 transition-transform" title="點我換可愛 Pose！"></div>
                 <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FFDB00] via-[#FFF3A1] to-[#FFD1E8] text-ikeaBlue font-black px-4 py-1 rounded-full text-xs shadow-md mb-1.5 border border-white/80">
-                    <span>🇸🇪</span><span>貼紙相機 · 鯊魚自拍館</span>
+                    <span>🇸🇪</span><span data-i18n="landingTagline">貼紙相機 · 鯊魚自拍館</span>
                 </div>
                 <h1 class="y2k-swash-title text-5xl sm:text-6xl leading-none tracking-wide select-none">
                     Shaku-cam
                 </h1>
-                <p class="text-base sm:text-xl font-black text-white mt-2 tracking-wider drop-shadow-[0_2px_8px_rgba(0,32,74,0.55)]">
+                <p data-i18n="landingHeadline" class="text-base sm:text-xl font-black text-white mt-2 tracking-wider drop-shadow-[0_2px_8px_rgba(0,32,74,0.55)]">
                     今日想點影相呀？
                 </p>
             </div>
@@ -116,10 +121,10 @@
                     <div class="flex-1 min-w-0 flex flex-col gap-1.5">
                         <div class="flex items-center gap-2">
                             <span class="w-8 h-8 rounded-full bg-blue-100/80 flex items-center justify-center text-lg shrink-0">📷</span>
-                            <span class="bg-ikeaYellow text-ikeaBlue text-xs font-black px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap">單張打卡</span>
+                            <span data-i18n="singleBadge" class="bg-ikeaYellow text-ikeaBlue text-xs font-black px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap">單張打卡</span>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-black text-ikeaBlue tracking-wide">單張打卡模式</h2>
-                        <p class="text-xs text-slate-600 font-bold leading-relaxed">
+                        <h2 data-i18n="singleTitle" class="text-xl sm:text-2xl font-black text-ikeaBlue tracking-wide">單張打卡模式</h2>
+                        <p data-i18n="singleDesc" class="text-xs text-slate-600 font-bold leading-relaxed">
                             9:16 海報 · AR 頭套 · 貼紙
                         </p>
                     </div>
@@ -132,16 +137,16 @@
 
                 <!-- Card 2: 四格打卡模式 (White -> Blush Pink fade) -->
                 <button onclick="enterCameraMode('fourcut')" class="y2k-fade-card y2k-fade-card-pink group rounded-[28px] p-4 sm:p-5 text-left hover:brightness-[1.03] active:scale-[0.985] transition-all flex items-center justify-between gap-3 relative mt-1 sm:mt-0">
-                    <div class="absolute -top-2.5 right-4 bg-gradient-to-r from-[#FF5A5F] to-[#FF4D9D] text-white text-[11px] font-black px-3 py-0.5 rounded-full shadow-md border border-white/75 z-10">
+                    <div data-i18n="hotBadge" class="absolute -top-2.5 right-4 bg-gradient-to-r from-[#FF5A5F] to-[#FF4D9D] text-white text-[11px] font-black px-3 py-0.5 rounded-full shadow-md border border-white/75 z-10">
                         🔥 人氣推薦
                     </div>
                     <div class="flex-1 min-w-0 flex flex-col gap-1.5">
                         <div class="flex items-center gap-2">
                             <span class="w-8 h-8 rounded-full bg-blue-100/80 flex items-center justify-center text-lg shrink-0">🎞️</span>
-                            <span class="bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-xs font-black px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap">四格打卡</span>
+                            <span data-i18n="fourCutBadge" class="bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-xs font-black px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap">四格打卡</span>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-black text-ikeaBlue tracking-wide">四格打卡模式</h2>
-                        <p class="text-xs text-slate-600 font-bold leading-relaxed">
+                        <h2 data-i18n="fourCutTitle" class="text-xl sm:text-2xl font-black text-ikeaBlue tracking-wide">四格打卡模式</h2>
+                        <p data-i18n="fourCutDesc" class="text-xs text-slate-600 font-bold leading-relaxed">
                             1×4 / 2×2 · 自動四連拍
                         </p>
                     </div>
@@ -155,7 +160,7 @@
 
             <!-- Subtle Footer matching Image 1 -->
             <div class="text-[11px] font-bold text-blue-100/80 tracking-wide pt-1 pb-2 flex items-center gap-1.5">
-                <span>🦈</span><span>鯊魚影相館 · Shaku-cam</span>
+                <span>🦈</span><span data-i18n="landingFooter">鯊魚影相館 · Shaku-cam</span>
             </div>
         </div>
     </section>
@@ -181,7 +186,7 @@
                 <!-- Left: Back + Camera Status -->
                 <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
                     <button onclick="openModeScreen()" class="glass-pill text-white px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 active:scale-95 transition-transform">
-                        <span>←</span><span>模式</span>
+                        <span>←</span><span data-i18n="backMode">模式</span>
                     </button>
                     <button id="camStatusBadge" onclick="onCameraStatusClick()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-ikeaYellow text-ikeaBlue">
                         <span>🎬</span><span>示範<span class="hidden sm:inline">影樓</span></span>
@@ -192,8 +197,8 @@
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <button id="btnTopMirror" onclick="toggleMirror()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="鏡像翻轉">🪞</button>
                     <button id="btnTopFlip" onclick="switchCameraFacing()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="切換前後鏡頭">🔄</button>
-                    <button onclick="toggleVoiceCoach()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="語音指導開關">
-                        <span class="voice-icon">🔊</span>
+                    <button onclick="cycleVoiceCoach()" class="glass-pill h-7 sm:h-8 px-2 rounded-full text-white text-[10px] sm:text-xs font-black flex items-center justify-center gap-0.5 active:scale-90 transition-transform" title="切換語音指導語言">
+                        <span class="voice-icon">🔊</span><span id="camVoiceLangTag">粵語</span>
                     </button>
                     <button onclick="triggerNativeCameraShoot()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-ikeaYellow text-ikeaBlue border border-ikeaBlue text-xs sm:text-sm flex items-center justify-center shadow active:scale-90 transition-transform" title="手機原生相機直拍">📸</button>
                     <button onclick="toggleFullscreenMode()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="全螢幕">⛶</button>
@@ -209,7 +214,7 @@
                     <button id="btnMiniLayoutToggle" onclick="toggleFourCutLayout()" class="glass-pill text-ikeaYellow px-2 py-1 rounded-lg text-[11px] font-black whitespace-nowrap">
                         1×4
                     </button>
-                    <button id="btnMiniFinish4Cut" onclick="openEditor()" class="hidden bg-coralAccent text-white px-2.5 py-1 rounded-lg text-[11px] font-black whitespace-nowrap shadow animate-pulse">
+                    <button id="btnMiniFinish4Cut" onclick="openEditor()" data-i18n="finish4Cut" class="hidden bg-coralAccent text-white px-2.5 py-1 rounded-lg text-[11px] font-black whitespace-nowrap shadow animate-pulse">
                         ✨ 整靚相
                     </button>
                 </div>
@@ -218,7 +223,7 @@
 
         <!-- 4. COMPACT POSE HINT PILL & FLOATING LIVE STICKER CONTROLS -->
         <div id="liveStickerControls" class="hidden absolute left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap transition-all duration-200" style="bottom: 176px;">
-            <span class="text-[11px] font-black text-ikeaYellow pl-1">貼紙：</span>
+            <span data-i18n="stickerLabel" class="text-[11px] font-black text-ikeaYellow pl-1">貼紙：</span>
             <button onclick="modifySelectedLiveSticker('scale', 0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
             <button onclick="modifySelectedLiveSticker('scale', -0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
             <button onclick="modifySelectedLiveSticker('rot', 15)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">↻</button>
@@ -251,7 +256,7 @@
                 <!-- AR Toggle + 7 Styles -->
                 <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
                     <button id="btnARHeadgearToggle" onclick="toggleSharkHeadgear()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-black border-2 transition-all flex items-center gap-1.5 bg-ikeaYellow text-ikeaBlue border-ikeaYellow">
-                        <span>🦈</span><span>鯊鯊頭套 AR</span>
+                        <span>🦈</span><span data-i18n="arHeadgearBtn">鯊鯊頭套 AR</span>
                         <span id="arStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
                     </button>
                     <div id="arStyleButtons" class="flex items-center gap-1.5"></div>
@@ -261,16 +266,16 @@
                 <div id="arTuningBox" class="hidden bg-black/35 rounded-xl p-2 space-y-1.5 border border-white/10">
                     <div class="flex items-center justify-between text-[11px] text-blue-200 font-bold">
                         <span id="arTrackStatusText">🎭 示範追蹤中</span>
-                        <span class="text-white/70">雙指縮放 / 滑桿微調</span>
+                        <span data-i18n="arTuningHint" class="text-white/70">雙指縮放 / 滑桿微調</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] font-bold shrink-0">📏 大細</span>
+                            <span data-i18n="arScale" class="text-[11px] font-bold shrink-0">📏 大細</span>
                             <input type="range" id="arScaleSlider" min="50" max="180" value="105" oninput="updateHeadgearTuning()" class="flex-1 min-w-0 accent-ikeaYellow">
                             <span id="arScaleLabel" class="text-[11px] font-black text-ikeaYellow w-10 text-right">105%</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] font-bold shrink-0">↕️ 高低</span>
+                            <span data-i18n="arOffset" class="text-[11px] font-bold shrink-0">↕️ 高低</span>
                             <input type="range" id="arOffsetSlider" min="-80" max="80" value="0" oninput="updateHeadgearTuning()" class="flex-1 min-w-0 accent-ikeaYellow">
                             <span id="arOffsetLabel" class="text-[11px] font-black text-ikeaYellow w-10 text-right">0px</span>
                         </div>
@@ -279,14 +284,14 @@
 
                 <!-- Live On-Screen Shark Stickers -->
                 <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pt-0.5">
-                    <span class="text-[11px] font-black text-white/70 shrink-0">✨ 螢幕貼紙：</span>
+                    <span data-i18n="liveStickersLabel" class="text-[11px] font-black text-white/70 shrink-0">✨ 螢幕貼紙：</span>
                     <div id="drawerLiveStickerStrip" class="flex items-center gap-1.5"></div>
-                    <button id="btnClearLiveStickers" onclick="clearLiveStickers()" class="hidden shrink-0 px-2 py-1 rounded-full text-[11px] font-black bg-coralAccent/90 text-white">🗑️ 清空</button>
+                    <button id="btnClearLiveStickers" onclick="clearLiveStickers()" data-i18n="clearBtn" class="hidden shrink-0 px-2 py-1 rounded-full text-[11px] font-black bg-coralAccent/90 text-white">🗑️ 清空</button>
                 </div>
 
                 <!-- 7 Pixel Filters -->
                 <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pt-0.5">
-                    <span class="text-[11px] font-black text-white/70 shrink-0">🎨 濾鏡：</span>
+                    <span data-i18n="filterLabel" class="text-[11px] font-black text-white/70 shrink-0">🎨 濾鏡：</span>
                     <div id="drawerFilterStrip" class="flex items-center gap-1.5"></div>
                 </div>
             </div>
@@ -294,30 +299,40 @@
             <!-- TAB 3: OVERLAY ASSIST SETTINGS -->
             <div id="drawerTab-assist" class="hidden space-y-2.5">
                 <div class="grid grid-cols-4 gap-1.5">
-                    <button onclick="setOverlayMode('shark')" id="ovBtn-shark" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-ikeaYellow text-ikeaBlue">🦈 中心鯊魚</button>
-                    <button onclick="setOverlayMode('outline')" id="ovBtn-outline" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">📐 人形框</button>
-                    <button onclick="setOverlayMode('combo')" id="ovBtn-combo" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">✨ 鯊魚＋框</button>
-                    <button onclick="setOverlayMode('none')" id="ovBtn-none" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">🚫 隱藏</button>
+                    <button onclick="setOverlayMode('shark')" id="ovBtn-shark" data-i18n="ovShark" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-ikeaYellow text-ikeaBlue">🦈 中心鯊魚</button>
+                    <button onclick="setOverlayMode('outline')" id="ovBtn-outline" data-i18n="ovOutline" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">📐 人形框</button>
+                    <button onclick="setOverlayMode('combo')" id="ovBtn-combo" data-i18n="ovCombo" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">✨ 鯊魚＋框</button>
+                    <button onclick="setOverlayMode('none')" id="ovBtn-none" data-i18n="ovNone" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">🚫 隱藏</button>
                 </div>
                 <div class="grid grid-cols-2 gap-3 bg-black/35 rounded-xl p-2 border border-white/10">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[11px] font-bold shrink-0">👁️ 透明</span>
+                        <span data-i18n="ovOpacity" class="text-[11px] font-bold shrink-0">👁️ 透明</span>
                         <input type="range" id="ovOpacitySlider" min="15" max="95" value="72" oninput="updateOverlaySettings()" class="flex-1 min-w-0 accent-ikeaYellow">
                         <span id="ovOpacityLabel" class="text-[11px] font-black text-ikeaYellow w-8 text-right">72%</span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[11px] font-bold shrink-0">🔍 大小</span>
+                        <span data-i18n="ovScale" class="text-[11px] font-bold shrink-0">🔍 大小</span>
                         <input type="range" id="ovScaleSlider" min="60" max="140" value="100" oninput="updateOverlaySettings()" class="flex-1 min-w-0 accent-ikeaYellow">
                         <span id="ovScaleLabel" class="text-[11px] font-black text-ikeaYellow w-9 text-right">100%</span>
                     </div>
                 </div>
             </div>
 
-            <!-- TAB 4: POSE TIPS & CANTONESE VOICE -->
+            <!-- TAB 4: TRILINGUAL VOICE COACH (CANTONESE / MANDARIN / ENGLISH) & POSE TIPS -->
             <div id="drawerTab-tip" class="hidden space-y-2">
+                <!-- Trilingual Voice Language Switcher -->
+                <div class="bg-black/35 rounded-xl p-2 border border-white/10 space-y-1.5">
+                    <div data-i18n="voiceLangTitle" class="text-[11px] font-black text-ikeaYellow">🎙️ 語音導師語言：</div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="setVoiceLang('yue')" id="voiceLangBtn-yue" class="flex-1 py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-ikeaYellow text-ikeaBlue shadow whitespace-nowrap transition-all">🇭🇰 廣東話</button>
+                        <button onclick="setVoiceLang('cmn')" id="voiceLangBtn-cmn" class="flex-1 py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-white/15 text-white hover:bg-white/25 whitespace-nowrap transition-all">🇨🇳 普通話</button>
+                        <button onclick="setVoiceLang('en')" id="voiceLangBtn-en" class="flex-1 py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-white/15 text-white hover:bg-white/25 whitespace-nowrap transition-all">🇬🇧 English</button>
+                        <button onclick="setVoiceLang('off')" id="voiceLangBtn-off" data-i18n="voiceOffShort" class="flex-1 py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-white/15 text-white hover:bg-white/25 whitespace-nowrap transition-all">🔇 靜音</button>
+                    </div>
+                </div>
                 <div class="flex items-start justify-between gap-2 bg-white/10 rounded-xl p-2.5">
                     <p id="drawerSpeechText" class="text-xs font-bold text-white leading-relaxed"></p>
-                    <button onclick="speakCurrentTip()" class="shrink-0 bg-ikeaYellow text-ikeaBlue px-2.5 py-1 rounded-full text-[11px] font-black">🗣️ 讀多次</button>
+                    <button onclick="speakCurrentTip()" data-i18n="replayTip" class="shrink-0 bg-ikeaYellow text-ikeaBlue px-2.5 py-1 rounded-full text-[11px] font-black">🗣️ 讀多次</button>
                 </div>
                 <div id="drawerStepsList" class="grid grid-cols-1 gap-1 text-[11px] font-bold text-blue-100"></div>
             </div>
@@ -327,10 +342,10 @@
         <div class="absolute bottom-0 left-0 right-0 z-30 px-2.5 sm:px-3 pt-4 flex flex-col items-center gap-2" style="background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.48) 72%, transparent 100%); padding-bottom: max(12px, env(safe-area-inset-bottom));">
             <!-- Slim 4-Tab Quick Pill Bar -->
             <div class="flex items-center justify-center gap-1 sm:gap-1.5 max-w-md w-full">
-                <button onclick="toggleDrawerTab('pose')" id="tabBtn-pose" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💃 揀Pose</button>
-                <button onclick="toggleDrawerTab('ar')" id="tabBtn-ar" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">🦈 頭套/貼紙</button>
-                <button onclick="toggleDrawerTab('assist')" id="tabBtn-assist" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">📐 輔助線</button>
-                <button onclick="toggleDrawerTab('tip')" id="tabBtn-tip" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💡 貼士</button>
+                <button onclick="toggleDrawerTab('pose')" id="tabBtn-pose" data-i18n="tabPose" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💃 揀Pose</button>
+                <button onclick="toggleDrawerTab('ar')" id="tabBtn-ar" data-i18n="tabAr" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">🦈 頭套/貼紙</button>
+                <button onclick="toggleDrawerTab('assist')" id="tabBtn-assist" data-i18n="tabAssist" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">📐 輔助線</button>
+                <button onclick="toggleDrawerTab('tip')" id="tabBtn-tip" data-i18n="tabTip" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💡 語音貼士</button>
             </div>
 
             <!-- Native Thumb-Zone Shutter Dock (Zero Text Wrapping!) -->
@@ -348,7 +363,7 @@
                 <!-- Center: Large Native Circular Shutter + Optional 4-Cut Auto Pill -->
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button id="btnAutoFourCut" onclick="startAutoFourCutSequence()" class="hidden bg-coralAccent hover:bg-red-500 active:scale-95 text-white px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-[11px] sm:text-xs font-black shadow-lg items-center gap-1">
-                        <span>🎬</span><span>四連拍</span>
+                        <span>🎬</span><span data-i18n="autoFourCut">四連拍</span>
                     </button>
                     <button id="btnMainShutter" onclick="triggerShutterCapture()" class="native-shutter-btn" aria-label="影相">
                         <div class="native-shutter-inner">
@@ -360,7 +375,7 @@
                 <!-- Right: 合照 Toggle + 相簿 Upload -->
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <button onclick="toggleKeepShark()" id="btnKeepShark" class="glass-pill text-white px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 active:scale-95 transition-all">
-                        <span>🦈</span><span>合照</span>
+                        <span>🦈</span><span data-i18n="keepShark">合照</span>
                     </button>
                     <button onclick="document.getElementById('galleryUploadInput').click()" class="glass-pill text-white w-8 h-8 sm:w-9 sm:h-9 rounded-full text-sm sm:text-base flex items-center justify-center active:scale-95 transition-transform" title="相簿揀相">
                         🖼️
@@ -400,18 +415,18 @@
         <header class="sticky top-0 bg-[#004687]/75 backdrop-blur-md border-b border-white/20 text-white z-30 px-3 pb-2.5 shadow-lg flex items-center justify-between gap-2" style="padding-top: max(10px, env(safe-area-inset-top));">
             <div class="flex items-center gap-1.5">
                 <button onclick="returnToCamera()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-black flex items-center gap-1 active:scale-95 transition-transform">
-                    <span>←</span><span>重影</span>
+                    <span>←</span><span data-i18n="retake">重影</span>
                 </button>
                 <button onclick="openModeScreen()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold flex items-center justify-center active:scale-95 transition-transform" title="返去首頁">
                     🏠
                 </button>
             </div>
             <div class="y2k-pink-pill px-3 py-1 rounded-full text-xs font-black text-white flex items-center gap-1">
-                <span>🦈 評分</span>
+                <span data-i18n="scoreLabel">🦈 評分</span>
                 <span id="editorScoreNum" class="text-ikeaYellow">98</span><span class="text-white/85">/100</span>
             </div>
             <button onclick="openSavePreviewModal()" class="y2k-yellow-pill px-4 py-1.5 rounded-full text-ikeaBlue text-xs sm:text-sm font-black flex items-center gap-1 active:scale-95 transition-transform">
-                <span>完成</span><span>✓</span>
+                <span data-i18n="doneBtn">完成</span><span>✓</span>
             </button>
         </header>
 
@@ -420,10 +435,10 @@
             <div class="max-w-xl mx-auto flex flex-col items-center gap-3">
                 <!-- 4-Cut Layout Switcher (Soft Fading Y2K Card) -->
                 <div id="editorLayoutBar" class="hidden y2k-fade-card y2k-fade-card-blue w-full flex items-center justify-between px-3.5 py-2 rounded-full">
-                    <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版（上下滑動 · 可加貼紙）</span>
+                    <span data-i18n="fourCutLayoutHint" class="text-xs font-black text-ikeaBlue">🎞️ 四格排版（上下滑動 · 可加貼紙）</span>
                     <div class="flex gap-1.5 shrink-0">
-                        <button onclick="setFourCutLayout('1x4')" id="edLay1x4" class="px-3 py-1 rounded-full text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm">直條 1×4</button>
-                        <button onclick="setFourCutLayout('2x2')" id="edLay2x2" class="px-3 py-1 rounded-full text-xs font-black text-ikeaBlue/75 bg-white/70">方形 2×2</button>
+                        <button onclick="setFourCutLayout('1x4')" id="edLay1x4" data-i18n="layout1x4" class="px-3 py-1 rounded-full text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm">直條 1×4</button>
+                        <button onclick="setFourCutLayout('2x2')" id="edLay2x2" data-i18n="layout2x2" class="px-3 py-1 rounded-full text-xs font-black text-ikeaBlue/75 bg-white/70">方形 2×2</button>
                     </div>
                 </div>
 
@@ -441,7 +456,7 @@
         <div id="editorBottomDock" class="y2k-editor-dock sticky bottom-0 rounded-t-[28px] text-charcoal z-30" style="padding-bottom: max(10px, env(safe-area-inset-bottom));">
             <!-- Floating Selected Sticker Quick Controls (IG Story style) -->
             <div id="selectedStickerControls" class="hidden absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap">
-                <span class="text-[11px] font-black text-ikeaYellow pl-1">貼紙：</span>
+                <span data-i18n="stickerLabel" class="text-[11px] font-black text-ikeaYellow pl-1">貼紙：</span>
                 <button onclick="modifySelectedSticker('scale', 0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
                 <button onclick="modifySelectedSticker('scale', -0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
                 <button onclick="modifySelectedSticker('rot', 15)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">↻</button>
@@ -455,10 +470,10 @@
                     <div class="w-12 h-1.5 rounded-full bg-ikeaBlue/25"></div>
                 </div>
                 <div class="grid grid-cols-4 gap-1.5">
-                    <button onclick="switchEditorTab('sticker')" id="edTab-sticker" class="y2k-pink-pill py-2 rounded-full text-xs font-black text-white transition-all">🦈 貼紙</button>
-                    <button onclick="switchEditorTab('filter')" id="edTab-filter" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🎨 濾鏡</button>
-                    <button onclick="switchEditorTab('theme')" id="edTab-theme" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🖼️ 主題</button>
-                    <button onclick="switchEditorTab('price')" id="edTab-price" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🏷️ 價錢牌</button>
+                    <button onclick="switchEditorTab('sticker')" id="edTab-sticker" data-i18n="edTabSticker" class="y2k-pink-pill py-2 rounded-full text-xs font-black text-white transition-all">🦈 貼紙</button>
+                    <button onclick="switchEditorTab('filter')" id="edTab-filter" data-i18n="edTabFilter" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🎨 濾鏡</button>
+                    <button onclick="switchEditorTab('theme')" id="edTab-theme" data-i18n="edTabTheme" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🖼️ 主題</button>
+                    <button onclick="switchEditorTab('price')" id="edTab-price" data-i18n="edTabPrice" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🏷️ 價錢牌</button>
                 </div>
             </div>
 
@@ -467,9 +482,9 @@
                 <div class="flex items-center justify-between mb-2">
                     <span id="editorDrawerTitle" class="text-xs font-black text-ikeaBlue truncate pr-2">🦈 點選貼紙（上下拉動可調高度）</span>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button id="btnClearEditorStickers" onclick="clearAllStickers()" class="text-[11px] font-black text-pink-500 hover:text-coralAccent">清空</button>
+                        <button id="btnClearEditorStickers" onclick="clearAllStickers()" data-i18n="clearSimple" class="text-[11px] font-black text-pink-500 hover:text-coralAccent">清空</button>
                         <button id="btnExpandEditorDrawer" onclick="toggleEditorDrawerSize()" class="px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">▴ 拉高</button>
-                        <button onclick="closeEditorToolDrawer()" class="px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">▾ 收起</button>
+                        <button onclick="closeEditorToolDrawer()" data-i18n="collapseBtn" class="px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">▾ 收起</button>
                     </div>
                 </div>
 
@@ -495,8 +510,8 @@
                         <div class="flex items-center gap-2">
                             <span class="w-7 h-7 rounded-xl bg-ikeaYellow text-ikeaBlue font-black text-sm flex items-center justify-center shadow-inner">🏷️</span>
                             <div class="leading-tight">
-                                <div class="text-xs font-black text-ikeaBlue">顯示 IKEA 鯊魚吊牌</div>
-                                <div class="text-[10px] font-bold text-slate-500">自訂價錢、名稱與簡介</div>
+                                <div data-i18n="priceToggleTitle" class="text-xs font-black text-ikeaBlue">顯示 IKEA 鯊魚吊牌</div>
+                                <div data-i18n="priceToggleSub" class="text-[10px] font-bold text-slate-500">自訂價錢、名稱與簡介</div>
                             </div>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer shrink-0">
@@ -518,31 +533,31 @@
                                     <button type="button" onclick="setCurrency('NT$')" data-cur="NT$" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black text-slate-600 transition-all">NT$</button>
                                     <button type="button" onclick="setCurrency('¥')" data-cur="¥" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black text-slate-600 transition-all">¥</button>
                                 </div>
-                                <input type="text" id="inputPrice" value="149.90" maxlength="10" placeholder="輸入價錢" oninput="renderEditorCanvas(true)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border-2 border-ikeaBlue/20 focus:border-[#FF4D9D] outline-none font-black text-base text-charcoal bg-sky-50/40 text-right tracking-tight">
+                                <input type="text" id="inputPrice" value="149.90" maxlength="10" data-i18n-placeholder="pricePlaceholder" placeholder="輸入價錢" oninput="renderEditorCanvas(true)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border-2 border-ikeaBlue/20 focus:border-[#FF4D9D] outline-none font-black text-base text-charcoal bg-sky-50/40 text-right tracking-tight">
                             </div>
 
                             <!-- Title & Subtitle Pill Inputs -->
                             <div class="grid grid-cols-2 gap-1.5">
                                 <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 focus-within:border-[#FF4D9D]">
                                     <span class="text-xs shrink-0">✨</span>
-                                    <input type="text" id="inputTitle" value="Shaku 限量版" maxlength="18" placeholder="產品名稱" oninput="renderEditorCanvas(true)" class="w-full min-w-0 bg-transparent outline-none font-black text-xs text-charcoal">
+                                    <input type="text" id="inputTitle" value="Shaku 限量版" maxlength="18" data-i18n-placeholder="titlePlaceholder" placeholder="產品名稱" oninput="renderEditorCanvas(true)" class="w-full min-w-0 bg-transparent outline-none font-black text-xs text-charcoal">
                                 </div>
                                 <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 focus-within:border-[#FF4D9D]">
                                     <span class="text-xs shrink-0">💬</span>
-                                    <input type="text" id="inputSubtitle" value="全場最可愛 · 鯊魚認證!" maxlength="24" placeholder="點列簡介" oninput="renderEditorCanvas(true)" class="w-full min-w-0 bg-transparent outline-none font-bold text-xs text-charcoal">
+                                    <input type="text" id="inputSubtitle" value="全場最可愛 · 鯊魚認證!" maxlength="24" data-i18n-placeholder="subtitlePlaceholder" placeholder="點列簡介" oninput="renderEditorCanvas(true)" class="w-full min-w-0 bg-transparent outline-none font-bold text-xs text-charcoal">
                                 </div>
                             </div>
                         </div>
 
                         <!-- IKEA Yellow Quick Price Strip -->
                         <div class="bg-[#FFDB00]/90 px-2.5 py-1.5 flex items-center justify-between gap-1.5 border-t border-ikeaBlue/10">
-                            <span class="text-[10px] font-black text-ikeaBlue shrink-0">⚡ 快捷價</span>
+                            <span data-i18n="quickPriceLabel" class="text-[10px] font-black text-ikeaBlue shrink-0">⚡ 快捷價</span>
                             <div class="flex items-center gap-1 overflow-x-auto hide-scrollbar">
                                 <button type="button" onclick="setQuickPrice('149.90')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/90 hover:bg-white text-ikeaBlue text-[11px] font-black shadow-sm active:scale-95">149.90</button>
                                 <button type="button" onclick="setQuickPrice('520.00')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/90 hover:bg-white text-ikeaBlue text-[11px] font-black shadow-sm active:scale-95">520.00</button>
                                 <button type="button" onclick="setQuickPrice('088.88')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/90 hover:bg-white text-ikeaBlue text-[11px] font-black shadow-sm active:scale-95">088.88</button>
                                 <button type="button" onclick="setQuickPrice('9999')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/90 hover:bg-white text-ikeaBlue text-[11px] font-black shadow-sm active:scale-95">9999</button>
-                                <button type="button" onclick="setQuickPrice('無價')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-[11px] font-black shadow-sm active:scale-95">無價 💖</button>
+                                <button type="button" id="btnQuickPriceless" onclick="setQuickPrice('無價')" data-i18n="pricelessBtn" class="shrink-0 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-[11px] font-black shadow-sm active:scale-95">無價 💖</button>
                             </div>
                         </div>
                     </div>
@@ -557,24 +572,24 @@
     <div id="cameraHelpModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border-4 border-ikeaBlue">
             <div class="bg-ikeaBlue text-white px-5 py-3.5 flex items-center justify-between">
-                <h3 class="font-black text-base flex items-center gap-2"><span>📷</span> 手機鏡頭小幫手</h3>
+                <h3 class="font-black text-base flex items-center gap-2"><span>📷</span><span data-i18n="camHelpTitle">手機鏡頭小幫手</span></h3>
                 <button onclick="closeCameraHelpModal()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
             </div>
             <div class="p-5 flex flex-col gap-3">
                 <div class="bg-blue-50 border border-ikeaBlue/20 rounded-2xl p-3.5 text-xs sm:text-sm text-charcoal space-y-1.5">
-                    <p id="cameraHelpReason" class="font-black text-ikeaBlue">⚠️ 當前視窗暫時未能開啟實時鏡頭串流。</p>
-                    <p class="text-slate-600 font-medium leading-relaxed">
-                        你可以直接撳下方 <strong>「手機相機直拍」</strong> 呼出原生相機影相，影完一樣會自動 AI 對位戴上 Q 版肚腩鯊頭套！
+                    <p id="cameraHelpReason" data-i18n="camHelpReasonDefault" class="font-black text-ikeaBlue">⚠️ 當前視窗暫時未能開啟實時鏡頭串流。</p>
+                    <p data-i18n="camHelpBody" class="text-slate-600 font-medium leading-relaxed">
+                        你可以直接撳下方「手機相機直拍」呼出原生相機影相，影完一樣會自動 AI 對位戴上 Q 版肚腩鯊頭套！
                     </p>
                 </div>
                 <button onclick="closeCameraHelpModal(); triggerNativeCameraShoot();" class="w-full py-3.5 px-4 rounded-2xl bg-ikeaYellow hover:bg-yellow-300 text-ikeaBlue border-2 border-ikeaBlue font-black text-sm shadow flex items-center justify-center gap-2">
-                    <span>📸</span><span>直接用手機相機影相（100% 可用）</span>
+                    <span>📸</span><span data-i18n="camHelpShootBtn">直接用手機相機影相（100% 可用）</span>
                 </button>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="closeCameraHelpModal(); document.getElementById('galleryUploadInput').click();" class="py-2.5 rounded-xl bg-slate-100 text-charcoal font-bold text-xs">
+                    <button onclick="closeCameraHelpModal(); document.getElementById('galleryUploadInput').click();" data-i18n="camHelpGalleryBtn" class="py-2.5 rounded-xl bg-slate-100 text-charcoal font-bold text-xs">
                         🖼️ 從相簿揀相
                     </button>
-                    <button onclick="closeCameraHelpModal(); startCamera(true);" class="py-2.5 rounded-xl bg-blue-50 text-ikeaBlue border border-ikeaBlue/30 font-bold text-xs">
+                    <button onclick="closeCameraHelpModal(); startCamera(true);" data-i18n="camHelpRetryBtn" class="py-2.5 rounded-xl bg-blue-50 text-ikeaBlue border border-ikeaBlue/30 font-bold text-xs">
                         🔄 再試實時鏡頭
                     </button>
                 </div>
@@ -589,12 +604,12 @@
         <div class="y2k-modal-card rounded-[28px] max-w-lg w-full overflow-hidden">
             <div class="bg-gradient-to-r from-[#0058A3] via-[#0B6BC1] to-[#FF4D9D] text-white px-5 py-3.5 flex items-center justify-between">
                 <h3 class="font-black text-base flex items-center gap-2">
-                    <span>🎉</span><span>完成作品 ·</span><span class="font-swash tracking-wide text-ikeaYellow text-lg">Shaku-cam</span>
+                    <span>🎉</span><span data-i18n="exportTitle">完成作品 ·</span><span class="font-swash tracking-wide text-ikeaYellow text-lg">Shaku-cam</span>
                 </h3>
                 <button onclick="closeSavePreviewModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
             </div>
             <div class="p-4 flex flex-col items-center gap-3">
-                <p class="text-xs font-black text-ikeaBlue bg-gradient-to-r from-[#FFDB00]/45 via-white/80 to-[#FFD1E8]/60 border border-white rounded-full px-3.5 py-1.5 text-center w-full shadow-sm">
+                <p data-i18n="exportHint" class="text-xs font-black text-ikeaBlue bg-gradient-to-r from-[#FFDB00]/45 via-white/80 to-[#FFD1E8]/60 border border-white rounded-full px-3.5 py-1.5 text-center w-full shadow-sm">
                     📱 9:16 IG Story 比例！撳「直接 Po 上 IG」或長按儲存
                 </p>
                 <div class="bg-ikeaBlue/10 p-2 rounded-2xl max-h-[50dvh] overflow-y-auto overscroll-contain w-full border border-white/80" style="-webkit-overflow-scrolling: touch;">
@@ -602,13 +617,13 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2 w-full">
                     <button onclick="shareToInstagram()" class="col-span-2 py-3 rounded-full bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] hover:opacity-95 active:scale-95 text-white font-black text-sm shadow-lg border-2 border-white/80 flex items-center justify-center gap-1.5">
-                        <span>📸</span><span>直接 Po 上 IG / 分享 Story</span>
+                        <span>📸</span><span data-i18n="shareIgBtn">直接 Po 上 IG / 分享 Story</span>
                     </button>
                     <button onclick="downloadFinalPNG()" class="col-span-2 py-2.5 rounded-full bg-ikeaBlue hover:bg-blue-700 active:scale-95 text-white font-black text-xs sm:text-sm shadow border border-white/60 flex items-center justify-center gap-1.5">
-                        <span>⬇️</span><span>下載靚相 PNG (1080×1920)</span>
+                        <span>⬇️</span><span data-i18n="downloadPngBtn">下載靚相 PNG (1080×1920)</span>
                     </button>
-                    <button onclick="copyFinalImageToClipboard()" class="y2k-yellow-pill py-2 rounded-full text-ikeaBlue font-black text-xs sm:text-sm active:scale-95">📋 複製圖片</button>
-                    <button onclick="closeSavePreviewModal()" class="py-2 rounded-full bg-white/85 hover:bg-white text-ikeaBlue border border-ikeaBlue/20 font-black text-xs sm:text-sm active:scale-95">← 繼續編輯</button>
+                    <button onclick="copyFinalImageToClipboard()" data-i18n="copyImgBtn" class="y2k-yellow-pill py-2 rounded-full text-ikeaBlue font-black text-xs sm:text-sm active:scale-95">📋 複製圖片</button>
+                    <button onclick="closeSavePreviewModal()" data-i18n="continueEditBtn" class="py-2 rounded-full bg-white/85 hover:bg-white text-ikeaBlue border border-ikeaBlue/20 font-black text-xs sm:text-sm active:scale-95">← 繼續編輯</button>
                 </div>
             </div>
         </div>
@@ -620,15 +635,16 @@
         <span id="toastText">提示</span>
     </div>
 
-    <script src="js/data.js?v=20261212v"></script>
-    <script src="js/state.js?v=20261212p"></script>
-    <script src="js/ui-nav.js?v=20261212p"></script>
-    <script src="js/pose-coach.js?v=20261212p"></script>
-    <script src="js/stickers.js?v=20261212y"></script>
-    <script src="js/ar-headgear.js?v=20261212y"></script>
-    <script src="js/filters-capture.js?v=20261212y"></script>
-    <script src="js/camera.js?v=20261212y"></script>
-    <script src="js/editor.js?v=20261212x"></script>
-    <script src="js/main.js?v=20261212t"></script>
+    <script src="js/data.js?v=20261212z"></script>
+    <script src="js/state.js?v=20261212z"></script>
+    <script src="js/i18n.js?v=20261212z"></script>
+    <script src="js/ui-nav.js?v=20261212z"></script>
+    <script src="js/pose-coach.js?v=20261212z"></script>
+    <script src="js/stickers.js?v=20261212z"></script>
+    <script src="js/ar-headgear.js?v=20261212z"></script>
+    <script src="js/filters-capture.js?v=20261212z"></script>
+    <script src="js/camera.js?v=20261212z"></script>
+    <script src="js/editor.js?v=20261212z"></script>
+    <script src="js/main.js?v=20261212z"></script>
 </body>
 </html>

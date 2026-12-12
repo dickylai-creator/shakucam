@@ -2,6 +2,7 @@
 // 8. FULL-SCREEN CAMERA CANVAS + AR BELLY-SHARK ENGINE
 // ==========================================
 function toggleSharkHeadgear() {
+    unlockSpeechEngine();
     sharkHeadgearEnabled = !sharkHeadgearEnabled;
     const btn = document.getElementById('btnARHeadgearToggle');
     const dot = document.getElementById('arStatusDot');
@@ -12,7 +13,8 @@ function toggleSharkHeadgear() {
         dot.className = 'w-2 h-2 rounded-full bg-green-400 animate-pulse';
         box.classList.remove('hidden');
         initFaceTrackers();
-        showToast('🦈 Q 版肚腩鯊頭套 AR 已開啟！', '🦈');
+        if (voiceEnabled) speakCoachCommand('headgearOn');
+        showToast(t('toastHeadgearOn'), '🦈');
     } else {
         btn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-black border-2 transition-all flex items-center gap-1.5 bg-ikeaYellow text-ikeaBlue border-ikeaYellow';
         dot.className = 'w-2 h-2 rounded-full bg-slate-500';
@@ -28,7 +30,7 @@ function renderHeadgearStyleButtons() {
             headgearStyle === s.id
                 ? 'bg-ikeaYellow text-ikeaBlue border-white shadow'
                 : 'bg-white/15 text-white border-white/20'
-        }">${s.label}</button>
+        }">${getHeadgearLabel(s)}</button>
     `).join('');
 }
 
@@ -109,7 +111,7 @@ function extractFaceFromDetection(det, scale, dx, dy, cw, vw, vh, mirror, isNorm
 async function initFaceTrackers() {
     if (mpFaceDetector || mpLoading || mpFailed) return;
     mpLoading = true;
-    setARStatusText('⏳ 載入 AI 人臉追蹤引擎...');
+    setARStatusText(t('arLoading'));
 
     try {
         const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
@@ -269,9 +271,9 @@ async function detectLiveFaces(now, cw, ch) {
                 rawFaces = res.detections.map(det =>
                     extractFaceFromDetection(det, scale, dx, dy, cw, vw, vh, isMirrored, false)
                 );
-                setARStatusText(`✨ AI 追蹤中（${rawFaces.length} 張人臉）`);
+                setARStatusText(t('arTrackingN', { n: rawFaces.length }));
             } else {
-                setARStatusText('👀 搵緊你塊面...');
+                setARStatusText(t('arLooking'));
             }
         } else if (nativeFaceDetector) {
             const faces = await nativeFaceDetector.detect(video);
@@ -283,7 +285,7 @@ async function detectLiveFaces(now, cw, ch) {
                     if (isMirrored) cx = cw - cx;
                     return { cx, cy, w: b.width * scale, h: b.height * scale, roll: 0 };
                 });
-                setARStatusText(`✨ 原生追蹤中（${rawFaces.length} 張）`);
+                setARStatusText(t('arNativeN', { n: rawFaces.length }));
             }
         }
         updateTrackedFaces(rawFaces, now);
