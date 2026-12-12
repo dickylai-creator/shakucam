@@ -37,7 +37,7 @@
         };
     </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261212h">
+    <link rel="stylesheet" href="css/styles.css?v=20261212i">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -383,8 +383,8 @@
                     </div>
                 </div>
 
-                <!-- Direct Interactive Preview Canvas -->
-                <canvas id="editorCanvas" class="block mx-auto max-w-full lg:max-w-[520px] h-auto rounded-2xl shadow-xl"></canvas>
+                <!-- Direct Interactive Preview Canvas (9:16 IG Story) -->
+                <canvas id="editorCanvas" class="block mx-auto max-w-full lg:max-w-[440px] h-auto rounded-2xl shadow-xl"></canvas>
 
                 <!-- Shark Witty Review -->
                 <div id="editorReviewPill" class="text-xs font-black text-ikeaBlue bg-yellow-50 border border-ikeaYellow px-3 py-1 rounded-full text-center shadow-sm">
@@ -529,14 +529,17 @@
             </div>
             <div class="p-4 flex flex-col items-center gap-3">
                 <p class="text-xs font-black text-ikeaBlue bg-blue-50 border border-ikeaBlue/20 rounded-xl px-3 py-2 text-center w-full">
-                    📱 手機可直接撳「下載」或長按圖片儲存相簿
+                    📱 9:16 IG Story 比例！撳「直接 Po 上 IG」揀 Instagram 或長按圖片儲存
                 </p>
-                <div class="bg-slate-100 p-2 rounded-2xl max-h-[54dvh] overflow-y-auto overscroll-contain w-full" style="-webkit-overflow-scrolling: touch;">
+                <div class="bg-slate-100 p-2 rounded-2xl max-h-[50dvh] overflow-y-auto overscroll-contain w-full" style="-webkit-overflow-scrolling: touch;">
                     <img id="savePreviewImg" src="" alt="Shaku 靚相" class="block mx-auto max-w-full h-auto rounded-xl shadow">
                 </div>
                 <div class="grid grid-cols-2 gap-2 w-full">
-                    <button onclick="downloadFinalPNG()" class="col-span-2 py-3 rounded-2xl bg-ikeaBlue hover:bg-blue-700 active:scale-95 text-white font-black text-sm shadow flex items-center justify-center gap-1.5">
-                        <span>⬇️</span><span>下載靚相 PNG</span>
+                    <button onclick="shareToInstagram()" class="col-span-2 py-3 rounded-2xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] hover:opacity-95 active:scale-95 text-white font-black text-sm shadow-lg flex items-center justify-center gap-1.5">
+                        <span>📸</span><span>直接 Po 上 IG / 分享 Story</span>
+                    </button>
+                    <button onclick="downloadFinalPNG()" class="col-span-2 py-2.5 rounded-2xl bg-ikeaBlue hover:bg-blue-700 active:scale-95 text-white font-black text-xs sm:text-sm shadow flex items-center justify-center gap-1.5">
+                        <span>⬇️</span><span>下載靚相 PNG (1080×1920)</span>
                     </button>
                     <button onclick="copyFinalImageToClipboard()" class="py-2.5 rounded-xl bg-ikeaYellow hover:bg-yellow-300 text-ikeaBlue border-2 border-ikeaBlue font-black text-xs sm:text-sm">📋 複製圖片</button>
                     <button onclick="closeSavePreviewModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-charcoal font-bold text-xs sm:text-sm">← 繼續編輯</button>
@@ -551,15 +554,15 @@
         <span id="toastText">提示</span>
     </div>
 
-    <script src="js/data.js?v=20261212h"></script>
-    <script src="js/state.js?v=20261212h"></script>
-    <script src="js/ui-nav.js?v=20261212h"></script>
-    <script src="js/pose-coach.js?v=20261212h"></script>
-    <script src="js/stickers.js?v=20261212h"></script>
-    <script src="js/ar-headgear.js?v=20261212h"></script>
-    <script src="js/filters-capture.js?v=20261212h"></script>
-    <script src="js/camera.js?v=20261212h"></script>
-    <script src="js/editor.js?v=20261212h"></script>
-    <script src="js/main.js?v=20261212h"></script>
+    <script src="js/data.js?v=20261212i"></script>
+    <script src="js/state.js?v=20261212i"></script>
+    <script src="js/ui-nav.js?v=20261212i"></script>
+    <script src="js/pose-coach.js?v=20261212i"></script>
+    <script src="js/stickers.js?v=20261212i"></script>
+    <script src="js/ar-headgear.js?v=20261212i"></script>
+    <script src="js/filters-capture.js?v=20261212i"></script>
+    <script src="js/camera.js?v=20261212i"></script>
+    <script src="js/editor.js?v=20261212i"></script>
+    <script src="js/main.js?v=20261212i"></script>
 </body>
 </html>

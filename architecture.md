@@ -60,7 +60,7 @@ flowchart LR
 2. **Shutter capture (`captureCurrentFrame` in `js/filters-capture.js`)**:
    - Renders an **unfiltered** offscreen `cleanFrame` via `drawCameraSourceToCanvas(...)` + AR headgear + `liveStickers` (with `isSelected = false`).
    - In `fourcut` mode, crops the exact `4:3` window (`getFourCutCropRect`) to `800×600` (`4:3` landscape) so what you frame inside the viewfinder matches the classic `1×4` / `2×2` 人生四格 slots; in `single` mode, preserves the full portrait/landscape aspect ratio (`longSide = 960px`).
-   - `renderEditorCanvas()` (`js/editor.js`) renders classic `4:3` landscape slots (`480×360` for `1×4`, `420×315` for `2×2`) in `fourcut` mode, or adaptive portrait/landscape framing in `single` mode, applying the chosen pixel filter once.
+   - `renderEditorCanvas()` (`js/editor.js`) composites every mode into a **9:16 IG Story (`1080×1920`)** PNG—full-bleed portrait card for Single mode, and a shadowed `1×4` strip (`500×375` landscape slots) or `2×2` grid (`430×322` landscape slots) over a themed 9:16 backdrop for 4-Cut mode, applying the chosen pixel filter once. `shareToInstagram()` shares the `1080×1920` file via Web Share API Level 2 (`navigator.share({ files })`, falling back to PNG download on unsupported browsers).
 
 ---
 
