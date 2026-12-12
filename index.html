@@ -75,6 +75,7 @@
             height: 100%;
             object-fit: cover;
             display: block;
+            touch-action: none;
         }
 
         /* Glassmorphism Pills & Floating Drawers */
@@ -247,7 +248,7 @@
     <section id="cameraScreen" class="hidden">
 
         <!-- 1. EDGE-TO-EDGE FULL-SCREEN LIVE CAMERA CANVAS -->
-        <canvas id="cameraCanvas" onclick="onViewfinderTap(event)"></canvas>
+        <canvas id="cameraCanvas"></canvas>
 
         <!-- 2. CENTER SHARK POSE COACH OVERLAY (Dead-Center in Huge Viewfinder) -->
         <div id="centerOverlay" class="absolute pointer-events-none z-10 flex items-center justify-center" style="top: 46%; left: 50%; transform: translate(-50%, -50%); width: min(88vw, 420px); height: min(56dvh, 420px);">
@@ -297,7 +298,16 @@
             </div>
         </div>
 
-        <!-- 4. COMPACT POSE HINT PILL (Positioned cleanly above bottom dock; shifts up when drawer opens) -->
+        <!-- 4. COMPACT POSE HINT PILL & FLOATING LIVE STICKER CONTROLS -->
+        <div id="liveStickerControls" class="hidden absolute left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap transition-all duration-200" style="bottom: 176px;">
+            <span class="text-[11px] font-black text-ikeaYellow pl-1">貼紙：</span>
+            <button onclick="modifySelectedLiveSticker('scale', 0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
+            <button onclick="modifySelectedLiveSticker('scale', -0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
+            <button onclick="modifySelectedLiveSticker('rot', 15)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">↻</button>
+            <button onclick="deleteSelectedLiveSticker()" class="px-2 py-1 rounded-full bg-coralAccent text-white font-black text-xs active:scale-90">🗑️</button>
+            <button onclick="deselectLiveSticker()" class="px-2 py-1 rounded-full bg-ikeaYellow text-ikeaBlue font-black text-xs active:scale-90">✓</button>
+        </div>
+
         <div id="poseHintPill" class="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-200 max-w-[92vw]" style="bottom: 136px;">
             <div class="glass-pill text-white px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1.5 shadow-lg whitespace-nowrap border border-ikeaYellow/60">
                 <span class="text-ikeaYellow">🦈</span>
@@ -318,17 +328,15 @@
                 <div id="drawerPoseStrip" class="flex gap-2 overflow-x-auto pb-1 hide-scrollbar snap-x"></div>
             </div>
 
-            <!-- TAB 2: AR HEADGEAR & 7 PIXEL FILTERS -->
+            <!-- TAB 2: AR HEADGEAR, LIVE STICKERS & 7 PIXEL FILTERS -->
             <div id="drawerTab-ar" class="hidden space-y-2.5">
-                <!-- AR Toggle + 3 Styles -->
+                <!-- AR Toggle + 7 Styles -->
                 <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
                     <button id="btnARHeadgearToggle" onclick="toggleSharkHeadgear()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-black border-2 transition-all flex items-center gap-1.5 bg-ikeaYellow text-ikeaBlue border-ikeaYellow">
                         <span>🦈</span><span>鯊鯊頭套 AR</span>
                         <span id="arStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
                     </button>
-                    <button onclick="setHeadgearStyle('classic')" id="arStyle-classic" class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-white/15 text-white border border-white/20">🦈 Q版肚腩鯊</button>
-                    <button onclick="setHeadgearStyle('cool')" id="arStyle-cool" class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-white/15 text-white border border-white/20">😎 黑超海王</button>
-                    <button onclick="setHeadgearStyle('bow')" id="arStyle-bow" class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-white/15 text-white border border-white/20">🎀 甜心蝴蝶結</button>
+                    <div id="arStyleButtons" class="flex items-center gap-1.5"></div>
                 </div>
 
                 <!-- AR Size & Vertical Offset Sliders (shown when AR ON) -->
@@ -349,6 +357,13 @@
                             <span id="arOffsetLabel" class="text-[11px] font-black text-ikeaYellow w-9 text-right">0px</span>
                         </div>
                     </div>
+                </div>
+
+                <!-- Live On-Screen Shark Stickers -->
+                <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pt-0.5">
+                    <span class="text-[11px] font-black text-white/70 shrink-0">✨ 螢幕貼紙：</span>
+                    <div id="drawerLiveStickerStrip" class="flex items-center gap-1.5"></div>
+                    <button id="btnClearLiveStickers" onclick="clearLiveStickers()" class="hidden shrink-0 px-2 py-1 rounded-full text-[11px] font-black bg-coralAccent/90 text-white">🗑️ 清空</button>
                 </div>
 
                 <!-- 7 Pixel Filters -->
@@ -395,7 +410,7 @@
             <!-- Slim 4-Tab Quick Pill Bar -->
             <div class="flex items-center justify-center gap-1.5 max-w-md w-full">
                 <button onclick="toggleDrawerTab('pose')" id="tabBtn-pose" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💃 揀Pose</button>
-                <button onclick="toggleDrawerTab('ar')" id="tabBtn-ar" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">🦈 頭套/濾鏡</button>
+                <button onclick="toggleDrawerTab('ar')" id="tabBtn-ar" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">🦈 頭套/貼紙</button>
                 <button onclick="toggleDrawerTab('assist')" id="tabBtn-assist" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">📐 輔助線</button>
                 <button onclick="toggleDrawerTab('tip')" id="tabBtn-tip" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💡 貼士</button>
             </div>
@@ -748,6 +763,8 @@
         const STICKER_CATALOG = [
             { id: 'peek_shark', name: '偷望鯊魚', emoji: '🦈' },
             { id: 'cool_shark', name: '黑超海王', emoji: '😎' },
+            { id: 'heart_shark', name: '心心鯊', emoji: '🫶' },
+            { id: 'bubbles', name: '深海泡泡', emoji: '🫧' },
             { id: 'frakta_bag', name: '藍色購物袋', emoji: '🛍️' },
             { id: 'meatballs', name: '瑞典肉丸', emoji: '🧆' },
             { id: 'shark_stamp', name: '鯊魚認證', emoji: '✅' },
@@ -756,6 +773,16 @@
             { id: 'cute_crown', name: '可愛皇冠', emoji: '👑' },
             { id: 'washi_tape', name: '北歐膠紙', emoji: '🩹' },
             { id: 'sparkles', name: '閃亮星星', emoji: '✨' }
+        ];
+
+        const HEADGEAR_STYLES = [
+            { id: 'classic', label: '🦈 Q版肚腩鯊' },
+            { id: 'cool', label: '😎 黑超海王' },
+            { id: 'bow', label: '🎀 甜心蝴蝶結' },
+            { id: 'king', label: '👑 鯊魚國王' },
+            { id: 'sakura', label: '🌸 櫻花粉紅鯊' },
+            { id: 'chef', label: '👨‍🍳 肉丸廚神鯊' },
+            { id: 'sleepy', label: '😴 晚安睡帽鯊' }
         ];
 
         const REVIEWS = [
@@ -817,11 +844,13 @@
         let lastVideoTime = -1;
         let isDetectingFrame = false;
 
+        // Live Camera Stickers State
+        let liveStickers = [];
+        let selectedLiveStickerId = null;
+
         // Editor Stickers State
         let editorStickers = [];
         let selectedStickerId = null;
-        let isDraggingSticker = false;
-        let dragOffset = { x: 0, y: 0 };
 
         // ==========================================
         // 3. NAVIGATION & FULL-SCREEN CAMERA ENTRY
@@ -842,6 +871,9 @@
             activeSlotIndex = 0;
             uploadedPhotoImg = null;
             uploadedPhotoFaces = [];
+            liveStickers = [];
+            selectedLiveStickerId = null;
+            updateLiveStickerControlsUI();
 
             document.body.classList.add('camera-locked');
             document.getElementById('modeScreen').classList.add('hidden');
@@ -923,7 +955,7 @@
 
             const titles = {
                 pose: '💃 揀選 Pose（左右滑動）',
-                ar: '🦈 鯊鯊頭套 AR · 7 款濾鏡',
+                ar: '🦈 鯊魚頭套 · 螢幕貼紙 · 濾鏡',
                 assist: '📐 畫面中心輔助設定',
                 tip: '💡 Shaku 導師貼士'
             };
@@ -937,8 +969,12 @@
                     : 'glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all';
             });
 
-            // Shift pose hint pill smoothly above the open drawer
-            document.getElementById('poseHintPill').style.bottom = '286px';
+            // Shift pose hint & live sticker controls cleanly above the open drawer
+            const drawerHeight = drawer.offsetHeight || 160;
+            const hintBottom = Math.max(286, drawerHeight + 134);
+            document.getElementById('poseHintPill').style.bottom = `${hintBottom}px`;
+            const ctrl = document.getElementById('liveStickerControls');
+            if (ctrl) ctrl.style.bottom = `${hintBottom + 40}px`;
         }
 
         function closeDrawer() {
@@ -951,6 +987,8 @@
             });
             const hint = document.getElementById('poseHintPill');
             if (hint) hint.style.bottom = '136px';
+            const ctrl = document.getElementById('liveStickerControls');
+            if (ctrl) ctrl.style.bottom = '176px';
         }
 
         function onViewfinderTap() {
@@ -1435,15 +1473,86 @@
             }
         }
 
+        function renderHeadgearStyleButtons() {
+            const el = document.getElementById('arStyleButtons');
+            if (!el) return;
+            el.innerHTML = HEADGEAR_STYLES.map(s => `
+                <button onclick="setHeadgearStyle('${s.id}')" id="arStyle-${s.id}" class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black border transition-all ${
+                    headgearStyle === s.id
+                        ? 'bg-ikeaYellow text-ikeaBlue border-white shadow'
+                        : 'bg-white/15 text-white border-white/20'
+                }">${s.label}</button>
+            `).join('');
+        }
+
         function setHeadgearStyle(style) {
             headgearStyle = style;
-            ['classic', 'cool', 'bow'].forEach(s => {
-                const el = document.getElementById(`arStyle-${s}`);
-                if (!el) return;
-                el.className = s === style
-                    ? 'shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-ikeaYellow text-ikeaBlue border border-white shadow'
-                    : 'shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-white/15 text-white border border-white/20';
+            if (!sharkHeadgearEnabled) {
+                toggleSharkHeadgear();
+            }
+            renderHeadgearStyleButtons();
+        }
+
+        function renderDrawerLiveStickerStrip() {
+            const el = document.getElementById('drawerLiveStickerStrip');
+            if (!el) return;
+            el.innerHTML = STICKER_CATALOG.map(s => `
+                <button onclick="addLiveSticker('${s.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black bg-white/15 hover:bg-white/25 text-white border border-white/20 active:scale-95 transition-all flex items-center gap-1">
+                    <span>${s.emoji}</span><span>${s.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function updateLiveStickerControlsUI() {
+            const ctrl = document.getElementById('liveStickerControls');
+            if (ctrl) {
+                ctrl.classList.toggle('hidden', !selectedLiveStickerId);
+            }
+            const clearBtn = document.getElementById('btnClearLiveStickers');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', liveStickers.length === 0);
+            }
+        }
+
+        function addLiveSticker(type) {
+            const id = 'lst_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            liveStickers.push({
+                id,
+                type,
+                x: 0.35 + Math.random() * 0.3,
+                y: 0.32 + Math.random() * 0.25,
+                scale: 1.0,
+                rot: (Math.random() - 0.5) * 14
             });
+            selectedLiveStickerId = id;
+            updateLiveStickerControlsUI();
+            const item = STICKER_CATALOG.find(s => s.id === type);
+            showToast(`已加入貼紙：${item ? item.emoji + ' ' + item.name : ''}（可拖曳移位）`, '✨');
+        }
+
+        function modifySelectedLiveSticker(prop, delta) {
+            const st = liveStickers.find(s => s.id === selectedLiveStickerId);
+            if (!st) return;
+            if (prop === 'scale') st.scale = Math.max(0.4, Math.min(2.4, st.scale + delta));
+            if (prop === 'rot') st.rot += delta;
+        }
+
+        function deleteSelectedLiveSticker() {
+            liveStickers = liveStickers.filter(s => s.id !== selectedLiveStickerId);
+            selectedLiveStickerId = null;
+            updateLiveStickerControlsUI();
+        }
+
+        function clearLiveStickers() {
+            liveStickers = [];
+            selectedLiveStickerId = null;
+            updateLiveStickerControlsUI();
+            showToast('已清空螢幕貼紙', '🗑️');
+        }
+
+        function deselectLiveSticker() {
+            selectedLiveStickerId = null;
+            updateLiveStickerControlsUI();
         }
 
         function updateHeadgearTuning() {
@@ -1679,8 +1788,35 @@
             const bodyRx = w * 0.88;
             const bodyRy = h * 1.03;
 
-            const outlineColor = '#2F556D';
-            const bodyBlue = '#4A7C9B';
+            const paletteMap = {
+                sakura: {
+                    outline: '#9D174D',
+                    body: '#F472B6',
+                    grad: ['#F9A8D4', '#F472B6', '#EC4899'],
+                    rim: '#FFF1F2'
+                },
+                king: {
+                    outline: '#1E3A8A',
+                    body: '#2563EB',
+                    grad: ['#3B82F6', '#1D4ED8', '#1E40AF'],
+                    rim: '#FEF9C3'
+                },
+                sleepy: {
+                    outline: '#312E81',
+                    body: '#6366F1',
+                    grad: ['#818CF8', '#6366F1', '#4F46E5'],
+                    rim: '#EEF2FF'
+                }
+            };
+            const pal = paletteMap[style] || {
+                outline: '#2F556D',
+                body: '#4A7C9B',
+                grad: ['#5A8CAE', '#4A7C9B', '#3B6682'],
+                rim: '#F1F5F9'
+            };
+
+            const outlineColor = pal.outline;
+            const bodyBlue = pal.body;
             const strokeW = Math.max(3, w * 0.024);
 
             // 1. Tail Fin
@@ -1713,16 +1849,16 @@
             ctx.clip('evenodd');
 
             const grad = ctx.createLinearGradient(0, bodyCy - bodyRy, 0, bodyCy + bodyRy);
-            grad.addColorStop(0, '#5A8CAE');
-            grad.addColorStop(0.6, '#4A7C9B');
-            grad.addColorStop(1, '#3B6682');
+            grad.addColorStop(0, pal.grad[0]);
+            grad.addColorStop(0.6, pal.grad[1]);
+            grad.addColorStop(1, pal.grad[2]);
             ctx.fillStyle = grad;
             ctx.beginPath();
             ctx.ellipse(0, bodyCy, bodyRx, bodyRy, 0, 0, Math.PI * 2);
             ctx.fill();
 
             // Clean white plush belly ring around user's face
-            ctx.fillStyle = '#F1F5F9';
+            ctx.fillStyle = pal.rim;
             ctx.beginPath();
             ctx.ellipse(0, bellyCy, rimRx, rimRy, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -1770,10 +1906,10 @@
             ctx.beginPath(); ctx.arc(-eyeX * 1.48, eyeY + eyeR * 1.45, eyeR * 1.15, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.arc(eyeX * 1.48, eyeY + eyeR * 1.45, eyeR * 1.15, 0, Math.PI * 2); ctx.fill();
 
-            // Smiling Mouth & Teeth
+            // Smiling Mouth & Teeth (peaceful smile for sleepy style)
             const mouthY = faceBaseY + h * 0.07;
-            const mouthW = w * 0.22;
-            const mouthH = h * 0.15;
+            const mouthW = style === 'sleepy' ? w * 0.14 : w * 0.22;
+            const mouthH = style === 'sleepy' ? h * 0.09 : h * 0.15;
             ctx.fillStyle = '#FF8FA3';
             ctx.strokeStyle = '#111827';
             ctx.lineWidth = Math.max(2, w * 0.016);
@@ -1783,18 +1919,20 @@
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = '#FFFFFF';
-            ctx.beginPath();
-            const steps = 6, stepW = (mouthW * 1.76) / steps, startX = -mouthW * 0.88;
-            ctx.moveTo(startX, mouthY + 1);
-            for (let i = 0; i < steps; i++) {
-                ctx.lineTo(startX + i * stepW + stepW * 0.5, mouthY + mouthH * 0.44);
-                ctx.lineTo(startX + (i + 1) * stepW, mouthY + 1);
+            if (style !== 'sleepy') {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                const steps = 6, stepW = (mouthW * 1.76) / steps, startX = -mouthW * 0.88;
+                ctx.moveTo(startX, mouthY + 1);
+                for (let i = 0; i < steps; i++) {
+                    ctx.lineTo(startX + i * stepW + stepW * 0.5, mouthY + mouthH * 0.44);
+                    ctx.lineTo(startX + (i + 1) * stepW, mouthY + 1);
+                }
+                ctx.closePath();
+                ctx.fill();
             }
-            ctx.closePath();
-            ctx.fill();
 
-            // Eyes / Sunglasses
+            // Eyes / Sunglasses / Sleepy Eyes
             if (style === 'cool') {
                 ctx.fillStyle = '#111827';
                 ctx.strokeStyle = '#FFDB00';
@@ -1803,6 +1941,18 @@
                 ctx.beginPath(); ctx.roundRect(-eyeX - sgW * 0.5, eyeY - sgH * 0.5, sgW, sgH, 6); ctx.fill(); ctx.stroke();
                 ctx.beginPath(); ctx.roundRect(eyeX - sgW * 0.5, eyeY - sgH * 0.5, sgW, sgH, 6); ctx.fill(); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(-eyeX + sgW * 0.5, eyeY); ctx.lineTo(eyeX - sgW * 0.5, eyeY); ctx.stroke();
+            } else if (style === 'sleepy') {
+                ctx.strokeStyle = '#111827';
+                ctx.lineWidth = Math.max(3, w * 0.022);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-eyeX - eyeR * 0.9, eyeY);
+                ctx.quadraticCurveTo(-eyeX, eyeY + eyeR * 0.85, -eyeX + eyeR * 0.9, eyeY);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(eyeX - eyeR * 0.9, eyeY);
+                ctx.quadraticCurveTo(eyeX, eyeY + eyeR * 0.85, eyeX + eyeR * 0.9, eyeY);
+                ctx.stroke();
             } else {
                 ctx.fillStyle = '#111827';
                 ctx.beginPath(); ctx.arc(-eyeX, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
@@ -1810,8 +1960,22 @@
                 ctx.fillStyle = '#FFFFFF';
                 ctx.beginPath(); ctx.arc(-eyeX - eyeR * 0.32, eyeY - eyeR * 0.32, eyeR * 0.34, 0, Math.PI * 2); ctx.fill();
                 ctx.beginPath(); ctx.arc(eyeX - eyeR * 0.32, eyeY - eyeR * 0.32, eyeR * 0.34, 0, Math.PI * 2); ctx.fill();
+
+                if (style === 'king') {
+                    ctx.fillStyle = '#FFDB00';
+                    const sr = eyeR * 0.36;
+                    [-eyeX + eyeR * 0.22, eyeX + eyeR * 0.22].forEach(sx => {
+                        const sy = eyeY + eyeR * 0.22;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+                        ctx.quadraticCurveTo(sx, sy, sx, sy + sr); ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+                        ctx.quadraticCurveTo(sx, sy, sx, sy - sr);
+                        ctx.fill();
+                    });
+                }
             }
 
+            // 6. Headgear Accessories
             if (style === 'bow') {
                 ctx.save();
                 ctx.translate(-bodyRx * 0.34, bodyCy - bodyRy * 0.86);
@@ -1821,6 +1985,122 @@
                 ctx.beginPath(); ctx.ellipse(18, 0, 18, 12, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#0058A3';
                 ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            } else if (style === 'king') {
+                ctx.save();
+                ctx.translate(0, bodyCy - bodyRy * 1.05);
+                ctx.rotate(-0.08);
+                const cw = w * 0.56, ch = h * 0.32;
+                ctx.fillStyle = '#FFDB00';
+                ctx.strokeStyle = '#0058A3';
+                ctx.lineWidth = Math.max(2.5, w * 0.018);
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-cw / 2, ch / 2);
+                ctx.lineTo(-cw * 0.54, -ch * 0.35);
+                ctx.lineTo(-cw * 0.22, ch * 0.05);
+                ctx.lineTo(0, -ch * 0.65);
+                ctx.lineTo(cw * 0.22, ch * 0.05);
+                ctx.lineTo(cw * 0.54, -ch * 0.35);
+                ctx.lineTo(cw / 2, ch / 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#FF5A5F';
+                ctx.beginPath(); ctx.arc(0, ch * 0.16, Math.max(3.5, w * 0.032), 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0058A3';
+                ctx.beginPath(); ctx.arc(-cw * 0.28, ch * 0.22, Math.max(2.5, w * 0.024), 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(cw * 0.28, ch * 0.22, Math.max(2.5, w * 0.024), 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            } else if (style === 'sakura') {
+                ctx.save();
+                ctx.translate(-bodyRx * 0.48, bodyCy - bodyRy * 0.78);
+                ctx.rotate(-0.2);
+                const pr = w * 0.13;
+                ctx.fillStyle = '#FDF2F8';
+                ctx.strokeStyle = '#DB2777';
+                ctx.lineWidth = Math.max(2, w * 0.014);
+                for (let i = 0; i < 5; i++) {
+                    ctx.save();
+                    ctx.rotate((i * Math.PI * 2) / 5);
+                    ctx.beginPath();
+                    ctx.ellipse(0, -pr * 0.85, pr * 0.52, pr * 0.82, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                ctx.fillStyle = '#FACC15';
+                ctx.beginPath(); ctx.arc(0, 0, pr * 0.36, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+
+                // Extra soft pink sparkles
+                ctx.fillStyle = '#FFDB00';
+                ctx.strokeStyle = '#DB2777';
+                ctx.lineWidth = 1.5;
+                [[bodyRx * 0.65, faceBaseY - h * 0.2, w * 0.06], [-bodyRx * 0.78, faceBaseY + h * 0.05, w * 0.045]].forEach(([sx, sy, sr]) => {
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy + sr); ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy - sr);
+                    ctx.fill(); ctx.stroke();
+                });
+            } else if (style === 'chef') {
+                ctx.save();
+                ctx.translate(0, bodyCy - bodyRy * 0.98);
+                const tw = w * 0.52, th = h * 0.34;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = Math.max(2.5, w * 0.018);
+                // Puffy toque top
+                ctx.beginPath();
+                ctx.arc(-tw * 0.26, -th * 0.36, tw * 0.26, Math.PI * 0.7, Math.PI * 1.9);
+                ctx.arc(0, -th * 0.54, tw * 0.3, Math.PI * 1.05, Math.PI * 1.95);
+                ctx.arc(tw * 0.26, -th * 0.36, tw * 0.26, Math.PI * 1.1, Math.PI * 0.3);
+                ctx.lineTo(tw * 0.36, 0);
+                ctx.lineTo(-tw * 0.36, 0);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                // IKEA blue & yellow band
+                ctx.fillStyle = '#0058A3';
+                ctx.strokeStyle = '#003D73';
+                ctx.beginPath();
+                ctx.roundRect(-tw * 0.38, -th * 0.14, tw * 0.76, th * 0.26, 4);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#FFDB00';
+                ctx.fillRect(-tw * 0.36, -th * 0.03, tw * 0.72, th * 0.06);
+                ctx.restore();
+            } else if (style === 'sleepy') {
+                ctx.save();
+                ctx.translate(bodyRx * 0.18, bodyCy - bodyRy * 0.92);
+                ctx.rotate(0.28);
+                const nw = w * 0.44, nh = h * 0.52;
+                ctx.fillStyle = '#0058A3';
+                ctx.strokeStyle = '#1E3A8A';
+                ctx.lineWidth = Math.max(2.5, w * 0.018);
+                ctx.beginPath();
+                ctx.moveTo(-nw * 0.55, nh * 0.12);
+                ctx.quadraticCurveTo(0, -nh * 0.78, nw * 0.76, nh * 0.02);
+                ctx.quadraticCurveTo(nw * 0.25, nh * 0.15, -nw * 0.55, nh * 0.12);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                // Yellow stripe & pom-pom
+                ctx.fillStyle = '#FFDB00';
+                ctx.beginPath();
+                ctx.roundRect(-nw * 0.56, nh * 0.04, nw * 0.88, nh * 0.14, 6);
+                ctx.fill(); ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(nw * 0.80, nh * 0.04, Math.max(6, w * 0.065), 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                ctx.restore();
+
+                // Floating Zzz
+                ctx.save();
+                ctx.font = `900 ${Math.round(Math.max(14, w * 0.16))}px Inter, sans-serif`;
+                ctx.fillStyle = '#FFDB00';
+                ctx.strokeStyle = '#1E3A8A';
+                ctx.lineWidth = 3;
+                ctx.strokeText('Zzz', -bodyRx * 0.88, faceBaseY - h * 0.28);
+                ctx.fillText('Zzz', -bodyRx * 0.88, faceBaseY - h * 0.28);
                 ctx.restore();
             }
 
@@ -1961,6 +2241,11 @@
                             drawSharkHeadgear(ctx, face, headgearStyle, headgearScale, headgearOffsetY);
                         });
                     }
+
+                    // Live On-Screen Shark Stickers
+                    liveStickers.forEach(st => {
+                        drawStickerVector(ctx, st, cw, ch, st.id === selectedLiveStickerId);
+                    });
                 }
                 requestAnimationFrame(loop);
             };
@@ -2076,6 +2361,7 @@
         function startAutoFourCutSequence() {
             if (isCountingDown) return;
             closeDrawer();
+            deselectLiveSticker();
             isAutoSequence = true;
             activeSlotIndex = 0;
             runNextFourCutShot();
@@ -2100,6 +2386,7 @@
         function triggerShutterCapture() {
             if (isCountingDown) return;
             closeDrawer();
+            deselectLiveSticker();
             isAutoSequence = false;
             runCountdownAndCapture(() => {
                 if (appMode === 'single') {
@@ -2183,6 +2470,11 @@
                 });
             }
 
+            // Include live on-screen stickers cleanly without selection outline
+            liveStickers.forEach(st => {
+                drawStickerVector(cctx, st, cleanFrame.width, cleanFrame.height, false);
+            });
+
             // Capture crisp 4:3 frame centered from the unfiltered live frame
             const raw = document.createElement('canvas');
             raw.width = 800;
@@ -2263,7 +2555,30 @@
             const t = sticker.type;
             if (t === 'peek_shark') drawPureCanvasShark(ctx, 0, 0, base * 0.65, 'normal');
             else if (t === 'cool_shark') drawPureCanvasShark(ctx, 0, 0, base * 0.65, 'cool');
-            else if (t === 'frakta_bag') {
+            else if (t === 'heart_shark') {
+                drawPureCanvasShark(ctx, 0, base * 0.08, base * 0.58, 'normal');
+                ctx.fillStyle = '#FF5A5F'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3;
+                const hr = base * 0.24;
+                ctx.save();
+                ctx.translate(base * 0.34, -base * 0.36);
+                ctx.rotate(0.18);
+                ctx.beginPath();
+                ctx.moveTo(0, hr * 0.8);
+                ctx.bezierCurveTo(-hr * 1.4, -hr * 0.1, -hr * 0.8, -hr * 1.2, 0, -hr * 0.35);
+                ctx.bezierCurveTo(hr * 0.8, -hr * 1.2, hr * 1.4, -hr * 0.1, 0, hr * 0.8);
+                ctx.fill(); ctx.stroke();
+                ctx.restore();
+            } else if (t === 'bubbles') {
+                [[-0.24, 0.16, 0.24], [0.22, -0.14, 0.20], [-0.04, -0.34, 0.13], [0.30, 0.24, 0.11]].forEach(([bx, by, br]) => {
+                    const x = bx * base, y = by * base, r = br * base;
+                    ctx.fillStyle = 'rgba(125, 211, 252, 0.36)';
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.lineWidth = Math.max(2, base * 0.025);
+                    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                    ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.24, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (t === 'frakta_bag') {
                 const w = base * 1.1, h = base * 0.85;
                 ctx.fillStyle = '#0058A3'; ctx.strokeStyle = '#003D73'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2 + 10, w, h, 8); ctx.fill(); ctx.stroke();
@@ -2544,46 +2859,52 @@
             renderEditorCanvas(true);
         }
 
-        function setupEditorCanvasDragging() {
-            const canvas = document.getElementById('editorCanvas');
+        function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, setSelectedId, onSelectChange, onMissTap) {
+            let dragging = false;
+            let dragOff = { x: 0, y: 0 };
+
             const getPos = e => {
                 const rect = canvas.getBoundingClientRect();
                 const cx = e.touches ? e.touches[0].clientX : e.clientX;
                 const cy = e.touches ? e.touches[0].clientY : e.clientY;
                 return { nx: (cx - rect.left) / rect.width, ny: (cy - rect.top) / rect.height };
             };
+
             const onDown = e => {
                 const { nx, ny } = getPos(e);
+                const list = getList();
                 let hit = null;
-                for (let i = editorStickers.length - 1; i >= 0; i--) {
-                    const st = editorStickers[i];
+                for (let i = list.length - 1; i >= 0; i--) {
+                    const st = list[i];
                     if (Math.hypot(nx - st.x, ny - st.y) < 0.12 * st.scale) { hit = st; break; }
                 }
                 if (hit) {
                     e.preventDefault();
-                    selectedStickerId = hit.id;
-                    isDraggingSticker = true;
-                    dragOffset = { x: nx - hit.x, y: ny - hit.y };
-                    editorStickers = editorStickers.filter(s => s.id !== hit.id);
-                    editorStickers.push(hit);
+                    setSelectedId(hit.id);
+                    dragging = true;
+                    dragOff = { x: nx - hit.x, y: ny - hit.y };
+                    setList(list.filter(s => s.id !== hit.id).concat(hit));
                 } else {
-                    selectedStickerId = null;
+                    setSelectedId(null);
+                    if (onMissTap) onMissTap();
                 }
-                document.getElementById('selectedStickerControls').classList.toggle('hidden', !selectedStickerId);
-                renderEditorCanvas(true);
+                onSelectChange();
             };
+
             const onMove = e => {
-                if (!isDraggingSticker || !selectedStickerId) return;
+                const selId = getSelectedId();
+                if (!dragging || !selId) return;
                 e.preventDefault();
                 const { nx, ny } = getPos(e);
-                const st = editorStickers.find(s => s.id === selectedStickerId);
+                const st = getList().find(s => s.id === selId);
                 if (st) {
-                    st.x = Math.max(0.05, Math.min(0.95, nx - dragOffset.x));
-                    st.y = Math.max(0.05, Math.min(0.95, ny - dragOffset.y));
-                    renderEditorCanvas(true);
+                    st.x = Math.max(0.05, Math.min(0.95, nx - dragOff.x));
+                    st.y = Math.max(0.05, Math.min(0.95, ny - dragOff.y));
+                    onSelectChange();
                 }
             };
-            const onUp = () => { isDraggingSticker = false; };
+
+            const onUp = () => { dragging = false; };
 
             canvas.addEventListener('mousedown', onDown);
             window.addEventListener('mousemove', onMove);
@@ -2591,6 +2912,33 @@
             canvas.addEventListener('touchstart', onDown, { passive: false });
             window.addEventListener('touchmove', onMove, { passive: false });
             window.addEventListener('touchend', onUp);
+        }
+
+        function setupEditorCanvasDragging() {
+            setupCanvasStickerDragging(
+                document.getElementById('editorCanvas'),
+                () => editorStickers,
+                next => { editorStickers = next; },
+                () => selectedStickerId,
+                id => { selectedStickerId = id; },
+                () => {
+                    document.getElementById('selectedStickerControls').classList.toggle('hidden', !selectedStickerId);
+                    renderEditorCanvas(true);
+                },
+                null
+            );
+        }
+
+        function setupCameraCanvasStickerDragging() {
+            setupCanvasStickerDragging(
+                document.getElementById('cameraCanvas'),
+                () => liveStickers,
+                next => { liveStickers = next; },
+                () => selectedLiveStickerId,
+                id => { selectedLiveStickerId = id; },
+                updateLiveStickerControlsUI,
+                () => { if (activeDrawerTab) closeDrawer(); }
+            );
         }
 
         function getCleanExportCanvas() {
@@ -2667,8 +3015,11 @@
 
         window.onload = function() {
             document.getElementById('landingMascot').innerHTML = getSharkPoseSVG('cheek', true);
+            renderHeadgearStyleButtons();
+            renderDrawerLiveStickerStrip();
             renderDrawerFilterStrip();
             selectPose('cheek', false);
+            setupCameraCanvasStickerDragging();
             setupEditorCanvasDragging();
         };
     </script>
