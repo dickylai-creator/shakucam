@@ -281,7 +281,7 @@ function drawFourCutViewfinderMask(ctx, cw, ch) {
     // Label above the 4:3 frame (when space exists)
     if (crop.y >= 32) {
         ctx.font = '900 12px "Noto Sans TC", Inter, sans-serif';
-        const label = appMode === 'fourcut' ? '🎞️ 人生四格 4:3 橫度取景框' : '📷 4:3 橫度取景框';
+        const label = '🎞️ 人生四格 4:3 橫度取景框';
         const tw = ctx.measureText(label).width + 20;
         const lx = (cw - tw) / 2, ly = crop.y - 28;
         ctx.fillStyle = 'rgba(0, 88, 163, 0.88)';
@@ -336,8 +336,10 @@ function startRenderLoop() {
                 drawStickerVector(ctx, st, cw, ch, st.id === selectedLiveStickerId);
             });
 
-            // Show exact 4:3 landscape crop frame in both Single & 4-Cut modes
-            drawFourCutViewfinderMask(ctx, cw, ch);
+            // Show exact 4:3 landscape crop frame in 人生四格 mode
+            if (appMode === 'fourcut') {
+                drawFourCutViewfinderMask(ctx, cw, ch);
+            }
         }
         requestAnimationFrame(loop);
     };

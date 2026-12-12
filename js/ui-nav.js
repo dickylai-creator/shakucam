@@ -32,12 +32,12 @@ function enterCameraMode(mode) {
     document.getElementById('btnAutoFourCut').classList.toggle('hidden', !isFour);
     document.getElementById('btnAutoFourCut').classList.toggle('flex', isFour);
 
-    // Center pose overlay neatly inside the 4:3 landscape window in both modes
+    // Center pose overlay neatly inside the 4:3 window in 4-cut mode
     const centerOv = document.getElementById('centerOverlay');
     if (centerOv) {
-        centerOv.style.top = '50%';
-        centerOv.style.width = 'min(74vw, 340px)';
-        centerOv.style.height = 'min(34dvh, 250px)';
+        centerOv.style.top = isFour ? '50%' : '46%';
+        centerOv.style.width = isFour ? 'min(74vw, 340px)' : 'min(88vw, 420px)';
+        centerOv.style.height = isFour ? 'min(34dvh, 250px)' : 'min(56dvh, 420px)';
     }
 
     closeDrawer(); // Always start with drawers CLOSED for max camera view!
