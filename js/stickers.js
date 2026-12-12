@@ -1,12 +1,30 @@
 // ==========================================
 // LIVE & EDITOR SHARK STICKERS
 // ==========================================
+const stickerPreviewCache = {};
+
+function getStickerPreviewDataURL(type) {
+    if (stickerPreviewCache[type]) return stickerPreviewCache[type];
+    const size = 128;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const wideTypes = ['washi_tape', 'shark_stamp', 'heart_shark'];
+    const scale = wideTypes.includes(type) ? 3.2 : 3.65;
+    drawStickerVector(ctx, { type, x: 0.5, y: 0.5, scale, rot: 0 }, size, size, false);
+    const url = c.toDataURL('image/png');
+    stickerPreviewCache[type] = url;
+    return url;
+}
+
 function renderDrawerLiveStickerStrip() {
     const el = document.getElementById('drawerLiveStickerStrip');
     if (!el) return;
     el.innerHTML = STICKER_CATALOG.map(s => `
-        <button onclick="addLiveSticker('${s.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black bg-white/15 hover:bg-white/25 text-white border border-white/20 active:scale-95 transition-all flex items-center gap-1">
-            <span>${s.emoji}</span><span>${s.name}</span>
+        <button onclick="addLiveSticker('${s.id}')" class="shrink-0 px-2 py-1 rounded-full text-[11px] font-black bg-white/15 hover:bg-white/25 text-white border border-white/20 active:scale-95 transition-all flex items-center gap-1">
+            <img src="${getStickerPreviewDataURL(s.id)}" alt="${s.name}" class="w-5 h-5 object-contain pointer-events-none">
+            <span>${s.name}</span>
         </button>
     `).join('');
 }
@@ -216,10 +234,11 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected) {
 
 function renderStickerPicker() {
     const el = document.getElementById('stickerPickerGrid');
+    if (!el) return;
     el.innerHTML = STICKER_CATALOG.map(s => `
-        <button onclick="addSticker('${s.id}')" class="shrink-0 w-16 sm:w-auto p-1.5 rounded-2xl bg-white/85 hover:bg-pink-50 border border-ikeaBlue/15 shadow-sm flex flex-col items-center gap-0.5 active:scale-95 transition-transform">
-            <span class="text-xl">${s.emoji}</span>
-            <span class="text-[10px] font-black text-ikeaBlue truncate w-full text-center">${s.name}</span>
+        <button onclick="addSticker('${s.id}')" title="${s.name}" class="p-1.5 rounded-2xl bg-sky-100/55 hover:bg-white/95 border border-ikeaBlue/10 shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-90 transition-transform">
+            <img src="${getStickerPreviewDataURL(s.id)}" alt="${s.name}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-[0_2px_4px_rgba(0,88,163,0.22)] pointer-events-none">
+            <span class="text-[10px] font-black text-ikeaBlue/90 truncate w-full text-center leading-tight">${s.name}</span>
         </button>
     `).join('');
 }
