@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>鯊魚影相館 BLÅHAJ Pose Coach</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ikeaBlue: '#0058A3',
+                        ikeaYellow: '#FFDB00',
+                        ikeaBg: '#F4F6F9',
+                        blahajBlue: '#4A7C9B',
+                        coralAccent: '#FF5A5F',
+                        charcoal: '#111827'
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #F4F6F9;
+            color: #111827;
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        body.camera-locked {
+            background-color: #000000;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Full-Screen Native Camera Stage */
+        #cameraScreen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            background: #000000;
+            overflow: hidden;
+            z-index: 40;
+            touch-action: manipulation;
+        }
+
+        #cameraCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Glassmorphism Pills & Floating Drawers */
+        .glass-pill {
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .glass-sheet {
+            background: rgba(15, 23, 42, 0.80);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        /* Animations */
+        @keyframes sharkFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(1.5deg); }
+        }
+        .animate-shark-float {
+            animation: sharkFloat 2.8s ease-in-out infinite;
+        }
+
+        @keyframes shutterFlash {
+            0% { opacity: 0.95; }
+            100% { opacity: 0; }
+        }
+        .animate-flash {
+            animation: shutterFlash 0.38s ease-out forwards;
+        }
+
+        @keyframes countPop {
+            0% { transform: scale(0.45); opacity: 0; }
+            55% { transform: scale(1.16); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-count-pop {
+            animation: countPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Native iOS-style Shutter Button */
+        .native-shutter-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 9999px;
+            border: 4px solid #FFFFFF;
+            padding: 4px;
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            transition: transform 0.12s ease;
+        }
+        .native-shutter-btn:active {
+            transform: scale(0.91);
+        }
+        .native-shutter-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background: #FFDB00;
+            border: 2px solid #0058A3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Prevent accidental scroll while dragging stickers */
+        #editorCanvas {
+            touch-action: none;
+            cursor: grab;
+        }
+        #editorCanvas:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Hidden Live Video Source (rendered onto full-screen #cameraCanvas) -->
+    <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
+
+    <!-- Hidden Native Camera & Gallery Inputs -->
+    <input type="file" id="nativeCameraInput" accept="image/*" capture="user" class="hidden" onchange="handlePhotoUpload(event, true)">
+    <input type="file" id="galleryUploadInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, false)">
+
+    <!-- ========================================== -->
+    <!-- SCREEN 1: LANDING MODE SELECTOR            -->
+    <!-- ========================================== -->
+    <section id="modeScreen" class="min-h-screen flex flex-col bg-gradient-to-b from-[#0058A3] via-[#004A8B] to-[#003666] text-white">
+        <!-- Header -->
+        <header class="px-4 py-3.5 flex items-center justify-between max-w-5xl w-full mx-auto">
+            <div class="flex items-center gap-2">
+                <div class="bg-ikeaYellow text-ikeaBlue font-black px-3 py-1 rounded-full text-sm tracking-tight shadow">
+                    🦈 BLÅHAJ
+                </div>
+                <span class="font-black text-base sm:text-lg tracking-wide">鯊魚影相館</span>
+            </div>
+            <button onclick="toggleVoiceCoach()" id="modeVoiceBtn" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1 border border-white/20">
+                <span class="voice-icon">🔊</span>
+                <span>廣東話導師</span>
+            </button>
+        </header>
+
+        <!-- Center Content -->
+        <div class="flex-1 flex flex-col items-center justify-center px-4 pb-8 pt-2 max-w-4xl w-full mx-auto gap-6">
+            <!-- Mascot & Title -->
+            <div class="text-center flex flex-col items-center">
+                <div id="landingMascot" class="w-28 h-28 sm:w-36 sm:h-36 mb-1"></div>
+                <div class="inline-flex items-center gap-1.5 bg-ikeaYellow text-ikeaBlue font-black px-3.5 py-1 rounded-full text-xs shadow-md mb-2">
+                    <span>🇸🇪</span> IKEA 鯊魚全螢幕自拍館
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow">
+                    今日想點影相呀？
+                </h1>
+                <p class="text-xs sm:text-base text-blue-100 font-medium mt-1.5 max-w-md">
+                    全螢幕大 Mon 實時取景！BLÅHAJ 鯊魚企喺畫面正中間教你擺 Pose，仲有 AI Q 版肚腩鯊頭套！
+                </p>
+            </div>
+
+            <!-- Mode Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                <!-- Single Mode -->
+                <button onclick="enterCameraMode('single')" class="group bg-white text-charcoal rounded-3xl p-5 sm:p-6 text-left shadow-xl hover:-translate-y-1 transition-all border-4 border-transparent hover:border-ikeaYellow flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-14 h-14 rounded-2xl bg-ikeaBlue text-ikeaYellow flex items-center justify-center text-3xl shadow">
+                                📷
+                            </div>
+                            <span class="bg-blue-100 text-ikeaBlue text-xs font-black px-2.5 py-1 rounded-full">單張打卡</span>
+                        </div>
+                        <h2 class="text-2xl font-black text-ikeaBlue mb-1">單張打卡模式</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+                            揀 1 個心水 Pose，跟住畫面中心隻鯊魚擺好甫士，再配 IKEA 價錢牌相框、濾鏡同貼紙！
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <span class="text-[11px] font-bold text-slate-500">✨ 7 款 Pose · AR 頭套</span>
+                        <span class="bg-ikeaYellow text-ikeaBlue font-black px-4 py-1.5 rounded-full text-xs sm:text-sm group-hover:bg-ikeaBlue group-hover:text-white transition-colors">即刻影 👉</span>
+                    </div>
+                </button>
+
+                <!-- 4-Cut Mode -->
+                <button onclick="enterCameraMode('fourcut')" class="group bg-gradient-to-br from-[#FFFBEB] via-white to-[#EFF6FF] text-charcoal rounded-3xl p-5 sm:p-6 text-left shadow-xl hover:-translate-y-1 transition-all border-4 border-ikeaYellow flex flex-col justify-between gap-4 relative overflow-hidden">
+                    <div class="absolute top-3 right-3 bg-coralAccent text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow">
+                        🔥 人氣推薦
+                    </div>
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-ikeaYellow text-ikeaBlue border-2 border-ikeaBlue flex items-center justify-center text-3xl shadow mb-3">
+                            🎞️
+                        </div>
+                        <h2 class="text-2xl font-black text-ikeaBlue mb-1">鯊魚人生四格</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+                            4 格各自揀唔同 Pose！支援 <strong>直條 1×4</strong> 同 <strong>方形 2×2</strong>，一鍵四連拍仲可以逐格重影！
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-blue-100">
+                        <span class="text-[11px] font-bold text-ikeaBlue">🎬 自動換 Pose · 逐格重影</span>
+                        <span class="bg-ikeaBlue text-ikeaYellow font-black px-4 py-1.5 rounded-full text-xs sm:text-sm group-hover:bg-blue-700 transition-colors">玩人生四格 👉</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2: FULL-SCREEN NATIVE CAMERA UI     -->
+    <!-- ========================================== -->
+    <section id="cameraScreen" class="hidden">
+
+        <!-- 1. EDGE-TO-EDGE FULL-SCREEN LIVE CAMERA CANVAS -->
+        <canvas id="cameraCanvas" onclick="onViewfinderTap(event)"></canvas>
+
+        <!-- 2. CENTER SHARK POSE COACH OVERLAY (Dead-Center in Huge Viewfinder) -->
+        <div id="centerOverlay" class="absolute pointer-events-none z-10 flex items-center justify-center" style="top: 46%; left: 50%; transform: translate(-50%, -50%); width: min(88vw, 420px); height: min(56dvh, 420px);">
+            <div id="centerOverlayInner" class="w-full h-full flex items-center justify-center transition-transform duration-150" style="opacity: 0.72; transform: scale(1);">
+                <!-- Dynamic Q-Version Shark / Human Dashed Outline / Combo SVG -->
+            </div>
+        </div>
+
+        <!-- 3. ULTRA-COMPACT FLOATING TOP HUD -->
+        <div class="absolute top-0 left-0 right-0 z-20 px-3 pt-2.5 pb-5 pointer-events-none" style="background: linear-gradient(to bottom, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.22) 70%, transparent 100%); padding-top: max(10px, env(safe-area-inset-top));">
+            <div class="flex items-center justify-between gap-2 pointer-events-auto">
+                <!-- Left: Back + Camera Status -->
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <button onclick="openModeScreen()" class="glass-pill text-white px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 shrink-0 active:scale-95 transition-transform">
+                        <span>←</span><span>模式</span>
+                    </button>
+                    <button id="camStatusBadge" onclick="onCameraStatusClick()" class="px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-ikeaYellow text-ikeaBlue">
+                        <span>🎬</span><span>示範影樓</span>
+                    </button>
+                </div>
+
+                <!-- Right: Compact Circular Icon Buttons -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btnTopMirror" onclick="toggleMirror()" class="glass-pill w-8 h-8 rounded-full text-white text-sm flex items-center justify-center active:scale-90 transition-transform" title="鏡像翻轉">🪞</button>
+                    <button id="btnTopFlip" onclick="switchCameraFacing()" class="glass-pill w-8 h-8 rounded-full text-white text-sm flex items-center justify-center active:scale-90 transition-transform" title="切換前後鏡頭">🔄</button>
+                    <button onclick="toggleVoiceCoach()" class="glass-pill w-8 h-8 rounded-full text-white text-sm flex items-center justify-center active:scale-90 transition-transform" title="語音指導開關">
+                        <span class="voice-icon">🔊</span>
+                    </button>
+                    <button onclick="triggerNativeCameraShoot()" class="w-8 h-8 rounded-full bg-ikeaYellow text-ikeaBlue border border-ikeaBlue text-sm flex items-center justify-center shadow active:scale-90 transition-transform" title="手機原生相機直拍">📸</button>
+                    <button onclick="toggleFullscreenMode()" class="glass-pill w-8 h-8 rounded-full text-white text-sm flex items-center justify-center active:scale-90 transition-transform" title="全螢幕">⛶</button>
+                </div>
+            </div>
+
+            <!-- 4-CUT SLIM FLOATING SLOT STRIP (Only in 4-Cut Mode, ~40px tall) -->
+            <div id="fourCutFloatingBar" class="hidden mt-2 flex items-center justify-between gap-1.5 pointer-events-auto">
+                <div id="fourCutMiniSlots" class="flex items-center gap-1.5 flex-1 min-w-0">
+                    <!-- 4 compact 40px slots injected by JS -->
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="btnMiniLayoutToggle" onclick="toggleFourCutLayout()" class="glass-pill text-ikeaYellow px-2 py-1 rounded-lg text-[11px] font-black whitespace-nowrap">
+                        1×4
+                    </button>
+                    <button id="btnMiniFinish4Cut" onclick="openEditor()" class="hidden bg-coralAccent text-white px-2.5 py-1 rounded-lg text-[11px] font-black whitespace-nowrap shadow animate-pulse">
+                        ✨ 整靚相
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. COMPACT POSE HINT PILL (Positioned cleanly above bottom dock; shifts up when drawer opens) -->
+        <div id="poseHintPill" class="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-200 max-w-[92vw]" style="bottom: 136px;">
+            <div class="glass-pill text-white px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1.5 shadow-lg whitespace-nowrap border border-ikeaYellow/60">
+                <span class="text-ikeaYellow">🦈</span>
+                <span id="poseHintText">頭歪 15° · 雙手托下巴</span>
+            </div>
+        </div>
+
+        <!-- 5. COLLAPSIBLE FLOATING BOTTOM DRAWER (CLOSED BY DEFAULT!) -->
+        <div id="floatingDrawer" class="hidden absolute left-2.5 right-2.5 z-30 glass-sheet rounded-2xl p-3 text-white shadow-2xl max-w-xl mx-auto" style="bottom: calc(122px + env(safe-area-inset-bottom));">
+            <!-- Drawer Header -->
+            <div class="flex items-center justify-between mb-2">
+                <span id="drawerTitle" class="text-xs font-black text-ikeaYellow">💃 揀選 Pose</span>
+                <button onclick="closeDrawer()" class="w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- TAB 1: POSE SELECTOR -->
+            <div id="drawerTab-pose" class="hidden">
+                <div id="drawerPoseStrip" class="flex gap-2 overflow-x-auto pb-1 hide-scrollbar snap-x"></div>
+            </div>
+
+            <!-- TAB 2: AR HEADGEAR & 7 PIXEL FILTERS -->
+            <div id="drawerTab-ar" class="hidden space-y-2.5">
+                <!-- AR Toggle + 3 Styles -->
+                <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+                    <button id="btnARHeadgearToggle" onclick="toggleSharkHeadgear()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-black border-2 transition-all flex items-center gap-1.5 bg-ikeaYellow text-ikeaBlue border-ikeaYellow">
+                        <span>🦈</span><span>鯊鯊頭套 AR</span>
+                        <span id="arStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    </button>
+                    <button onclick="setHeadgearStyle('classic')" id="arStyle-classic" class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-white/15 text-white border border-white/20">🦈 Q版肚腩鯊</button>
+                    <button onclick="setHeadgearStyle('cool')" id="arStyle-cool" class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-white/15 text-white border border-white/20">😎 黑超海王</button>
+                    <button onclick="setHeadgearStyle('bow')" id="arStyle-bow" class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-white/15 text-white border border-white/20">🎀 甜心蝴蝶結</button>
+                </div>
+
+                <!-- AR Size & Vertical Offset Sliders (shown when AR ON) -->
+                <div id="arTuningBox" class="hidden bg-black/35 rounded-xl p-2 space-y-1.5 border border-white/10">
+                    <div class="flex items-center justify-between text-[11px] text-blue-200 font-bold">
+                        <span id="arTrackStatusText">🎭 示範追蹤中</span>
+                        <span class="text-white/60">可拖曳微調</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-bold shrink-0">📏 大細</span>
+                            <input type="range" id="arScaleSlider" min="65" max="150" value="105" oninput="updateHeadgearTuning()" class="flex-1 min-w-0 accent-ikeaYellow">
+                            <span id="arScaleLabel" class="text-[11px] font-black text-ikeaYellow w-9 text-right">105%</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-bold shrink-0">↕️ 高低</span>
+                            <input type="range" id="arOffsetSlider" min="-80" max="80" value="0" oninput="updateHeadgearTuning()" class="flex-1 min-w-0 accent-ikeaYellow">
+                            <span id="arOffsetLabel" class="text-[11px] font-black text-ikeaYellow w-9 text-right">0px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7 Pixel Filters -->
+                <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pt-0.5">
+                    <span class="text-[11px] font-black text-white/70 shrink-0">🎨 濾鏡：</span>
+                    <div id="drawerFilterStrip" class="flex items-center gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: OVERLAY ASSIST SETTINGS -->
+            <div id="drawerTab-assist" class="hidden space-y-2.5">
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button onclick="setOverlayMode('shark')" id="ovBtn-shark" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-ikeaYellow text-ikeaBlue">🦈 中心鯊魚</button>
+                    <button onclick="setOverlayMode('outline')" id="ovBtn-outline" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">📐 人形框</button>
+                    <button onclick="setOverlayMode('combo')" id="ovBtn-combo" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">✨ 鯊魚＋框</button>
+                    <button onclick="setOverlayMode('none')" id="ovBtn-none" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">🚫 隱藏</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3 bg-black/35 rounded-xl p-2 border border-white/10">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold shrink-0">👁️ 透明</span>
+                        <input type="range" id="ovOpacitySlider" min="15" max="95" value="72" oninput="updateOverlaySettings()" class="flex-1 min-w-0 accent-ikeaYellow">
+                        <span id="ovOpacityLabel" class="text-[11px] font-black text-ikeaYellow w-8 text-right">72%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold shrink-0">🔍 大小</span>
+                        <input type="range" id="ovScaleSlider" min="60" max="140" value="100" oninput="updateOverlaySettings()" class="flex-1 min-w-0 accent-ikeaYellow">
+                        <span id="ovScaleLabel" class="text-[11px] font-black text-ikeaYellow w-9 text-right">100%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: POSE TIPS & CANTONESE VOICE -->
+            <div id="drawerTab-tip" class="hidden space-y-2">
+                <div class="flex items-start justify-between gap-2 bg-white/10 rounded-xl p-2.5">
+                    <p id="drawerSpeechText" class="text-xs font-bold text-white leading-relaxed"></p>
+                    <button onclick="speakCurrentTip()" class="shrink-0 bg-ikeaYellow text-ikeaBlue px-2.5 py-1 rounded-full text-[11px] font-black">🗣️ 讀多次</button>
+                </div>
+                <div id="drawerStepsList" class="grid grid-cols-1 gap-1 text-[11px] font-bold text-blue-100"></div>
+            </div>
+        </div>
+
+        <!-- 6. BOTTOM FLOATING TAB BAR + NATIVE THUMB-ZONE SHUTTER DOCK -->
+        <div class="absolute bottom-0 left-0 right-0 z-30 px-3 pt-4 flex flex-col items-center gap-2.5" style="background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.48) 72%, transparent 100%); padding-bottom: max(12px, env(safe-area-inset-bottom));">
+            <!-- Slim 4-Tab Quick Pill Bar -->
+            <div class="flex items-center justify-center gap-1.5 max-w-md w-full">
+                <button onclick="toggleDrawerTab('pose')" id="tabBtn-pose" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💃 揀Pose</button>
+                <button onclick="toggleDrawerTab('ar')" id="tabBtn-ar" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">🦈 頭套/濾鏡</button>
+                <button onclick="toggleDrawerTab('assist')" id="tabBtn-assist" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">📐 輔助線</button>
+                <button onclick="toggleDrawerTab('tip')" id="tabBtn-tip" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💡 貼士</button>
+            </div>
+
+            <!-- Native Thumb-Zone Shutter Dock (Zero Text Wrapping!) -->
+            <div class="flex items-center justify-between gap-2 max-w-md w-full whitespace-nowrap">
+                <!-- Left: Timer Cycle + Random Pose -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="cycleTimer()" id="btnTimerCycle" class="glass-pill text-white px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 active:scale-95 transition-transform">
+                        <span>⏱️</span><span id="timerLabel">3秒</span>
+                    </button>
+                    <button onclick="pickRandomPose()" class="glass-pill text-white w-9 h-9 rounded-full text-base flex items-center justify-center active:scale-95 transition-transform" title="隨機 Pose">
+                        🎲
+                    </button>
+                </div>
+
+                <!-- Center: Large Native Circular Shutter + Optional 4-Cut Auto Pill -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btnAutoFourCut" onclick="startAutoFourCutSequence()" class="hidden bg-coralAccent hover:bg-red-500 active:scale-95 text-white px-3 py-2 rounded-full text-xs font-black shadow-lg items-center gap-1">
+                        <span>🎬</span><span>四連拍</span>
+                    </button>
+                    <button id="btnMainShutter" onclick="triggerShutterCapture()" class="native-shutter-btn" aria-label="影相">
+                        <div class="native-shutter-inner">
+                            <span class="text-xl">🦈</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Right: 合照 Toggle + 相簿 Upload -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="toggleKeepShark()" id="btnKeepShark" class="glass-pill text-white px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 active:scale-95 transition-all">
+                        <span>🦈</span><span>合照</span>
+                    </button>
+                    <button onclick="document.getElementById('galleryUploadInput').click()" class="glass-pill text-white w-9 h-9 rounded-full text-base flex items-center justify-center active:scale-95 transition-transform" title="相簿揀相">
+                        🖼️
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Countdown Overlay -->
+        <div id="countdownOverlay" class="hidden absolute inset-0 bg-black/35 backdrop-blur-[2px] z-40 flex-col items-center justify-center pointer-events-none">
+            <div id="countdownSlotPill" class="hidden bg-ikeaBlue text-ikeaYellow border-2 border-ikeaYellow px-4 py-1 rounded-full text-sm font-black mb-2 shadow-lg">
+                第 1 / 4 格
+            </div>
+            <div id="countdownNumber" class="text-8xl font-black text-ikeaYellow drop-shadow-[0_6px_0_#0058A3] animate-count-pop">3</div>
+        </div>
+
+        <!-- White Shutter Flash -->
+        <div id="shutterFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-50"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 3: PHOTO FRAME, FILTER & STICKER EDITOR -->
+    <!-- ========================================== -->
+    <section id="editorScreen" class="hidden min-h-screen flex-col bg-ikeaBg">
+        <!-- Top Bar -->
+        <header class="bg-ikeaBlue text-white sticky top-0 z-30 px-3 py-2.5 shadow-md flex items-center justify-between gap-2">
+            <button onclick="returnToCamera()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-black flex items-center gap-1">
+                <span>←</span> 返去重影
+            </button>
+            <div class="bg-ikeaYellow text-ikeaBlue px-3 py-1 rounded-full text-xs font-black flex items-center gap-1 shadow-sm">
+                <span>🦈 鯊魚評分：</span>
+                <span id="editorScoreNum">98</span><span>/100</span>
+            </div>
+            <button onclick="openModeScreen()" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold">
+                🏠 首頁
+            </button>
+        </header>
+
+        <!-- Main Editor Body -->
+        <div class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Left / Sticky Top: Live Composite Canvas + Export Buttons -->
+            <div class="lg:col-span-7 sticky top-12 lg:static z-20 bg-ikeaBg pb-2 lg:pb-0 flex flex-col gap-2.5">
+                <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-md border border-slate-200 flex flex-col items-center gap-2.5">
+                    <!-- 4-Cut Layout Switcher -->
+                    <div id="editorLayoutBar" class="hidden w-full flex items-center justify-between bg-blue-50 px-3 py-1.5 rounded-xl border border-ikeaBlue/20">
+                        <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版：</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="setFourCutLayout('1x4')" id="edLay1x4" class="px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white">直條 1×4</button>
+                            <button onclick="setFourCutLayout('2x2')" id="edLay2x2" class="px-2.5 py-1 rounded-lg text-xs font-black text-slate-600">方形 2×2</button>
+                        </div>
+                    </div>
+
+                    <!-- Composite Canvas -->
+                    <div class="w-full max-h-[44dvh] lg:max-h-[68vh] overflow-auto bg-slate-100 rounded-2xl p-2 flex justify-center items-start border border-slate-200">
+                        <canvas id="editorCanvas" class="max-w-full h-auto rounded-xl shadow-lg"></canvas>
+                    </div>
+
+                    <!-- Shark Witty Review -->
+                    <div id="editorReviewPill" class="text-xs font-black text-ikeaBlue bg-yellow-50 border border-ikeaYellow px-3 py-1 rounded-full text-center">
+                        🦈 評語：北歐超模級 Pose · BLÅHAJ 拍爛魚鰭！
+                    </div>
+
+                    <!-- Export Action Row -->
+                    <div class="w-full grid grid-cols-3 gap-2">
+                        <button onclick="downloadFinalPNG()" class="col-span-3 sm:col-span-1 py-2.5 px-3 rounded-2xl bg-ikeaBlue hover:bg-blue-700 active:scale-95 text-white font-black text-xs sm:text-sm shadow flex items-center justify-center gap-1">
+                            <span>⬇️</span> 下載靚相 PNG
+                        </button>
+                        <button onclick="openSavePreviewModal()" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-2xl bg-ikeaYellow hover:bg-yellow-300 active:scale-95 text-ikeaBlue border-2 border-ikeaBlue font-black text-xs sm:text-sm flex items-center justify-center gap-1">
+                            <span>🖼️</span> 預覽原圖 / 長按存
+                        </button>
+                        <button onclick="copyFinalImageToClipboard()" class="col-span-1 py-2.5 px-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-charcoal font-black text-xs sm:text-sm flex items-center justify-center gap-1">
+                            <span>📋</span> 複製
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right / Bottom: Tabbed Editor Controls -->
+            <div class="lg:col-span-5 flex flex-col gap-3">
+                <!-- Editor Tabs -->
+                <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
+                    <button onclick="switchEditorTab('filter')" id="edTab-filter" class="py-2 rounded-xl text-xs font-black bg-ikeaBlue text-ikeaYellow">🎨 濾鏡</button>
+                    <button onclick="switchEditorTab('theme')" id="edTab-theme" class="py-2 rounded-xl text-xs font-black text-slate-600">🖼️ 主題</button>
+                    <button onclick="switchEditorTab('price')" id="edTab-price" class="py-2 rounded-xl text-xs font-black text-slate-600">🏷️ 價錢牌</button>
+                    <button onclick="switchEditorTab('sticker')" id="edTab-sticker" class="py-2 rounded-xl text-xs font-black text-slate-600">🦈 貼紙</button>
+                </div>
+
+                <!-- Panel 1: 7 Pixel Filters -->
+                <div id="edPanel-filter" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
+                    <h3 class="font-black text-sm text-ikeaBlue mb-3">🎨 相片濾鏡（7 款像素級濾鏡）</h3>
+                    <div id="editorFilterGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+                </div>
+
+                <!-- Panel 2: 5 IKEA Shark Frame Themes -->
+                <div id="edPanel-theme" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
+                    <h3 class="font-black text-sm text-ikeaBlue mb-3">🖼️ IKEA 鯊魚主題相框（5 款）</h3>
+                    <div id="editorThemeGrid" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- Panel 3: Editable IKEA Price Tag -->
+                <div id="edPanel-price" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-black text-sm text-ikeaBlue">🏷️ 自訂 IKEA 價錢牌</h3>
+                        <label class="flex items-center gap-1.5 text-xs font-black cursor-pointer">
+                            <input type="checkbox" id="togglePriceTag" checked onchange="renderEditorCanvas(true)" class="w-4 h-4 accent-ikeaBlue">
+                            <span>顯示價錢牌</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">貨幣</label>
+                            <select id="inputCurrency" onchange="renderEditorCanvas(true)" class="w-full px-2 py-2 rounded-xl border-2 border-slate-200 font-black text-xs bg-slate-50">
+                                <option value="HK$">HK$</option>
+                                <option value="NT$">NT$</option>
+                                <option value="US$">US$</option>
+                                <option value="¥">¥</option>
+                                <option value="€">€</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">自訂價錢（可打數字或文字）</label>
+                            <input type="text" id="inputPrice" value="149.90" maxlength="10" oninput="renderEditorCanvas(true)" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-black text-sm">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setQuickPrice('149.90')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-ikeaBlue text-xs font-black">149.90</button>
+                        <button onclick="setQuickPrice('520')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-ikeaBlue text-xs font-black">520</button>
+                        <button onclick="setQuickPrice('9999')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-ikeaBlue text-xs font-black">9999</button>
+                        <button onclick="setQuickPrice('無價')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-ikeaBlue text-xs font-black">無價</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">產品名稱</label>
+                            <input type="text" id="inputTitle" value="BLÅHAJ 限量版" maxlength="18" oninput="renderEditorCanvas(true)" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-bold text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">搞笑副標題</label>
+                            <input type="text" id="inputSubtitle" value="全場最可愛 · 鯊魚認證!" maxlength="24" oninput="renderEditorCanvas(true)" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-bold text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 4: 10 Pure Canvas Vector Stickers -->
+                <div id="edPanel-sticker" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-black text-sm text-ikeaBlue">🦈 鯊魚貼紙（點選加入 · 拖拉移位）</h3>
+                        <button onclick="clearAllStickers()" class="text-xs font-bold text-slate-400 hover:text-coralAccent">清空</button>
+                    </div>
+
+                    <div id="stickerPickerGrid" class="grid grid-cols-5 gap-1.5"></div>
+
+                    <div id="selectedStickerControls" class="hidden bg-blue-50 border border-ikeaBlue/25 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                        <span class="text-xs font-black text-ikeaBlue">已選貼紙：</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="modifySelectedSticker('scale', 0.16)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-black text-xs">➕</button>
+                            <button onclick="modifySelectedSticker('scale', -0.16)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-black text-xs">➖</button>
+                            <button onclick="modifySelectedSticker('rot', 15)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-black text-xs">↻</button>
+                            <button onclick="deleteSelectedSticker()" class="px-2.5 py-1 rounded-lg bg-coralAccent text-white font-black text-xs">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: MOBILE CAMERA HELPER              -->
+    <!-- ========================================== -->
+    <div id="cameraHelpModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border-4 border-ikeaBlue">
+            <div class="bg-ikeaBlue text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-black text-base flex items-center gap-2"><span>📷</span> 手機鏡頭小幫手</h3>
+                <button onclick="closeCameraHelpModal()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div class="p-5 flex flex-col gap-3">
+                <div class="bg-blue-50 border border-ikeaBlue/20 rounded-2xl p-3.5 text-xs sm:text-sm text-charcoal space-y-1.5">
+                    <p id="cameraHelpReason" class="font-black text-ikeaBlue">⚠️ 當前視窗暫時未能開啟實時鏡頭串流。</p>
+                    <p class="text-slate-600 font-medium leading-relaxed">
+                        你可以直接撳下方 <strong>「手機相機直拍」</strong> 呼出原生相機影相，影完一樣會自動 AI 對位戴上 Q 版肚腩鯊頭套！
+                    </p>
+                </div>
+                <button onclick="closeCameraHelpModal(); triggerNativeCameraShoot();" class="w-full py-3.5 px-4 rounded-2xl bg-ikeaYellow hover:bg-yellow-300 text-ikeaBlue border-2 border-ikeaBlue font-black text-sm shadow flex items-center justify-center gap-2">
+                    <span>📸</span><span>直接用手機相機影相（100% 可用）</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="closeCameraHelpModal(); document.getElementById('galleryUploadInput').click();" class="py-2.5 rounded-xl bg-slate-100 text-charcoal font-bold text-xs">
+                        🖼️ 從相簿揀相
+                    </button>
+                    <button onclick="closeCameraHelpModal(); startCamera(true);" class="py-2.5 rounded-xl bg-blue-50 text-ikeaBlue border border-ikeaBlue/30 font-bold text-xs">
+                        🔄 再試實時鏡頭
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: SAVE PREVIEW (GUARANTEED iOS SAVE)-->
+    <!-- ========================================== -->
+    <div id="savePreviewModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border-4 border-ikeaYellow">
+            <div class="bg-ikeaBlue text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-black text-base flex items-center gap-2"><span>🖼️</span> 原圖預覽 · 長按儲存</h3>
+                <button onclick="closeSavePreviewModal()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div class="p-4 flex flex-col items-center gap-3">
+                <p class="text-xs font-black text-ikeaBlue bg-blue-50 border border-ikeaBlue/20 rounded-xl px-3 py-2 text-center w-full">
+                    📱 手機：長按下方圖片 →「儲存到相簿」<br>💻 電腦：右鍵點擊 →「另存圖片」
+                </p>
+                <div class="bg-slate-100 p-2 rounded-2xl max-h-[55dvh] overflow-auto w-full flex justify-center">
+                    <img id="savePreviewImg" src="" alt="BLÅHAJ 靚相" class="max-w-full h-auto rounded-xl shadow">
+                </div>
+                <div class="flex gap-2 w-full">
+                    <button onclick="downloadFinalPNG()" class="flex-1 py-2.5 rounded-xl bg-ikeaBlue text-white font-black text-xs sm:text-sm">⬇️ 再試直接下載</button>
+                    <button onclick="closeSavePreviewModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-charcoal font-bold text-xs sm:text-sm">關閉</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 bg-charcoal/95 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl z-[80] opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-1.5 whitespace-nowrap border border-white/15">
+        <span id="toastIcon">🦈</span>
+        <span id="toastText">提示</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATIC DATA (7 POSES, 7 FILTERS, 5 THEMES, 10 STICKERS)
+        // ==========================================
+        const POSES = [
+            {
+                id: 'cheek',
+                name: '鯊魚托腮',
+                emoji: '🥰',
+                tag: '顯瘦必學',
+                cue: '頭歪 15° · 雙手托下巴',
+                speech: '雙手輕輕托住下巴，個頭向右邊微歪十五度，包你即刻變 V 面！',
+                steps: ['① 雙手輕托下巴唔好壓扁塊面', '② 個頭微微向右歪 15 度', '③ 望住鏡頭露出甜笑']
+            },
+            {
+                id: 'peace',
+                name: '招牌雙V',
+                emoji: '✌️',
+                tag: '經典打卡',
+                cue: '雙手舉 V · 單眼甜笑',
+                speech: '雙手擺喺面頰兩邊舉起 V 字手勢，再加個單眼 Wink，精神又活潑！',
+                steps: ['① 雙手放面頰兩旁舉 V 字', '② 單眼 Wink 或露齒大笑', '③ 上身微微前傾更有立體感']
+            },
+            {
+                id: 'heart',
+                name: '頭頂大心心',
+                emoji: '🫶',
+                tag: '甜度爆表',
+                cue: '雙手頭頂比大心心',
+                speech: '雙手舉高過頭頂拼成一個大心心，甜度即刻爆燈！',
+                steps: ['① 雙臂舉高過頭頂成圓弧', '② 指尖喺頭頂相碰成大心形', '③ 手肘向外打開唔遮塊面']
+            },
+            {
+                id: 'king',
+                name: '霸氣海王',
+                emoji: '😎',
+                tag: '氣場全開',
+                cue: '戴黑超抱胸 · 微抬下巴',
+                speech: '雙手交叉抱胸，下巴微微抬高十度，眼神要有成間 IKEA 都係我嘅霸氣！',
+                steps: ['① 雙手自然交叉放胸前', '② 挺直腰背、下巴微抬 10 度', '③ 酷酷自信眼神望住鏡頭']
+            },
+            {
+                id: 'sofa',
+                name: '梳化廢青',
+                emoji: '🛋️',
+                tag: '慵懶日常',
+                cue: '慵懶歪頭 · 隨性打卡',
+                speech: '好似攤喺 IKEA 梳化咁，單手撐住個頭，擺出最舒服最慵懶嘅表情！',
+                steps: ['① 身體微側、肩膀放鬆下沉', '② 單手輕撐太陽穴或面頰', '③ 慵懶隨性微笑望鏡頭']
+            },
+            {
+                id: 'glance',
+                name: '回眸一笑',
+                emoji: '✨',
+                tag: '氛圍感',
+                cue: '側身 45° · 回頭望鏡',
+                speech: '身體微側向旁邊四十五度，再突然轉頭望返住鏡頭笑，最有抓拍感！',
+                steps: ['① 身體向側面轉開約 45 度', '② 順住肩膀轉頭望返鏡頭', '③ 輕撥頭髮或細力揮手']
+            },
+            {
+                id: 'party',
+                name: '深海派對',
+                emoji: '🎉',
+                tag: '活力滿分',
+                cue: '雙手舉高 · 開心大笑',
+                speech: '雙手高舉過頭歡呼，同 BLÅHAJ 一齊開深海派對！',
+                steps: ['① 雙手向外高舉張開歡呼', '② 頭微微向側面傾或輕仰', '③ 開懷大笑捕捉最自然一刻']
+            }
+        ];
+
+        const FILTERS = [
+            { id: 'original', name: '原圖' },
+            { id: 'nordic', name: '北歐清新' },
+            { id: 'vintage', name: '復古菲林' },
+            { id: 'pink', name: '粉嫩櫻花' },
+            { id: 'bw', name: '經典黑白' },
+            { id: 'ocean', name: '深海藍調' },
+            { id: 'vivid', name: '鮮豔打卡' }
+        ];
+
+        const THEMES = [
+            { id: 'ikea_tag', name: '經典藍黃價錢牌', emoji: '🏷️' },
+            { id: 'nordic_white', name: '北歐極簡白', emoji: '🤍' },
+            { id: 'deep_sea', name: '深海派對藍', emoji: '🌊' },
+            { id: 'sakura_pink', name: '粉嫩櫻花鯊', emoji: '🌸' },
+            { id: 'vintage_black', name: '復古菲林黑', emoji: '🎞️' }
+        ];
+
+        const STICKER_CATALOG = [
+            { id: 'peek_shark', name: '偷望鯊魚', emoji: '🦈' },
+            { id: 'cool_shark', name: '黑超海王', emoji: '😎' },
+            { id: 'frakta_bag', name: '藍色購物袋', emoji: '🛍️' },
+            { id: 'meatballs', name: '瑞典肉丸', emoji: '🧆' },
+            { id: 'shark_stamp', name: '鯊魚認證', emoji: '✅' },
+            { id: 'pink_heart', name: '粉紅心心', emoji: '💖' },
+            { id: 'price_bolt', name: '價錢閃電', emoji: '⚡' },
+            { id: 'cute_crown', name: '可愛皇冠', emoji: '👑' },
+            { id: 'washi_tape', name: '北歐膠紙', emoji: '🩹' },
+            { id: 'sparkles', name: '閃亮星星', emoji: '✨' }
+        ];
+
+        const REVIEWS = [
+            '北歐超模級 Pose · BLÅHAJ 睇到都拍爛魚鰭！',
+            '呢張相靚到可以直接擺入 IKEA 展覽廳！',
+            '全場最可愛認證 · 鯊魚影相館 100 分！',
+            '角度同表情都完美無瑕 · 限量版非賣品！',
+            'BLÅHAJ 表示：你擺得仲好睇過我呀！'
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let appMode = 'single'; // 'single' | 'fourcut'
+        let currentPoseId = 'cheek';
+        let fourCutPoses = ['cheek', 'peace', 'heart', 'king'];
+        let fourCutLayout = '1x4'; // '1x4' | '2x2'
+        let capturedCanvases = [null, null, null, null];
+        let activeSlotIndex = 0;
+
+        // UI & Overlay State
+        let activeDrawerTab = null; // null (closed by default!) | 'pose' | 'ar' | 'assist' | 'tip'
+        let overlayMode = 'shark'; // 'shark' | 'outline' | 'combo' | 'none'
+        let overlayOpacity = 0.72;
+        let overlayScale = 1.0;
+        let keepSharkInPhoto = false;
+        let voiceEnabled = true;
+
+        // Camera & Demo State
+        let isCameraActive = false;
+        let mediaStream = null;
+        let isMirrored = true;
+        let facingMode = 'user';
+        let uploadedPhotoImg = null;
+        let renderLoopRunning = false;
+
+        // Filter, Theme & Timer State
+        let currentFilter = 'original';
+        let currentTheme = 'ikea_tag';
+        let timerSeconds = 3;
+        let isCountingDown = false;
+        let isAutoSequence = false;
+
+        // AR Belly-Shark Headgear & Persistent Multi-Face Tracker State
+        let sharkHeadgearEnabled = false;
+        let headgearStyle = 'classic'; // 'classic' | 'cool' | 'bow'
+        let headgearScale = 1.05;
+        let headgearOffsetY = 0;
+        let mpFaceDetector = null;
+        let mpImageDetector = null;
+        let mpLoading = false;
+        let mpFailed = false;
+        let nativeFaceDetector = null;
+        let trackedFaces = [];
+        let uploadedPhotoFaces = [];
+        let nextFaceId = 1;
+        let lastDetectTime = 0;
+        let lastMpTs = 0;
+        let lastVideoTime = -1;
+        let isDetectingFrame = false;
+
+        // Editor Stickers State
+        let editorStickers = [];
+        let selectedStickerId = null;
+        let isDraggingSticker = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        // ==========================================
+        // 3. NAVIGATION & FULL-SCREEN CAMERA ENTRY
+        // ==========================================
+        function openModeScreen() {
+            stopAutoSequence();
+            closeDrawer();
+            document.body.classList.remove('camera-locked');
+            document.getElementById('modeScreen').classList.remove('hidden');
+            document.getElementById('cameraScreen').classList.add('hidden');
+            document.getElementById('editorScreen').classList.add('hidden');
+            document.getElementById('editorScreen').classList.remove('flex');
+        }
+
+        function enterCameraMode(mode) {
+            appMode = mode;
+            capturedCanvases = [null, null, null, null];
+            activeSlotIndex = 0;
+            uploadedPhotoImg = null;
+            uploadedPhotoFaces = [];
+
+            document.body.classList.add('camera-locked');
+            document.getElementById('modeScreen').classList.add('hidden');
+            document.getElementById('editorScreen').classList.add('hidden');
+            document.getElementById('editorScreen').classList.remove('flex');
+            document.getElementById('cameraScreen').classList.remove('hidden');
+
+            const isFour = mode === 'fourcut';
+            document.getElementById('fourCutFloatingBar').classList.toggle('hidden', !isFour);
+            document.getElementById('btnAutoFourCut').classList.toggle('hidden', !isFour);
+            document.getElementById('btnAutoFourCut').classList.toggle('flex', isFour);
+
+            closeDrawer(); // Always start with drawers CLOSED for max camera view!
+            if (isFour) {
+                selectSlot(0);
+                renderFourCutMiniSlots();
+            } else {
+                selectPose(currentPoseId, false);
+            }
+
+            startRenderLoop();
+            // Auto-attempt live camera silently so user gets real camera right away
+            if (!isCameraActive) {
+                startCamera(false);
+            }
+        }
+
+        function returnToCamera() {
+            document.body.classList.add('camera-locked');
+            document.getElementById('editorScreen').classList.add('hidden');
+            document.getElementById('editorScreen').classList.remove('flex');
+            document.getElementById('cameraScreen').classList.remove('hidden');
+            if (appMode === 'fourcut') renderFourCutMiniSlots();
+        }
+
+        function openEditor() {
+            closeDrawer();
+            document.body.classList.remove('camera-locked');
+            document.getElementById('cameraScreen').classList.add('hidden');
+            document.getElementById('editorScreen').classList.remove('hidden');
+            document.getElementById('editorScreen').classList.add('flex');
+
+            document.getElementById('editorLayoutBar').classList.toggle('hidden', appMode !== 'fourcut');
+            document.getElementById('editorScoreNum').textContent = Math.floor(Math.random() * 5) + 95;
+            const review = REVIEWS[Math.floor(Math.random() * REVIEWS.length)];
+            document.getElementById('editorReviewPill').textContent = `🦈 評語：${review}`;
+
+            switchEditorTab('filter');
+            renderEditorFilterButtons();
+            renderEditorThemeButtons();
+            renderStickerPicker();
+            updateLayoutButtonsUI();
+            renderEditorCanvas(true);
+        }
+
+        function toggleFullscreenMode() {
+            try {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            } catch (e) {
+                showToast('此瀏覽器唔支援系統全螢幕，已為你滿版顯示！', '📱');
+            }
+        }
+
+        // ==========================================
+        // 4. COLLAPSIBLE FLOATING BOTTOM DRAWER
+        // ==========================================
+        function toggleDrawerTab(tab) {
+            if (activeDrawerTab === tab) {
+                closeDrawer();
+                return;
+            }
+            activeDrawerTab = tab;
+            const drawer = document.getElementById('floatingDrawer');
+            drawer.classList.remove('hidden');
+
+            const titles = {
+                pose: '💃 揀選 Pose（左右滑動）',
+                ar: '🦈 鯊鯊頭套 AR · 7 款濾鏡',
+                assist: '📐 畫面中心輔助設定',
+                tip: '💡 BLÅHAJ 導師貼士'
+            };
+            document.getElementById('drawerTitle').textContent = titles[tab] || '';
+
+            ['pose', 'ar', 'assist', 'tip'].forEach(t => {
+                document.getElementById(`drawerTab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tabBtn-${t}`);
+                btn.className = t === tab
+                    ? 'flex-1 py-1.5 px-2 rounded-full text-[11px] font-black bg-ikeaYellow text-ikeaBlue whitespace-nowrap shadow transition-all'
+                    : 'glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all';
+            });
+
+            // Shift pose hint pill smoothly above the open drawer
+            document.getElementById('poseHintPill').style.bottom = '286px';
+        }
+
+        function closeDrawer() {
+            activeDrawerTab = null;
+            const drawer = document.getElementById('floatingDrawer');
+            if (drawer) drawer.classList.add('hidden');
+            ['pose', 'ar', 'assist', 'tip'].forEach(t => {
+                const btn = document.getElementById(`tabBtn-${t}`);
+                if (btn) btn.className = 'glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all';
+            });
+            const hint = document.getElementById('poseHintPill');
+            if (hint) hint.style.bottom = '136px';
+        }
+
+        function onViewfinderTap() {
+            if (activeDrawerTab) closeDrawer();
+        }
+
+        // ==========================================
+        // 5. POSE COACH, CENTER OVERLAY & VOICE
+        // ==========================================
+        function selectPose(poseId, shouldSpeak = true) {
+            const pose = POSES.find(p => p.id === poseId) || POSES[0];
+            currentPoseId = pose.id;
+
+            if (appMode === 'fourcut') {
+                fourCutPoses[activeSlotIndex] = pose.id;
+                renderFourCutMiniSlots();
+            }
+
+            document.getElementById('poseHintText').textContent = `${pose.name} · ${pose.cue}`;
+            document.getElementById('drawerSpeechText').textContent = pose.speech;
+            document.getElementById('drawerStepsList').innerHTML = pose.steps.map(s => `<div class="bg-white/10 rounded-lg px-2.5 py-1">${s}</div>`).join('');
+
+            renderDrawerPoseStrip();
+            renderCenterOverlay();
+
+            if (shouldSpeak && voiceEnabled) {
+                speakCantonese(`${pose.name}！${pose.speech}`);
+            }
+        }
+
+        function renderDrawerPoseStrip() {
+            const el = document.getElementById('drawerPoseStrip');
+            if (!el) return;
+            el.innerHTML = POSES.map(p => {
+                const active = p.id === currentPoseId;
+                return `
+                    <button onclick="selectPose('${p.id}', true)" class="snap-start shrink-0 w-24 p-2 rounded-xl border-2 text-left transition-all flex flex-col gap-0.5 ${
+                        active ? 'bg-ikeaYellow text-ikeaBlue border-white shadow' : 'bg-white/10 text-white border-white/15'
+                    }">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl">${p.emoji}</span>
+                            <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${active ? 'bg-ikeaBlue text-ikeaYellow' : 'bg-white/15 text-blue-100'}">${p.tag}</span>
+                        </div>
+                        <div class="font-black text-xs truncate">${p.name}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function pickRandomPose() {
+            const others = POSES.filter(p => p.id !== currentPoseId);
+            const next = others[Math.floor(Math.random() * others.length)] || POSES[0];
+            selectPose(next.id, true);
+            showToast(`隨機 Pose：${next.emoji} ${next.name}`, '🎲');
+        }
+
+        function getSharkPoseSVG(poseId, compact = false) {
+            let bodyTransform = '';
+            let leftFin = 'M72 136 Q38 148 44 166 Q66 164 82 152 Z';
+            let rightFin = 'M168 136 Q202 148 196 166 Q174 164 158 152 Z';
+            let extraProps = '';
+            let eyes = `
+                <circle cx="96" cy="96" r="7" fill="#111827"/>
+                <circle cx="93.5" cy="93.5" r="2.4" fill="#FFFFFF"/>
+                <circle cx="144" cy="96" r="7" fill="#111827"/>
+                <circle cx="141.5" cy="93.5" r="2.4" fill="#FFFFFF"/>
+            `;
+
+            if (poseId === 'cheek') {
+                bodyTransform = 'rotate(10 120 125)';
+                leftFin = 'M74 134 Q58 112 78 106 Q92 114 86 138 Z';
+                rightFin = 'M166 134 Q182 112 162 106 Q148 114 154 138 Z';
+                extraProps = `<circle cx="80" cy="112" r="8" fill="#FF8FA3" opacity="0.8"/><circle cx="160" cy="112" r="8" fill="#FF8FA3" opacity="0.8"/>`;
+            } else if (poseId === 'peace') {
+                leftFin = 'M74 132 Q42 98 54 84 Q70 96 84 126 Z';
+                rightFin = 'M166 132 Q198 98 186 84 Q170 96 156 126 Z';
+                eyes = `
+                    <circle cx="96" cy="96" r="7" fill="#111827"/>
+                    <circle cx="93.5" cy="93.5" r="2.4" fill="#FFFFFF"/>
+                    <path d="M134 96 Q144 86 154 96" stroke="#111827" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                `;
+                extraProps = `<text x="36" y="82" font-size="26">✌️</text><text x="176" y="82" font-size="26">✌️</text>`;
+            } else if (poseId === 'king') {
+                leftFin = 'M76 138 Q104 152 126 136 Q110 162 78 154 Z';
+                rightFin = 'M164 138 Q136 152 114 136 Q130 162 162 154 Z';
+                eyes = `
+                    <rect x="74" y="84" width="40" height="22" rx="6" fill="#111827" stroke="#FFDB00" stroke-width="3"/>
+                    <rect x="126" y="84" width="40" height="22" rx="6" fill="#111827" stroke="#FFDB00" stroke-width="3"/>
+                    <line x1="114" y1="94" x2="126" y2="94" stroke="#FFDB00" stroke-width="3"/>
+                `;
+                extraProps = `<text x="104" y="34" font-size="24">👑</text>`;
+            } else if (poseId === 'heart') {
+                leftFin = 'M76 126 Q56 54 108 42 Q96 70 88 124 Z';
+                rightFin = 'M164 126 Q184 54 132 42 Q144 70 152 124 Z';
+                extraProps = `<path d="M120 56 C106 38 84 56 120 82 C156 56 134 38 120 56 Z" fill="#FF5A5F" stroke="#FFFFFF" stroke-width="2.5"/>`;
+            } else if (poseId === 'sofa') {
+                bodyTransform = 'rotate(-14 120 130)';
+                leftFin = 'M76 136 Q66 112 86 108 Q96 120 88 140 Z';
+                eyes = `
+                    <path d="M88 96 Q96 90 104 96" stroke="#111827" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M136 96 Q144 90 152 96" stroke="#111827" stroke-width="4" fill="none" stroke-linecap="round"/>
+                `;
+                extraProps = `<text x="166" y="64" font-size="22" font-weight="900" fill="#FFDB00" stroke="#0058A3" stroke-width="1">Zzz</text>`;
+            } else if (poseId === 'glance') {
+                bodyTransform = 'rotate(8 120 125)';
+                rightFin = 'M166 134 Q190 106 174 94 Q158 108 156 132 Z';
+                extraProps = `<text x="172" y="76" font-size="22">✨</text><text x="42" y="96" font-size="18">✨</text>`;
+            } else { // party
+                leftFin = 'M76 126 Q34 78 50 58 Q74 80 86 122 Z';
+                rightFin = 'M164 126 Q206 78 190 58 Q166 80 154 122 Z';
+                extraProps = `<text x="32" y="56" font-size="24">🎉</text><text x="180" y="56" font-size="24">🎊</text>`;
+            }
+
+            return `
+                <svg viewBox="0 0 240 240" class="${compact ? 'w-28 h-28' : 'w-52 h-52 sm:w-64 sm:h-64'} animate-shark-float drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)]">
+                    <g transform="${bodyTransform}">
+                        <path d="M120 188 Q160 212 184 190 Q164 170 140 172 Z" fill="#2F556D"/>
+                        <path d="M110 56 Q124 22 140 58 Z" fill="#4A7C9B" stroke="#2F556D" stroke-width="3.5" stroke-linejoin="round"/>
+                        <ellipse cx="120" cy="122" rx="58" ry="68" fill="#4A7C9B" stroke="#2F556D" stroke-width="4"/>
+                        <ellipse cx="120" cy="144" rx="38" ry="42" fill="#F1F5F9"/>
+                        <path d="${leftFin}" fill="#4A7C9B" stroke="#2F556D" stroke-width="3.5" stroke-linejoin="round"/>
+                        <path d="${rightFin}" fill="#4A7C9B" stroke="#2F556D" stroke-width="3.5" stroke-linejoin="round"/>
+                        <path d="M72 114 L78 122 M68 122 L74 130" stroke="#2F556D" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M168 114 L162 122 M172 122 L166 130" stroke="#2F556D" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M102 114 Q120 136 138 114 Z" fill="#FF8FA3" stroke="#111827" stroke-width="2.5"/>
+                        <path d="M107 115 L111 121 L115 115 L120 121 L125 115 L129 121 L133 115" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+                        ${eyes}
+                        ${extraProps}
+                    </g>
+                </svg>
+            `;
+        }
+
+        function getHumanOutlineSVG(poseId) {
+            let headCx = 200, headCy = 92;
+            let armsPath = '';
+            if (poseId === 'cheek') {
+                headCx = 208;
+                armsPath = `
+                    <path d="M134 215 Q122 162 162 124" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <path d="M266 215 Q278 162 246 124" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <circle cx="162" cy="124" r="9" fill="#FFDB00"/><circle cx="246" cy="124" r="9" fill="#FFDB00"/>
+                `;
+            } else if (poseId === 'peace') {
+                armsPath = `
+                    <path d="M134 215 Q102 170 126 112" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <path d="M266 215 Q298 170 274 112" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <text x="112" y="108" font-size="26">✌️</text><text x="262" y="108" font-size="26">✌️</text>
+                `;
+            } else if (poseId === 'king') {
+                headCy = 86;
+                armsPath = `
+                    <path d="M132 195 Q150 232 246 212" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <path d="M268 195 Q250 232 154 212" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                `;
+            } else if (poseId === 'heart') {
+                headCy = 112;
+                armsPath = `
+                    <path d="M134 215 Q92 120 156 48 Q182 32 200 62" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <path d="M266 215 Q308 120 244 48 Q218 32 200 62" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <circle cx="200" cy="62" r="9" fill="#FF5A5F"/>
+                `;
+            } else if (poseId === 'sofa') {
+                headCx = 184; headCy = 104;
+                armsPath = `
+                    <path d="M134 220 Q118 168 156 138" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <path d="M266 220 Q296 244 306 276" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                `;
+            } else if (poseId === 'glance') {
+                headCx = 216;
+                armsPath = `
+                    <path d="M148 212 Q128 248 136 286" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <path d="M254 212 Q284 168 258 118" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                `;
+            } else {
+                armsPath = `
+                    <path d="M134 210 Q84 134 94 56" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <path d="M266 210 Q316 134 306 56" stroke="#FFDB00" stroke-width="6" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+                    <circle cx="94" cy="56" r="9" fill="#FFDB00"/><circle cx="306" cy="56" r="9" fill="#FFDB00"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 400 300" class="w-full h-full drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]">
+                    <ellipse cx="${headCx}" cy="${headCy}" rx="42" ry="50" fill="rgba(255,219,0,0.08)" stroke="#FFDB00" stroke-width="5" stroke-dasharray="10 7"/>
+                    <line x1="${headCx - 24}" y1="${headCy - 4}" x2="${headCx + 24}" y2="${headCy - 4}" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 4" opacity="0.75"/>
+                    <path d="M116 296 Q120 182 200 176 Q280 182 284 296" fill="rgba(0,88,163,0.10)" stroke="#FFDB00" stroke-width="5" stroke-dasharray="12 8" stroke-linecap="round"/>
+                    ${armsPath}
+                </svg>
+            `;
+        }
+
+        function renderCenterOverlay() {
+            const inner = document.getElementById('centerOverlayInner');
+            if (!inner) return;
+            inner.style.opacity = overlayOpacity;
+            inner.style.transform = `scale(${overlayScale})`;
+
+            if (overlayMode === 'none') {
+                inner.innerHTML = '';
+            } else if (overlayMode === 'shark') {
+                inner.innerHTML = getSharkPoseSVG(currentPoseId, false);
+            } else if (overlayMode === 'outline') {
+                inner.innerHTML = getHumanOutlineSVG(currentPoseId);
+            } else if (overlayMode === 'combo') {
+                inner.innerHTML = `
+                    <div class="relative w-full h-full flex items-center justify-center">
+                        ${getHumanOutlineSVG(currentPoseId)}
+                        <div class="absolute top-0 right-0">${getSharkPoseSVG(currentPoseId, true)}</div>
+                    </div>
+                `;
+            }
+        }
+
+        function setOverlayMode(mode) {
+            overlayMode = mode;
+            ['shark', 'outline', 'combo', 'none'].forEach(m => {
+                const btn = document.getElementById(`ovBtn-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'py-1.5 px-1 rounded-xl text-[11px] font-black bg-ikeaYellow text-ikeaBlue shadow'
+                    : 'py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white';
+            });
+            renderCenterOverlay();
+        }
+
+        function updateOverlaySettings() {
+            const op = Number(document.getElementById('ovOpacitySlider').value);
+            const sc = Number(document.getElementById('ovScaleSlider').value);
+            overlayOpacity = op / 100;
+            overlayScale = sc / 100;
+            document.getElementById('ovOpacityLabel').textContent = `${op}%`;
+            document.getElementById('ovScaleLabel').textContent = `${sc}%`;
+            renderCenterOverlay();
+        }
+
+        function toggleKeepShark() {
+            keepSharkInPhoto = !keepSharkInPhoto;
+            const btn = document.getElementById('btnKeepShark');
+            btn.className = keepSharkInPhoto
+                ? 'bg-coralAccent text-white px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 shadow active:scale-95 transition-all'
+                : 'glass-pill text-white px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 active:scale-95 transition-all';
+            showToast(keepSharkInPhoto ? '📸 合照模式 ON：影相會保留隻鯊魚！' : '已關閉合照模式', '🦈');
+        }
+
+        function toggleVoiceCoach() {
+            voiceEnabled = !voiceEnabled;
+            document.querySelectorAll('.voice-icon').forEach(el => el.textContent = voiceEnabled ? '🔊' : '🔇');
+            if (!voiceEnabled && 'speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            showToast(voiceEnabled ? '已開啟廣東話語音指導' : '已靜音語音指導', voiceEnabled ? '🔊' : '🔇');
+        }
+
+        function speakCurrentTip() {
+            const pose = POSES.find(p => p.id === currentPoseId) || POSES[0];
+            speakCantonese(`${pose.name}！${pose.speech}`, true);
+        }
+
+        function speakCantonese(text, force = false) {
+            if (!force && !voiceEnabled) return;
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'zh-HK';
+                u.rate = 1.05;
+                u.pitch = 1.06;
+                const voices = window.speechSynthesis.getVoices();
+                const hk = voices.find(v => v.lang && (v.lang.toLowerCase().includes('zh-hk') || v.lang.toLowerCase().includes('yue')))
+                    || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+                if (hk) u.voice = hk;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 6. 4-CUT FLOATING MINI SLOTS
+        // ==========================================
+        function selectSlot(idx) {
+            activeSlotIndex = idx;
+            selectPose(fourCutPoses[idx], false);
+            renderFourCutMiniSlots();
+        }
+
+        function toggleFourCutLayout() {
+            setFourCutLayout(fourCutLayout === '1x4' ? '2x2' : '1x4');
+        }
+
+        function setFourCutLayout(layout) {
+            fourCutLayout = layout;
+            updateLayoutButtonsUI();
+            if (!document.getElementById('editorScreen').classList.contains('hidden')) {
+                renderEditorCanvas(true);
+            }
+        }
+
+        function updateLayoutButtonsUI() {
+            const miniBtn = document.getElementById('btnMiniLayoutToggle');
+            if (miniBtn) miniBtn.textContent = fourCutLayout === '1x4' ? '1×4' : '2×2';
+            const b1 = document.getElementById('edLay1x4');
+            const b2 = document.getElementById('edLay2x2');
+            if (b1 && b2) {
+                b1.className = fourCutLayout === '1x4' ? 'px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white' : 'px-2.5 py-1 rounded-lg text-xs font-black text-slate-600';
+                b2.className = fourCutLayout === '2x2' ? 'px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white' : 'px-2.5 py-1 rounded-lg text-xs font-black text-slate-600';
+            }
+        }
+
+        function renderFourCutMiniSlots() {
+            const container = document.getElementById('fourCutMiniSlots');
+            if (!container) return;
+            let allDone = true;
+            container.innerHTML = fourCutPoses.map((pid, i) => {
+                const pose = POSES.find(p => p.id === pid) || POSES[0];
+                const cap = capturedCanvases[i];
+                if (!cap) allDone = false;
+                const active = i === activeSlotIndex;
+                return `
+                    <button onclick="selectSlot(${i})" class="h-10 flex-1 rounded-xl overflow-hidden border-2 flex items-center justify-center relative transition-all ${
+                        active ? 'border-ikeaYellow bg-ikeaBlue/85 scale-[1.03]' : 'border-white/30 bg-black/50'
+                    }">
+                        ${cap
+                            ? `<img src="${cap.toDataURL('image/jpeg', 0.5)}" class="w-full h-full object-cover">`
+                            : `<span class="text-base">${pose.emoji}</span>`
+                        }
+                        <span class="absolute top-0.5 left-1 text-[9px] font-black text-white drop-shadow">#${i + 1}</span>
+                        ${cap ? `<span class="absolute bottom-0.5 right-1 text-[9px]">✅</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('btnMiniFinish4Cut').classList.toggle('hidden', !allDone);
+        }
+
+        // ==========================================
+        // 7. LIVE CAMERA & NATIVE MOBILE FALLBACK
+        // ==========================================
+        function onCameraStatusClick() {
+            if (isCameraActive) {
+                stopCamera();
+                showToast('已切換為「示範影樓」', '🎬');
+            } else {
+                startCamera(true);
+            }
+        }
+
+        function triggerNativeCameraShoot() {
+            document.getElementById('nativeCameraInput').click();
+        }
+
+        function openCameraHelpModal(reason) {
+            if (reason) document.getElementById('cameraHelpReason').textContent = reason;
+            const m = document.getElementById('cameraHelpModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeCameraHelpModal() {
+            const m = document.getElementById('cameraHelpModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        async function startCamera(showHelpOnFail = true) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (showHelpOnFail) openCameraHelpModal('⚠️ 呢個瀏覽器視窗封鎖咗實時鏡頭，請用下方「手機相機直拍」！');
+                return;
+            }
+
+            const tiers = [
+                { video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+                { video: { facingMode: facingMode }, audio: false },
+                { video: true, audio: false }
+            ];
+
+            let stream = null;
+            for (const c of tiers) {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia(c);
+                    if (stream) break;
+                } catch (e) {}
+            }
+
+            if (!stream) {
+                if (showHelpOnFail) {
+                    openCameraHelpModal('⚠️ 未能開啟實時鏡頭（可能權限未允許或受內嵌頁限制），請撳下方黃色掣用手機相機直拍！');
+                } else {
+                    showToast('未能自動開鏡頭，保留示範影樓（可撳 📸 直拍）', '🎬');
+                }
+                return;
+            }
+
+            try {
+                if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+                mediaStream = stream;
+                const video = document.getElementById('cameraVideo');
+                video.setAttribute('playsinline', 'true');
+                video.setAttribute('webkit-playsinline', 'true');
+                video.muted = true;
+                video.srcObject = mediaStream;
+                await video.play();
+
+                isCameraActive = true;
+                uploadedPhotoImg = null;
+                updateCameraStatusBadge();
+                showToast('實時鏡頭已開啟！', '📷');
+            } catch (e) {
+                if (showHelpOnFail) openCameraHelpModal('⚠️ 瀏覽器暫停咗鏡頭畫面，請改用「手機相機直拍」！');
+            }
+        }
+
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(t => t.stop());
+                mediaStream = null;
+            }
+            isCameraActive = false;
+            updateCameraStatusBadge();
+        }
+
+        function updateCameraStatusBadge() {
+            const badge = document.getElementById('camStatusBadge');
+            if (!badge) return;
+            if (isCameraActive) {
+                badge.className = 'px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-coralAccent text-white';
+                badge.innerHTML = '<span>🔴</span><span>實時鏡頭</span>';
+            } else {
+                badge.className = 'px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-ikeaYellow text-ikeaBlue';
+                badge.innerHTML = '<span>🎬</span><span>示範影樓</span>';
+            }
+        }
+
+        function toggleMirror() {
+            isMirrored = !isMirrored;
+            showToast(isMirrored ? '已開啟鏡像自拍' : '已關閉鏡像', '🪞');
+        }
+
+        function switchCameraFacing() {
+            facingMode = facingMode === 'user' ? 'environment' : 'user';
+            isMirrored = (facingMode === 'user');
+            if (isCameraActive) startCamera(true);
+            else showToast(`已切換為${facingMode === 'user' ? '前置' : '後置'}鏡頭`, '🔄');
+        }
+
+        function handlePhotoUpload(event, isNativeCam) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = async () => {
+                    stopCamera();
+                    uploadedPhotoImg = img;
+                    await detectFacesOnUploadedPhoto(img);
+                    showToast(isNativeCam ? '📸 已拍好相片！撳快門掣確認！' : '🖼️ 已載入相片！', '✨');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        // ==========================================
+        // 8. FULL-SCREEN CAMERA CANVAS + AR BELLY-SHARK ENGINE
+        // ==========================================
+        function toggleSharkHeadgear() {
+            sharkHeadgearEnabled = !sharkHeadgearEnabled;
+            const btn = document.getElementById('btnARHeadgearToggle');
+            const dot = document.getElementById('arStatusDot');
+            const box = document.getElementById('arTuningBox');
+
+            if (sharkHeadgearEnabled) {
+                btn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-black border-2 transition-all flex items-center gap-1.5 bg-ikeaBlue text-ikeaYellow border-ikeaYellow shadow';
+                dot.className = 'w-2 h-2 rounded-full bg-green-400 animate-pulse';
+                box.classList.remove('hidden');
+                initFaceTrackers();
+                showToast('🦈 Q 版肚腩鯊頭套 AR 已開啟！', '🦈');
+            } else {
+                btn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-black border-2 transition-all flex items-center gap-1.5 bg-ikeaYellow text-ikeaBlue border-ikeaYellow';
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                box.classList.add('hidden');
+            }
+        }
+
+        function setHeadgearStyle(style) {
+            headgearStyle = style;
+            ['classic', 'cool', 'bow'].forEach(s => {
+                const el = document.getElementById(`arStyle-${s}`);
+                if (!el) return;
+                el.className = s === style
+                    ? 'shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-ikeaYellow text-ikeaBlue border border-white shadow'
+                    : 'shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-black bg-white/15 text-white border border-white/20';
+            });
+        }
+
+        function updateHeadgearTuning() {
+            const sc = Number(document.getElementById('arScaleSlider').value);
+            const off = Number(document.getElementById('arOffsetSlider').value);
+            headgearScale = sc / 100;
+            headgearOffsetY = off;
+            document.getElementById('arScaleLabel').textContent = `${sc}%`;
+            document.getElementById('arOffsetLabel').textContent = `${off > 0 ? '+' : ''}${off}px`;
+        }
+
+        async function initFaceTrackers() {
+            if (mpFaceDetector || mpLoading || mpFailed) return;
+            mpLoading = true;
+            setARStatusText('⏳ 載入 AI 人臉追蹤引擎...');
+
+            try {
+                const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+                const filesetResolver = await vision.FilesetResolver.forVisionTasks(
+                    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+                );
+                const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+                try {
+                    mpFaceDetector = await vision.FaceDetector.createFromOptions(filesetResolver, {
+                        baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
+                        runningMode: 'VIDEO',
+                        minDetectionConfidence: 0.45
+                    });
+                } catch (gpuErr) {
+                    mpFaceDetector = await vision.FaceDetector.createFromOptions(filesetResolver, {
+                        baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
+                        runningMode: 'VIDEO',
+                        minDetectionConfidence: 0.45
+                    });
+                }
+            } catch (e) {
+                mpFailed = true;
+                if ('FaceDetector' in window) {
+                    try {
+                        nativeFaceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 4 });
+                    } catch (err) {}
+                }
+            } finally {
+                mpLoading = false;
+            }
+        }
+
+        async function detectFacesOnUploadedPhoto(img) {
+            uploadedPhotoFaces = [];
+            try {
+                if (!mpImageDetector && !mpFailed) {
+                    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+                    const filesetResolver = await vision.FilesetResolver.forVisionTasks(
+                        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+                    );
+                    const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+                    mpImageDetector = await vision.FaceDetector.createFromOptions(filesetResolver, {
+                        baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
+                        runningMode: 'IMAGE',
+                        minDetectionConfidence: 0.4
+                    });
+                }
+                if (mpImageDetector) {
+                    const res = mpImageDetector.detect(img);
+                    if (res && res.detections && res.detections.length > 0) {
+                        uploadedPhotoFaces = res.detections.map(det => {
+                            const b = det.boundingBox;
+                            return {
+                                nx: (b.originX + b.width / 2) / img.width,
+                                ny: (b.originY + b.height / 2) / img.height,
+                                nw: b.width / img.width,
+                                nh: b.height / img.height,
+                                roll: 0
+                            };
+                        });
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function setARStatusText(txt) {
+            const el = document.getElementById('arTrackStatusText');
+            if (el && el.textContent !== txt) el.textContent = txt;
+        }
+
+        /**
+         * Nearest-Neighbor Persistent Multi-Face Tracker
+         * Eliminates flickering, ID swapping, and center-spawning when 2+ people are on screen.
+         */
+        function updateTrackedFaces(rawFaces, now) {
+            const HOLD_MS = 400;
+            if (!rawFaces || rawFaces.length === 0) {
+                trackedFaces = trackedFaces.filter(f => (now - f.lastSeen) < HOLD_MS);
+                return;
+            }
+
+            const pairs = [];
+            for (let i = 0; i < trackedFaces.length; i++) {
+                const prev = trackedFaces[i];
+                for (let j = 0; j < rawFaces.length; j++) {
+                    const curr = rawFaces[j];
+                    const dist = Math.hypot(prev.cx - curr.cx, prev.cy - curr.cy);
+                    const maxDist = Math.max(prev.w, curr.w, prev.h, curr.h) * 1.45;
+                    if (dist <= maxDist) pairs.push({ i, j, dist });
+                }
+            }
+            pairs.sort((a, b) => a.dist - b.dist);
+
+            const matchedPrev = new Set();
+            const matchedRaw = new Set();
+
+            for (const { i, j } of pairs) {
+                if (matchedPrev.has(i) || matchedRaw.has(j)) continue;
+                matchedPrev.add(i);
+                matchedRaw.add(j);
+
+                const prev = trackedFaces[i];
+                const curr = rawFaces[j];
+                const moveDist = Math.hypot(curr.cx - prev.cx, curr.cy - prev.cy);
+                const posAlpha = moveDist < 4 ? 0.18 : (moveDist > 28 ? 0.55 : 0.35);
+
+                prev.cx += (curr.cx - prev.cx) * posAlpha;
+                prev.cy += (curr.cy - prev.cy) * posAlpha;
+                prev.w += (curr.w - prev.w) * 0.25;
+                prev.h += (curr.h - prev.h) * 0.25;
+                prev.roll += (curr.roll - prev.roll) * 0.25;
+                prev.lastSeen = now;
+            }
+
+            const next = [];
+            for (let i = 0; i < trackedFaces.length; i++) {
+                if (matchedPrev.has(i) || (now - trackedFaces[i].lastSeen) < HOLD_MS) {
+                    next.push(trackedFaces[i]);
+                }
+            }
+            for (let j = 0; j < rawFaces.length; j++) {
+                if (!matchedRaw.has(j)) {
+                    next.push({
+                        id: ++nextFaceId,
+                        cx: rawFaces[j].cx,
+                        cy: rawFaces[j].cy,
+                        w: rawFaces[j].w,
+                        h: rawFaces[j].h,
+                        roll: rawFaces[j].roll || 0,
+                        lastSeen: now
+                    });
+                }
+            }
+            trackedFaces = next;
+        }
+
+        async function detectLiveFaces(now, cw, ch) {
+            if (isDetectingFrame || now - lastDetectTime < 30 || mpLoading) return;
+            const video = document.getElementById('cameraVideo');
+            if (!video || video.readyState < 2 || video.videoWidth === 0) return;
+            if (video.currentTime === lastVideoTime) return;
+
+            lastVideoTime = video.currentTime;
+            lastDetectTime = now;
+            isDetectingFrame = true;
+
+            try {
+                const vw = video.videoWidth, vh = video.videoHeight;
+                const scale = Math.max(cw / vw, ch / vh);
+                const dw = vw * scale, dh = vh * scale;
+                const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+
+                let rawFaces = [];
+                if (mpFaceDetector) {
+                    const ts = Math.max(Math.floor(now), lastMpTs + 1);
+                    lastMpTs = ts;
+                    const res = mpFaceDetector.detectForVideo(video, ts);
+                    if (res && res.detections && res.detections.length > 0) {
+                        rawFaces = res.detections.map(det => {
+                            const b = det.boundingBox;
+                            let cx = dx + (b.originX + b.width / 2) * scale;
+                            const cy = dy + (b.originY + b.height / 2) * scale;
+                            let roll = 0;
+                            if (det.keypoints && det.keypoints.length >= 2) {
+                                const k0 = det.keypoints[0], k1 = det.keypoints[1];
+                                const leftEye = k0.x <= k1.x ? k0 : k1;
+                                const rightEye = k0.x <= k1.x ? k1 : k0;
+                                const edx = (rightEye.x - leftEye.x) * vw;
+                                const edy = (rightEye.y - leftEye.y) * vh;
+                                if (edx > 4) roll = Math.max(-0.65, Math.min(0.65, Math.atan2(edy, edx)));
+                            }
+                            if (isMirrored) { cx = cw - cx; roll = -roll; }
+                            return { cx, cy, w: b.width * scale, h: b.height * scale, roll };
+                        });
+                        setARStatusText(`✨ AI 追蹤中（${rawFaces.length} 張人臉）`);
+                    } else {
+                        setARStatusText('👀 搵緊你塊面...');
+                    }
+                } else if (nativeFaceDetector) {
+                    const faces = await nativeFaceDetector.detect(video);
+                    if (faces && faces.length > 0) {
+                        rawFaces = faces.map(f => {
+                            const b = f.boundingBox;
+                            let cx = dx + (b.x + b.width / 2) * scale;
+                            const cy = dy + (b.y + b.height / 2) * scale;
+                            if (isMirrored) cx = cw - cx;
+                            return { cx, cy, w: b.width * scale, h: b.height * scale, roll: 0 };
+                        });
+                        setARStatusText(`✨ 原生追蹤中（${rawFaces.length} 張）`);
+                    }
+                }
+                updateTrackedFaces(rawFaces, now);
+            } catch (e) {
+            } finally {
+                isDetectingFrame = false;
+            }
+        }
+
+        /**
+         * Pure Canvas 2D Q-Version Whole-Body Belly Shark Headgear
+         * Cute shark head on top, transparent hollow belly opening for the user's face!
+         */
+        function drawSharkHeadgear(ctx, face, style, scaleMult, offsetY) {
+            const w = face.w * scaleMult;
+            const h = face.h * scaleMult;
+
+            ctx.save();
+            ctx.translate(face.cx, face.cy + offsetY);
+            ctx.rotate(face.roll || 0);
+
+            const bellyCy = 0;
+            const bellyRx = w * 0.56;
+            const bellyRy = h * 0.60;
+            const rimRx = bellyRx + w * 0.085;
+            const rimRy = bellyRy + h * 0.085;
+
+            const bodyCy = -h * 0.28;
+            const bodyRx = w * 0.88;
+            const bodyRy = h * 1.03;
+
+            const outlineColor = '#2F556D';
+            const bodyBlue = '#4A7C9B';
+            const strokeW = Math.max(3, w * 0.024);
+
+            // 1. Tail Fin
+            ctx.fillStyle = outlineColor;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.02, bodyCy + bodyRy * 0.90);
+            ctx.quadraticCurveTo(w * 0.52, bodyCy + bodyRy * 1.24, w * 0.82, bodyCy + bodyRy * 0.96);
+            ctx.quadraticCurveTo(w * 0.58, bodyCy + bodyRy * 0.74, w * 0.28, bodyCy + bodyRy * 0.78);
+            ctx.closePath();
+            ctx.fill();
+
+            // 2. Dorsal Fin
+            ctx.fillStyle = bodyBlue;
+            ctx.strokeStyle = outlineColor;
+            ctx.lineWidth = strokeW;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.14, bodyCy - bodyRy * 0.96);
+            ctx.quadraticCurveTo(w * 0.04, bodyCy - bodyRy * 1.38, w * 0.26, bodyCy - bodyRy * 0.94);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 3. Shark Body + White Plush Belly Rim (clipped strictly OUTSIDE face hole!)
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(-w * 3, -h * 3, w * 6, h * 6);
+            ctx.moveTo(bellyRx, bellyCy);
+            ctx.ellipse(0, bellyCy, bellyRx, bellyRy, 0, 0, Math.PI * 2);
+            ctx.clip('evenodd');
+
+            const grad = ctx.createLinearGradient(0, bodyCy - bodyRy, 0, bodyCy + bodyRy);
+            grad.addColorStop(0, '#5A8CAE');
+            grad.addColorStop(0.6, '#4A7C9B');
+            grad.addColorStop(1, '#3B6682');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, bodyCy, bodyRx, bodyRy, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Clean white plush belly ring around user's face
+            ctx.fillStyle = '#F1F5F9';
+            ctx.beginPath();
+            ctx.ellipse(0, bellyCy, rimRx, rimRy, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = Math.max(2, w * 0.015);
+            ctx.beginPath();
+            ctx.ellipse(0, bellyCy, bellyRx + 1.5, bellyRy + 1.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // Outer Body Outline
+            ctx.strokeStyle = outlineColor;
+            ctx.lineWidth = strokeW;
+            ctx.beginPath();
+            ctx.ellipse(0, bodyCy, bodyRx, bodyRy, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 4. Side Flippers
+            ctx.fillStyle = bodyBlue;
+            ctx.strokeStyle = outlineColor;
+            ctx.lineWidth = strokeW;
+            ctx.beginPath();
+            ctx.moveTo(-bodyRx * 0.88, -h * 0.14);
+            ctx.quadraticCurveTo(-bodyRx * 1.24, h * 0.02, -bodyRx * 0.96, h * 0.24);
+            ctx.quadraticCurveTo(-bodyRx * 0.72, h * 0.18, -bodyRx * 0.74, -h * 0.02);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(bodyRx * 0.88, -h * 0.14);
+            ctx.quadraticCurveTo(bodyRx * 1.24, h * 0.02, bodyRx * 0.96, h * 0.24);
+            ctx.quadraticCurveTo(bodyRx * 0.72, h * 0.18, bodyRx * 0.74, -h * 0.02);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // 5. Cute Shark Face on Forehead
+            const faceBaseY = -h * 0.94;
+            const eyeY = faceBaseY - h * 0.07;
+            const eyeX = w * 0.29;
+            const eyeR = Math.max(6, w * 0.072);
+
+            // Blush Cheeks
+            ctx.fillStyle = 'rgba(255, 143, 163, 0.82)';
+            ctx.beginPath(); ctx.arc(-eyeX * 1.48, eyeY + eyeR * 1.45, eyeR * 1.15, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(eyeX * 1.48, eyeY + eyeR * 1.45, eyeR * 1.15, 0, Math.PI * 2); ctx.fill();
+
+            // Smiling Mouth & Teeth
+            const mouthY = faceBaseY + h * 0.07;
+            const mouthW = w * 0.22;
+            const mouthH = h * 0.15;
+            ctx.fillStyle = '#FF8FA3';
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = Math.max(2, w * 0.016);
+            ctx.beginPath();
+            ctx.moveTo(-mouthW, mouthY);
+            ctx.quadraticCurveTo(0, mouthY + mouthH * 1.75, mouthW, mouthY);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            const steps = 6, stepW = (mouthW * 1.76) / steps, startX = -mouthW * 0.88;
+            ctx.moveTo(startX, mouthY + 1);
+            for (let i = 0; i < steps; i++) {
+                ctx.lineTo(startX + i * stepW + stepW * 0.5, mouthY + mouthH * 0.44);
+                ctx.lineTo(startX + (i + 1) * stepW, mouthY + 1);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // Eyes / Sunglasses
+            if (style === 'cool') {
+                ctx.fillStyle = '#111827';
+                ctx.strokeStyle = '#FFDB00';
+                ctx.lineWidth = Math.max(2.5, w * 0.02);
+                const sgW = w * 0.34, sgH = h * 0.18;
+                ctx.beginPath(); ctx.roundRect(-eyeX - sgW * 0.5, eyeY - sgH * 0.5, sgW, sgH, 6); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.roundRect(eyeX - sgW * 0.5, eyeY - sgH * 0.5, sgW, sgH, 6); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-eyeX + sgW * 0.5, eyeY); ctx.lineTo(eyeX - sgW * 0.5, eyeY); ctx.stroke();
+            } else {
+                ctx.fillStyle = '#111827';
+                ctx.beginPath(); ctx.arc(-eyeX, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath(); ctx.arc(-eyeX - eyeR * 0.32, eyeY - eyeR * 0.32, eyeR * 0.34, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(eyeX - eyeR * 0.32, eyeY - eyeR * 0.32, eyeR * 0.34, 0, Math.PI * 2); ctx.fill();
+            }
+
+            if (style === 'bow') {
+                ctx.save();
+                ctx.translate(-bodyRx * 0.34, bodyCy - bodyRy * 0.86);
+                ctx.rotate(-0.28);
+                ctx.fillStyle = '#FFDB00'; ctx.strokeStyle = '#0058A3'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.ellipse(-18, 0, 18, 12, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(18, 0, 18, 12, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0058A3';
+                ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function drawDemoStudioToCanvas(ctx, cw, ch, t) {
+            // Cozy Nordic Room
+            const g = ctx.createLinearGradient(0, 0, 0, ch * 0.72);
+            g.addColorStop(0, '#EDF4FA');
+            g.addColorStop(1, '#DCE8F2');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, cw, ch);
+
+            ctx.fillStyle = '#E5C69B';
+            ctx.fillRect(0, ch * 0.72, cw, ch * 0.28);
+
+            // Sofa
+            ctx.fillStyle = '#FFDB00';
+            ctx.beginPath();
+            ctx.roundRect(cw * 0.16, ch * 0.56, cw * 0.68, ch * 0.24, 30);
+            ctx.fill();
+
+            // Animated smiling demo character
+            const swayX = Math.sin(t * 1.4) * (cw * 0.035);
+            const bobY = Math.sin(t * 2.8) * 6;
+            const roll = Math.sin(t * 1.4) * 0.12;
+            const headCx = cw * 0.5 + swayX;
+            const headCy = ch * 0.44 + bobY;
+            const headR = Math.min(cw, ch) * 0.135;
+
+            ctx.save();
+            // Sweater
+            ctx.fillStyle = '#0058A3';
+            ctx.beginPath();
+            ctx.roundRect(headCx - headR * 1.45, headCy + headR * 1.05, headR * 2.9, headR * 3.0, 60);
+            ctx.fill();
+            ctx.fillStyle = '#FFDB00';
+            ctx.font = `900 ${Math.round(headR * 0.34)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('BLÅHAJ FAN', headCx, headCy + headR * 2.2);
+
+            // Head
+            ctx.translate(headCx, headCy);
+            ctx.rotate(roll);
+            ctx.fillStyle = '#2C221E';
+            ctx.beginPath(); ctx.arc(0, -headR * 0.12, headR * 1.12, Math.PI * 0.85, Math.PI * 2.15); ctx.fill();
+
+            ctx.fillStyle = '#FFE4C7';
+            ctx.beginPath(); ctx.ellipse(0, 0, headR * 0.96, headR * 1.08, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Eyes & Smile
+            ctx.fillStyle = '#1F2937';
+            ctx.beginPath(); ctx.arc(-headR * 0.36, -headR * 0.04, headR * 0.11, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(headR * 0.36, -headR * 0.04, headR * 0.11, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 130, 150, 0.45)';
+            ctx.beginPath(); ctx.ellipse(-headR * 0.56, headR * 0.18, headR * 0.15, headR * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(headR * 0.56, headR * 0.18, headR * 0.15, headR * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.strokeStyle = '#D9534F'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(0, headR * 0.24, headR * 0.24, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+            ctx.restore();
+
+            return { cx: headCx, cy: headCy, w: headR * 2.15, h: headR * 2.35, roll };
+        }
+
+        function drawCameraSourceToCanvas(ctx, cw, ch, now, runFaceDetect = false) {
+            const t = now / 1000;
+
+            if (isCameraActive) {
+                const video = document.getElementById('cameraVideo');
+                if (video.readyState >= 2 && video.videoWidth > 0) {
+                    const scale = Math.max(cw / video.videoWidth, ch / video.videoHeight);
+                    const dw = video.videoWidth * scale, dh = video.videoHeight * scale;
+                    const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+                    ctx.save();
+                    if (isMirrored) { ctx.translate(cw, 0); ctx.scale(-1, 1); }
+                    ctx.drawImage(video, dx, dy, dw, dh);
+                    ctx.restore();
+                }
+            } else if (uploadedPhotoImg) {
+                const scale = Math.max(cw / uploadedPhotoImg.width, ch / uploadedPhotoImg.height);
+                const dw = uploadedPhotoImg.width * scale, dh = uploadedPhotoImg.height * scale;
+                const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+                ctx.drawImage(uploadedPhotoImg, dx, dy, dw, dh);
+                if (uploadedPhotoFaces.length > 0) {
+                    trackedFaces = uploadedPhotoFaces.map(f => ({
+                        cx: dx + f.nx * dw,
+                        cy: dy + f.ny * dh,
+                        w: f.nw * dw,
+                        h: f.nh * dh,
+                        roll: f.roll || 0
+                    }));
+                } else {
+                    trackedFaces = [{ cx: cw * 0.5, cy: ch * 0.44, w: Math.min(cw, ch) * 0.34, h: Math.min(cw, ch) * 0.38, roll: 0 }];
+                }
+            } else {
+                const demoHead = drawDemoStudioToCanvas(ctx, cw, ch, t);
+                trackedFaces = [demoHead];
+            }
+
+            if (runFaceDetect && sharkHeadgearEnabled) {
+                if (isCameraActive) detectLiveFaces(now, cw, ch);
+                else setARStatusText(uploadedPhotoImg ? '✨ 相片人臉對位中' : '🎭 示範追蹤中');
+            }
+        }
+
+        function startRenderLoop() {
+            if (renderLoopRunning) return;
+            renderLoopRunning = true;
+
+            const canvas = document.getElementById('cameraCanvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+            const loop = (now) => {
+                if (!document.getElementById('cameraScreen').classList.contains('hidden')) {
+                    const rect = canvas.getBoundingClientRect();
+                    // Cap internal resolution cleanly for crisp 60fps mobile pixel filtering
+                    const targetW = Math.min(720, Math.max(360, Math.round(rect.width)));
+                    const targetH = Math.min(1280, Math.max(480, Math.round(rect.height)));
+                    if (canvas.width !== targetW || canvas.height !== targetH) {
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                    }
+
+                    const cw = canvas.width, ch = canvas.height;
+
+                    drawCameraSourceToCanvas(ctx, cw, ch, now, true);
+
+                    // Apply real pixel-level filter on live viewfinder
+                    if (currentFilter !== 'original') {
+                        applyPixelFilter(ctx, cw, ch, currentFilter);
+                    }
+
+                    // AR Belly-Shark Headgear
+                    if (sharkHeadgearEnabled) {
+                        trackedFaces.forEach(face => {
+                            drawSharkHeadgear(ctx, face, headgearStyle, headgearScale, headgearOffsetY);
+                        });
+                    }
+                }
+                requestAnimationFrame(loop);
+            };
+            requestAnimationFrame(loop);
+        }
+
+        // ==========================================
+        // 9. PIXEL-LEVEL IMAGEDATA FILTERS (7 FILTERS)
+        // ==========================================
+        function renderDrawerFilterStrip() {
+            const el = document.getElementById('drawerFilterStrip');
+            if (!el) return;
+            el.innerHTML = FILTERS.map(f => `
+                <button onclick="setFilter('${f.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black transition-all ${
+                    currentFilter === f.id ? 'bg-ikeaYellow text-ikeaBlue shadow' : 'bg-white/15 text-white'
+                }">${f.name}</button>
+            `).join('');
+        }
+
+        function renderEditorFilterButtons() {
+            const el = document.getElementById('editorFilterGrid');
+            if (!el) return;
+            el.innerHTML = FILTERS.map(f => `
+                <button onclick="setFilter('${f.id}')" class="px-2 py-2 rounded-xl text-xs font-black border-2 transition-all ${
+                    currentFilter === f.id ? 'bg-ikeaBlue text-ikeaYellow border-ikeaBlue shadow' : 'bg-slate-50 text-charcoal border-slate-200'
+                }">${f.name}</button>
+            `).join('');
+        }
+
+        function setFilter(filterId) {
+            currentFilter = filterId;
+            renderDrawerFilterStrip();
+            if (!document.getElementById('editorScreen').classList.contains('hidden')) {
+                renderEditorFilterButtons();
+                renderEditorCanvas(true);
+            }
+        }
+
+        function applyPixelFilter(ctx, width, height, filterId) {
+            if (filterId === 'original') return;
+            const imgData = ctx.getImageData(0, 0, width, height);
+            const d = imgData.data;
+            const clamp = v => (v < 0 ? 0 : v > 255 ? 255 : v);
+
+            for (let i = 0; i < d.length; i += 4) {
+                let r = d[i], g = d[i + 1], b = d[i + 2];
+                if (filterId === 'nordic') {
+                    r = (r - 128) * 1.06 + 136;
+                    g = (g - 128) * 1.06 + 140;
+                    b = (b - 128) * 1.08 + 150;
+                } else if (filterId === 'vintage') {
+                    const nr = r * 0.96 + g * 0.16 + b * 0.04 + 14;
+                    const ng = r * 0.10 + g * 0.90 + b * 0.04 + 8;
+                    const nb = r * 0.04 + g * 0.10 + b * 0.72 + 4;
+                    r = nr; g = ng; b = nb;
+                } else if (filterId === 'pink') {
+                    r = r * 1.08 + 20;
+                    g = g * 1.02 + 6;
+                    b = b * 1.05 + 14;
+                } else if (filterId === 'bw') {
+                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    const c = (lum - 128) * 1.28 + 128;
+                    r = g = b = c;
+                } else if (filterId === 'ocean') {
+                    r = r * 0.80;
+                    g = g * 1.04 + 6;
+                    b = b * 1.20 + 18;
+                } else if (filterId === 'vivid') {
+                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    r = (lum + (r - lum) * 1.48 - 128) * 1.12 + 132;
+                    g = (lum + (g - lum) * 1.48 - 128) * 1.12 + 132;
+                    b = (lum + (b - lum) * 1.48 - 128) * 1.12 + 132;
+                }
+                d[i] = clamp(r);
+                d[i + 1] = clamp(g);
+                d[i + 2] = clamp(b);
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        // ==========================================
+        // 10. SHUTTER CAPTURE, COUNTDOWN & 4-CUT SEQUENCE
+        // ==========================================
+        function cycleTimer() {
+            const order = [0, 3, 5];
+            timerSeconds = order[(order.indexOf(timerSeconds) + 1) % order.length];
+            document.getElementById('timerLabel').textContent = timerSeconds === 0 ? '即影' : `${timerSeconds}秒`;
+            showToast(`倒數計時：${timerSeconds === 0 ? '即時影相' : timerSeconds + ' 秒'}`, '⏱️');
+        }
+
+        function playShutterSound() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AC();
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(920, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.28, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.1);
+            } catch (e) {}
+        }
+
+        function stopAutoSequence() {
+            isAutoSequence = false;
+            isCountingDown = false;
+            document.getElementById('countdownOverlay').classList.add('hidden');
+            document.getElementById('countdownOverlay').classList.remove('flex');
+        }
+
+        function startAutoFourCutSequence() {
+            if (isCountingDown) return;
+            closeDrawer();
+            isAutoSequence = true;
+            activeSlotIndex = 0;
+            runNextFourCutShot();
+        }
+
+        function runNextFourCutShot() {
+            if (!isAutoSequence) return;
+            selectSlot(activeSlotIndex);
+            runCountdownAndCapture(() => {
+                if (!isAutoSequence) return;
+                if (activeSlotIndex < 3) {
+                    activeSlotIndex++;
+                    setTimeout(runNextFourCutShot, 750);
+                } else {
+                    isAutoSequence = false;
+                    showToast('🎉 四格全部影好晒！即刻進入編輯器！', '🎞️');
+                    setTimeout(openEditor, 550);
+                }
+            });
+        }
+
+        function triggerShutterCapture() {
+            if (isCountingDown) return;
+            closeDrawer();
+            isAutoSequence = false;
+            runCountdownAndCapture(() => {
+                if (appMode === 'single') {
+                    openEditor();
+                } else {
+                    renderFourCutMiniSlots();
+                    if (capturedCanvases.every(c => c !== null)) {
+                        showToast('🎉 4 格齊晒！撳右上「✨ 整靚相」開始編輯！', '🎞️');
+                    } else {
+                        const nextEmpty = capturedCanvases.findIndex(c => c === null);
+                        if (nextEmpty !== -1) selectSlot(nextEmpty);
+                    }
+                }
+            });
+        }
+
+        function runCountdownAndCapture(onDone) {
+            if (timerSeconds === 0) {
+                captureCurrentFrame();
+                onDone();
+                return;
+            }
+            isCountingDown = true;
+            let count = timerSeconds;
+            const ov = document.getElementById('countdownOverlay');
+            const num = document.getElementById('countdownNumber');
+            const slotPill = document.getElementById('countdownSlotPill');
+
+            ov.classList.remove('hidden');
+            ov.classList.add('flex');
+            if (appMode === 'fourcut') {
+                const p = POSES.find(x => x.id === fourCutPoses[activeSlotIndex]) || POSES[0];
+                slotPill.textContent = `第 ${activeSlotIndex + 1} / 4 格 · ${p.name}`;
+                slotPill.classList.remove('hidden');
+            } else {
+                slotPill.classList.add('hidden');
+            }
+
+            const tick = () => {
+                if (!isCountingDown) return;
+                num.textContent = count > 0 ? count : '茄子!';
+                num.classList.remove('animate-count-pop');
+                void num.offsetWidth;
+                num.classList.add('animate-count-pop');
+
+                if (count > 0) {
+                    if (voiceEnabled) speakCantonese(String(count));
+                    count--;
+                    setTimeout(tick, 920);
+                } else {
+                    if (voiceEnabled) speakCantonese('茄子');
+                    setTimeout(() => {
+                        ov.classList.add('hidden');
+                        ov.classList.remove('flex');
+                        isCountingDown = false;
+                        captureCurrentFrame();
+                        onDone();
+                    }, 280);
+                }
+            };
+            tick();
+        }
+
+        function captureCurrentFrame() {
+            playShutterSound();
+            const flash = document.getElementById('shutterFlash');
+            flash.classList.remove('animate-flash');
+            void flash.offsetWidth;
+            flash.classList.add('animate-flash');
+
+            // Render an unfiltered frame (+ optional AR headgear) so filters are applied once in the editor
+            const camCanvas = document.getElementById('cameraCanvas');
+            const cleanFrame = document.createElement('canvas');
+            cleanFrame.width = camCanvas.width;
+            cleanFrame.height = camCanvas.height;
+            const cctx = cleanFrame.getContext('2d');
+            drawCameraSourceToCanvas(cctx, cleanFrame.width, cleanFrame.height, performance.now(), false);
+            if (sharkHeadgearEnabled) {
+                trackedFaces.forEach(face => {
+                    drawSharkHeadgear(cctx, face, headgearStyle, headgearScale, headgearOffsetY);
+                });
+            }
+
+            // Capture crisp 4:3 frame centered from the unfiltered live frame
+            const raw = document.createElement('canvas');
+            raw.width = 800;
+            raw.height = 600;
+            const rctx = raw.getContext('2d');
+
+            const scale = Math.max(800 / cleanFrame.width, 600 / cleanFrame.height);
+            const dw = cleanFrame.width * scale, dh = cleanFrame.height * scale;
+            const dx = (800 - dw) / 2, dy = (600 - dh) / 2;
+            rctx.drawImage(cleanFrame, dx, dy, dw, dh);
+
+            if (keepSharkInPhoto) {
+                rctx.save();
+                rctx.globalAlpha = Math.max(0.88, overlayOpacity);
+                drawPureCanvasShark(rctx, 400, 300, 150 * overlayScale, currentPoseId === 'king' ? 'cool' : 'normal');
+                rctx.restore();
+            }
+
+            const idx = appMode === 'fourcut' ? activeSlotIndex : 0;
+            capturedCanvases[idx] = raw;
+        }
+
+        // ==========================================
+        // 11. PURE CANVAS 2D VECTOR SHARKS & 10 STICKERS
+        // ==========================================
+        function drawPureCanvasShark(ctx, cx, cy, size, variant = 'normal') {
+            ctx.save();
+            ctx.translate(cx, cy);
+            const s = size / 100;
+            ctx.scale(s, s);
+
+            ctx.fillStyle = '#2F556D';
+            ctx.beginPath(); ctx.moveTo(0, 65); ctx.quadraticCurveTo(40, 85, 65, 65); ctx.quadraticCurveTo(45, 48, 20, 48); ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = '#4A7C9B'; ctx.strokeStyle = '#2F556D'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(-10, -56); ctx.quadraticCurveTo(2, -88, 18, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            ctx.beginPath(); ctx.ellipse(0, 0, 58, 66, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#F1F5F9';
+            ctx.beginPath(); ctx.ellipse(0, 22, 38, 42, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = '#4A7C9B';
+            ctx.beginPath(); ctx.ellipse(-56, 12, 22, 11, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(56, 12, 22, 11, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            if (variant === 'cool') {
+                ctx.fillStyle = '#111827'; ctx.strokeStyle = '#FFDB00'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(-42, -32, 34, 20, 5); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.roundRect(8, -32, 34, 20, 5); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-8, -22); ctx.lineTo(8, -22); ctx.stroke();
+            } else {
+                ctx.fillStyle = '#111827';
+                ctx.beginPath(); ctx.arc(-24, -22, 6.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(24, -22, 6.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath(); ctx.arc(-26, -24, 2.2, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(22, -24, 2.2, 0, Math.PI * 2); ctx.fill();
+            }
+
+            ctx.fillStyle = 'rgba(255, 143, 163, 0.65)';
+            ctx.beginPath(); ctx.arc(-36, -6, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(36, -6, 7, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = '#FF8FA3'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, -4, 16, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected) {
+            const px = sticker.x * canvasW;
+            const py = sticker.y * canvasH;
+            const base = Math.min(canvasW, canvasH) * 0.18 * sticker.scale;
+
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate((sticker.rot * Math.PI) / 180);
+
+            const t = sticker.type;
+            if (t === 'peek_shark') drawPureCanvasShark(ctx, 0, 0, base * 0.65, 'normal');
+            else if (t === 'cool_shark') drawPureCanvasShark(ctx, 0, 0, base * 0.65, 'cool');
+            else if (t === 'frakta_bag') {
+                const w = base * 1.1, h = base * 0.85;
+                ctx.fillStyle = '#0058A3'; ctx.strokeStyle = '#003D73'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2 + 10, w, h, 8); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#FFDB00'; ctx.lineWidth = 5;
+                ctx.beginPath(); ctx.arc(0, -h / 2 + 12, w * 0.24, Math.PI, 0); ctx.stroke();
+                ctx.fillStyle = '#FFDB00'; ctx.font = `900 ${Math.round(base * 0.22)}px Inter, sans-serif`;
+                ctx.textAlign = 'center'; ctx.fillText('FRAKTA', 0, 14);
+            } else if (t === 'meatballs') {
+                ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.ellipse(0, 10, base * 0.62, base * 0.32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#78350F';
+                [[-18, 0], [0, -8], [18, 0], [-10, 12], [12, 12]].forEach(([mx, my]) => {
+                    ctx.beginPath(); ctx.arc(mx * (base / 90), my * (base / 90), base * 0.14, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.fillStyle = '#DC2626';
+                ctx.beginPath(); ctx.arc(base * 0.26, base * 0.12, base * 0.1, 0, Math.PI * 2); ctx.fill();
+            } else if (t === 'shark_stamp') {
+                const w = base * 1.4, h = base * 0.62;
+                ctx.fillStyle = '#0058A3'; ctx.strokeStyle = '#FFDB00'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 14); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#FFDB00'; ctx.font = `900 ${Math.round(base * 0.23)}px "Noto Sans TC", sans-serif`;
+                ctx.textAlign = 'center'; ctx.fillText('🦈 鯊魚認證!', 0, base * 0.08);
+            } else if (t === 'pink_heart') {
+                ctx.fillStyle = '#FF5A5F'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4;
+                const r = base * 0.45;
+                ctx.beginPath();
+                ctx.moveTo(0, r * 0.8);
+                ctx.bezierCurveTo(-r * 1.4, -r * 0.1, -r * 0.8, -r * 1.2, 0, -r * 0.35);
+                ctx.bezierCurveTo(r * 0.8, -r * 1.2, r * 1.4, -r * 0.1, 0, r * 0.8);
+                ctx.fill(); ctx.stroke();
+            } else if (t === 'price_bolt') {
+                ctx.fillStyle = '#FFDB00'; ctx.strokeStyle = '#0058A3'; ctx.lineWidth = 3.5;
+                const r = base * 0.55;
+                ctx.beginPath();
+                ctx.moveTo(r * 0.15, -r); ctx.lineTo(-r * 0.55, r * 0.1); ctx.lineTo(0, r * 0.1);
+                ctx.lineTo(-r * 0.15, r); ctx.lineTo(r * 0.55, -r * 0.1); ctx.lineTo(0, -r * 0.1);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else if (t === 'cute_crown') {
+                ctx.fillStyle = '#FFDB00'; ctx.strokeStyle = '#0058A3'; ctx.lineWidth = 3.5;
+                const w = base * 0.9, h = base * 0.55;
+                ctx.beginPath();
+                ctx.moveTo(-w / 2, h / 2); ctx.lineTo(-w / 2, -h / 4); ctx.lineTo(-w / 5, h * 0.05);
+                ctx.lineTo(0, -h / 2); ctx.lineTo(w / 5, h * 0.05); ctx.lineTo(w / 2, -h / 4); ctx.lineTo(w / 2, h / 2);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else if (t === 'washi_tape') {
+                const w = base * 1.5, h = base * 0.36;
+                ctx.fillStyle = 'rgba(255, 219, 0, 0.85)'; ctx.strokeStyle = '#0058A3'; ctx.lineWidth = 2;
+                ctx.fillRect(-w / 2, -h / 2, w, h); ctx.strokeRect(-w / 2, -h / 2, w, h);
+                ctx.fillStyle = '#0058A3'; ctx.font = `900 ${Math.round(base * 0.16)}px Inter, sans-serif`;
+                ctx.textAlign = 'center'; ctx.fillText('BLÅHAJ TAPE', 0, base * 0.05);
+            } else { // sparkles
+                ctx.fillStyle = '#FFDB00'; ctx.strokeStyle = '#0058A3'; ctx.lineWidth = 2;
+                [[-26, -16, 16], [22, -22, 12], [6, 20, 18]].forEach(([sx, sy, sr]) => {
+                    const x = sx * (base / 90), y = sy * (base / 90), r = sr * (base / 90);
+                    ctx.beginPath();
+                    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y);
+                    ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y);
+                    ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); ctx.stroke();
+                });
+            }
+
+            if (isSelected) {
+                const box = base * 0.78;
+                ctx.strokeStyle = '#FF5A5F'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+                ctx.strokeRect(-box, -box, box * 2, box * 2);
+                ctx.setLineDash([]);
+            }
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 12. PHOTO EDITOR & EXPORT
+        // ==========================================
+        function switchEditorTab(tab) {
+            ['filter', 'theme', 'price', 'sticker'].forEach(t => {
+                document.getElementById(`edPanel-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`edTab-${t}`).className = t === tab
+                    ? 'py-2 rounded-xl text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm'
+                    : 'py-2 rounded-xl text-xs font-black text-slate-600';
+            });
+        }
+
+        function renderEditorThemeButtons() {
+            const el = document.getElementById('editorThemeGrid');
+            el.innerHTML = THEMES.map(t => `
+                <button onclick="setTheme('${t.id}')" class="p-2.5 rounded-xl border-2 text-left flex items-center gap-1.5 ${
+                    currentTheme === t.id ? 'bg-ikeaBlue text-white border-ikeaBlue shadow-sm' : 'bg-slate-50 text-charcoal border-slate-200'
+                }">
+                    <span class="text-lg">${t.emoji}</span>
+                    <span class="text-xs font-black">${t.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function setTheme(themeId) {
+            currentTheme = themeId;
+            renderEditorThemeButtons();
+            renderEditorCanvas(true);
+        }
+
+        function setQuickPrice(val) {
+            document.getElementById('inputPrice').value = val;
+            renderEditorCanvas(true);
+        }
+
+        function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
+            const canvas = targetCanvas || document.getElementById('editorCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let W, H, slots = [];
+            const pad = 40, gap = 22, headerH = 56, footerH = 165;
+
+            if (appMode === 'single') {
+                W = 880; H = 600 + pad + headerH + footerH;
+                slots = [{ x: pad, y: headerH + 10, w: 800, h: 600, idx: 0 }];
+            } else if (fourCutLayout === '1x4') {
+                const sw = 480, sh = 360;
+                W = sw + pad * 2;
+                H = headerH + sh * 4 + gap * 3 + footerH + 20;
+                for (let i = 0; i < 4; i++) slots.push({ x: pad, y: headerH + 10 + i * (sh + gap), w: sw, h: sh, idx: i });
+            } else {
+                const sw = 420, sh = 315;
+                W = pad * 2 + sw * 2 + gap;
+                H = headerH + sh * 2 + gap + footerH + 20;
+                slots = [
+                    { x: pad, y: headerH + 10, w: sw, h: sh, idx: 0 },
+                    { x: pad + sw + gap, y: headerH + 10, w: sw, h: sh, idx: 1 },
+                    { x: pad, y: headerH + 10 + sh + gap, w: sw, h: sh, idx: 2 },
+                    { x: pad + sw + gap, y: headerH + 10 + sh + gap, w: sw, h: sh, idx: 3 }
+                ];
+            }
+
+            canvas.width = W;
+            canvas.height = H;
+
+            // Theme Backdrop
+            const isDark = currentTheme === 'deep_sea' || currentTheme === 'vintage_black';
+            if (currentTheme === 'ikea_tag') {
+                ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#0058A3'; ctx.fillRect(0, 0, W, 14);
+                ctx.fillStyle = '#FFDB00'; ctx.fillRect(0, 14, W, 8);
+                ctx.fillStyle = '#0058A3'; ctx.font = '900 22px Inter, "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center'; ctx.fillText('🇸🇪 BLÅHAJ PHOTO STUDIO · IKEA 鯊魚影相館', W / 2, 48);
+            } else if (currentTheme === 'nordic_white') {
+                ctx.fillStyle = '#F8FAFC'; ctx.fillRect(0, 0, W, H);
+                ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 10; ctx.strokeRect(10, 10, W - 20, H - 20);
+                ctx.fillStyle = '#334155'; ctx.font = '900 20px Inter, "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center'; ctx.fillText('🤍 NORDIC MINIMAL · BLÅHAJ STUDIO', W / 2, 44);
+            } else if (currentTheme === 'deep_sea') {
+                const g = ctx.createLinearGradient(0, 0, 0, H);
+                g.addColorStop(0, '#0284C7'); g.addColorStop(1, '#003B73');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#FFDB00'; ctx.font = '900 22px Inter, "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center'; ctx.fillText('🌊 DEEP SEA BLÅHAJ PARTY', W / 2, 42);
+            } else if (currentTheme === 'sakura_pink') {
+                ctx.fillStyle = '#FCE7F3'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#DB2777'; ctx.font = '900 22px Inter, "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center'; ctx.fillText('🌸 SAKURA BLÅHAJ CLUB ✨', W / 2, 44);
+            } else { // vintage_black
+                ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#FFDB00'; ctx.font = '900 22px Inter, "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center'; ctx.fillText('🎞️ VINTAGE FILM · BLÅHAJ 4-CUT', W / 2, 44);
+            }
+
+            // Photo Slots
+            slots.forEach(slot => {
+                const src = capturedCanvases[slot.idx] || capturedCanvases[0];
+                const tmp = document.createElement('canvas');
+                tmp.width = slot.w; tmp.height = slot.h;
+                const tctx = tmp.getContext('2d');
+                if (src) {
+                    tctx.drawImage(src, 0, 0, slot.w, slot.h);
+                    applyPixelFilter(tctx, slot.w, slot.h, currentFilter);
+                } else {
+                    tctx.fillStyle = '#CBD5E1'; tctx.fillRect(0, 0, slot.w, slot.h);
+                }
+
+                ctx.save();
+                ctx.beginPath(); ctx.roundRect(slot.x, slot.y, slot.w, slot.h, 12); ctx.clip();
+                ctx.drawImage(tmp, slot.x, slot.y);
+                ctx.restore();
+            });
+
+            // Footer & Editable Price Tag
+            const yStart = H - footerH + 10;
+            const title = document.getElementById('inputTitle').value || 'BLÅHAJ 限量版';
+            const subtitle = document.getElementById('inputSubtitle').value || '全場最可愛！';
+            const currency = document.getElementById('inputCurrency').value || 'HK$';
+            const price = document.getElementById('inputPrice').value || '149.90';
+            const showPriceTag = document.getElementById('togglePriceTag').checked;
+
+            ctx.fillStyle = isDark ? '#FFDB00' : '#0058A3';
+            ctx.fillRect(pad, yStart, W - pad * 2, 5);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
+            ctx.font = '900 28px Inter, "Noto Sans TC", sans-serif';
+            ctx.fillText(title, pad, yStart + 44);
+
+            ctx.fillStyle = isDark ? '#BAE6FD' : '#4B5563';
+            ctx.font = '700 16px "Noto Sans TC", sans-serif';
+            ctx.fillText(`${subtitle} · ${new Date().toLocaleDateString('zh-HK')}`, pad, yStart + 74);
+
+            // Vector Barcode
+            ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
+            const bars = [3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 4, 1, 2, 3];
+            let bx = pad;
+            bars.forEach((bw, idx) => {
+                if (idx % 2 === 0) ctx.fillRect(bx, yStart + 92, bw * 2, 26);
+                bx += bw * 2 + 2;
+            });
+
+            if (showPriceTag) {
+                const tagW = Math.min(210, W * 0.40);
+                const tagH = 88;
+                const tagX = W - pad - tagW;
+                const tagY = yStart + 24;
+
+                ctx.fillStyle = '#FFDB00';
+                ctx.fillRect(tagX, tagY, tagW, tagH);
+                ctx.strokeStyle = '#0058A3'; ctx.lineWidth = 3.5;
+                ctx.strokeRect(tagX, tagY, tagW, tagH);
+
+                ctx.fillStyle = '#111827';
+                ctx.font = '900 15px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(currency, tagX + 12, tagY + 28);
+
+                ctx.font = `900 ${price.length > 6 ? 24 : 34}px Inter, "Noto Sans TC", sans-serif`;
+                ctx.textAlign = 'right';
+                ctx.fillText(price, tagX + tagW - 12, tagY + 54);
+
+                ctx.fillStyle = '#0058A3';
+                ctx.font = '900 12px "Noto Sans TC", sans-serif';
+                ctx.fillText('BLÅHAJ 影相館限定', tagX + tagW - 12, tagY + 76);
+            }
+
+            editorStickers.forEach(st => drawStickerVector(ctx, st, W, H, showSelectionUI && st.id === selectedStickerId));
+        }
+
+        function renderStickerPicker() {
+            const el = document.getElementById('stickerPickerGrid');
+            el.innerHTML = STICKER_CATALOG.map(s => `
+                <button onclick="addSticker('${s.id}')" class="p-2 rounded-xl bg-slate-50 hover:bg-yellow-50 border-2 border-slate-200 flex flex-col items-center gap-0.5">
+                    <span class="text-xl">${s.emoji}</span>
+                    <span class="text-[10px] font-black truncate w-full text-center">${s.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function addSticker(type) {
+            const id = 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            editorStickers.push({ id, type, x: 0.35 + Math.random() * 0.3, y: 0.35 + Math.random() * 0.3, scale: 1.0, rot: (Math.random() - 0.5) * 14 });
+            selectedStickerId = id;
+            document.getElementById('selectedStickerControls').classList.remove('hidden');
+            renderEditorCanvas(true);
+        }
+
+        function modifySelectedSticker(prop, delta) {
+            const st = editorStickers.find(s => s.id === selectedStickerId);
+            if (!st) return;
+            if (prop === 'scale') st.scale = Math.max(0.4, Math.min(2.4, st.scale + delta));
+            if (prop === 'rot') st.rot += delta;
+            renderEditorCanvas(true);
+        }
+
+        function deleteSelectedSticker() {
+            editorStickers = editorStickers.filter(s => s.id !== selectedStickerId);
+            selectedStickerId = null;
+            document.getElementById('selectedStickerControls').classList.add('hidden');
+            renderEditorCanvas(true);
+        }
+
+        function clearAllStickers() {
+            editorStickers = [];
+            selectedStickerId = null;
+            document.getElementById('selectedStickerControls').classList.add('hidden');
+            renderEditorCanvas(true);
+        }
+
+        function setupEditorCanvasDragging() {
+            const canvas = document.getElementById('editorCanvas');
+            const getPos = e => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                return { nx: (cx - rect.left) / rect.width, ny: (cy - rect.top) / rect.height };
+            };
+            const onDown = e => {
+                const { nx, ny } = getPos(e);
+                let hit = null;
+                for (let i = editorStickers.length - 1; i >= 0; i--) {
+                    const st = editorStickers[i];
+                    if (Math.hypot(nx - st.x, ny - st.y) < 0.12 * st.scale) { hit = st; break; }
+                }
+                if (hit) {
+                    e.preventDefault();
+                    selectedStickerId = hit.id;
+                    isDraggingSticker = true;
+                    dragOffset = { x: nx - hit.x, y: ny - hit.y };
+                    editorStickers = editorStickers.filter(s => s.id !== hit.id);
+                    editorStickers.push(hit);
+                } else {
+                    selectedStickerId = null;
+                }
+                document.getElementById('selectedStickerControls').classList.toggle('hidden', !selectedStickerId);
+                renderEditorCanvas(true);
+            };
+            const onMove = e => {
+                if (!isDraggingSticker || !selectedStickerId) return;
+                e.preventDefault();
+                const { nx, ny } = getPos(e);
+                const st = editorStickers.find(s => s.id === selectedStickerId);
+                if (st) {
+                    st.x = Math.max(0.05, Math.min(0.95, nx - dragOffset.x));
+                    st.y = Math.max(0.05, Math.min(0.95, ny - dragOffset.y));
+                    renderEditorCanvas(true);
+                }
+            };
+            const onUp = () => { isDraggingSticker = false; };
+
+            canvas.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            canvas.addEventListener('touchstart', onDown, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
+        function getCleanExportCanvas() {
+            const c = document.createElement('canvas');
+            renderEditorCanvas(false, c);
+            return c;
+        }
+
+        function downloadFinalPNG() {
+            try {
+                const c = getCleanExportCanvas();
+                const filename = `BLÅHAJ-Photo-${Date.now()}.png`;
+                c.toBlob(blob => {
+                    if (!blob) { openSavePreviewModal(); return; }
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 8000);
+                    showToast('已下載靚相！iPhone 用戶亦可用「預覽原圖」長按存！', '⬇️');
+                }, 'image/png');
+            } catch (e) {
+                openSavePreviewModal();
+            }
+        }
+
+        function openSavePreviewModal() {
+            document.getElementById('savePreviewImg').src = getCleanExportCanvas().toDataURL('image/png');
+            const m = document.getElementById('savePreviewModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeSavePreviewModal() {
+            const m = document.getElementById('savePreviewModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function copyFinalImageToClipboard() {
+            try {
+                getCleanExportCanvas().toBlob(async blob => {
+                    if (navigator.clipboard && window.ClipboardItem && blob) {
+                        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                        showToast('靚相已複製到剪貼簿！', '📋');
+                    } else {
+                        openSavePreviewModal();
+                    }
+                }, 'image/png');
+            } catch (e) {
+                openSavePreviewModal();
+            }
+        }
+
+        // ==========================================
+        // 13. TOAST & INIT
+        // ==========================================
+        let toastTimer = null;
+        function showToast(msg, icon = '🦈') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            box.classList.remove('opacity-0');
+            box.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove('opacity-100');
+                box.classList.add('opacity-0');
+            }, 2800);
+        }
+
+        window.onload = function() {
+            document.getElementById('landingMascot').innerHTML = getSharkPoseSVG('cheek', true);
+            renderDrawerFilterStrip();
+            selectPose('cheek', false);
+            setupEditorCanvasDragging();
+        };
+    </script>
+</body>
+</html>
