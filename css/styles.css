@@ -8,8 +8,59 @@ html, body {
     padding: 0;
     background-color: #F4F6F9;
     color: #111827;
-    font-family: 'Noto Sans TC', 'Inter', sans-serif;
+    font-family: 'Zen Maru Gothic', 'Noto Sans TC', 'Inter', sans-serif;
     overflow-x: hidden;
+}
+
+/* Y2K IKEA Blue Purikura Landing Backdrop (grid-free dreamy gradient + corner halftone) */
+.y2k-ikea-bg {
+    position: relative;
+    background:
+        radial-gradient(circle at 18% 18%, rgba(255, 119, 183, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(255, 219, 0, 0.20) 0%, transparent 38%),
+        radial-gradient(circle at 50% 78%, rgba(96, 165, 250, 0.28) 0%, transparent 48%),
+        linear-gradient(170deg, #004E92 0%, #0066BE 48%, #004485 100%);
+    overflow-x: hidden;
+}
+.y2k-halftone {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.5px, transparent 1.5px);
+    background-size: 11px 11px;
+    mask-image: radial-gradient(circle at center, black 0%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at center, black 0%, transparent 72%);
+}
+.y2k-swash-title {
+    font-family: 'Berkshire Swash', cursive;
+    color: #FFFFFF;
+    text-shadow:
+        0 3px 0 #FF4D9D,
+        -2px -2px 0 #FF4D9D,
+        2px -2px 0 #FF4D9D,
+        -2px 2px 0 #FF4D9D,
+        2px 2px 0 #FF4D9D,
+        0 0 22px rgba(255, 219, 0, 0.78);
+}
+.y2k-pink-pill {
+    background: linear-gradient(180deg, #FF79B7 0%, #FF3D94 100%);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 14px rgba(255, 61, 148, 0.40), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+}
+.y2k-fade-card {
+    position: relative;
+    background: radial-gradient(ellipse at 32% 50%, rgba(255, 255, 255, 0.95) 0%, rgba(240, 247, 255, 0.84) 68%, rgba(191, 219, 254, 0.44) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    box-shadow:
+        0 12px 34px rgba(0, 32, 74, 0.24),
+        0 0 30px rgba(255, 255, 255, 0.24),
+        inset 0 0 26px rgba(255, 255, 255, 0.65);
+}
+.y2k-fade-card-pink {
+    background: radial-gradient(ellipse at 32% 50%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 245, 251, 0.85) 68%, rgba(251, 207, 232, 0.46) 100%);
+    box-shadow:
+        0 12px 34px rgba(0, 32, 74, 0.24),
+        0 0 32px rgba(255, 130, 195, 0.28),
+        inset 0 0 26px rgba(255, 255, 255, 0.65);
 }
 
 body.camera-locked {

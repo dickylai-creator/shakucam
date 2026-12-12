@@ -67,7 +67,7 @@ flowchart LR
 ## 4. External Runtime Dependencies
 
 - **Tailwind CSS Play CDN**: `https://cdn.tailwindcss.com` (inline theme colors `ikeaBlue`, `ikeaYellow`, `ikeaBg`, `shakuBlue`, `coralAccent`, `charcoal`)
-- **Google Fonts**: `Inter` & `Noto Sans TC`
+- **Google Fonts**: `Berkshire Swash`, `Zen Maru Gothic`, `Inter` & `Noto Sans TC`
 - **MediaPipe Tasks Vision (lazy-loaded on AR enable / photo upload)**:
   - ESM bundle & WASM: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/...`
   - Model: `blaze_face_short_range.tflite` from `storage.googleapis.com`

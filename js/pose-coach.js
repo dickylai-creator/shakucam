@@ -48,7 +48,7 @@ function pickRandomPose() {
     showToast(`隨機 Pose：${next.emoji} ${next.name}`, '🎲');
 }
 
-function getSharkPoseSVG(poseId, compact = false) {
+function getSharkPoseSVG(poseId, compact = false, animate = true) {
     let bodyTransform = '';
     let leftFin = 'M72 136 Q38 148 44 166 Q66 164 82 152 Z';
     let rightFin = 'M168 136 Q202 148 196 166 Q174 164 158 152 Z';
@@ -106,7 +106,7 @@ function getSharkPoseSVG(poseId, compact = false) {
     }
 
     return `
-        <svg viewBox="0 0 240 240" class="${compact ? 'w-28 h-28' : 'w-52 h-52 sm:w-64 sm:h-64'} animate-shark-float drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)]">
+        <svg viewBox="0 0 240 240" class="${compact ? 'w-28 h-28' : 'w-52 h-52 sm:w-64 sm:h-64'} ${animate ? 'animate-shark-float ' : ''}drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)]">
             <g transform="${bodyTransform}">
                 <path d="M120 188 Q160 212 184 190 Q164 170 140 172 Z" fill="#2F556D"/>
                 <path d="M110 56 Q124 22 140 58 Z" fill="#4A7C9B" stroke="#2F556D" stroke-width="3.5" stroke-linejoin="round"/>

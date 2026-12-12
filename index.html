@@ -12,10 +12,10 @@
     <title>鯊魚影相館 Shaku-cam</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans TC & Inter -->
+    <!-- Google Fonts: Berkshire Swash, Zen Maru Gothic, Noto Sans TC & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Inter:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -30,14 +30,15 @@
                         charcoal: '#111827'
                     },
                     fontFamily: {
-                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif']
+                        sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'Inter', 'sans-serif'],
+                        swash: ['"Berkshire Swash"', 'cursive']
                     }
                 }
             }
         };
     </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261212i">
+    <link rel="stylesheet" href="css/styles.css?v=20261212j">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -49,78 +50,140 @@
     <input type="file" id="galleryUploadInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, false)">
 
     <!-- ========================================== -->
-    <!-- SCREEN 1: LANDING MODE SELECTOR            -->
+    <!-- SCREEN 1: IKEA BLUE Y2K PURIKURA LANDING   -->
     <!-- ========================================== -->
-    <section id="modeScreen" class="min-h-screen flex flex-col bg-gradient-to-b from-[#0058A3] via-[#004A8B] to-[#003666] text-white">
+    <section id="modeScreen" class="y2k-ikea-bg min-h-screen flex flex-col text-white">
+        <!-- Decorative Corner Halftones & Y2K IKEA Charms (No grid lines!) -->
+        <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+            <div class="y2k-halftone absolute -top-12 -left-12 w-56 h-56"></div>
+            <div class="y2k-halftone absolute -top-12 -right-12 w-56 h-56"></div>
+            <div class="y2k-halftone absolute -bottom-12 -left-12 w-56 h-56"></div>
+            <div class="y2k-halftone absolute -bottom-12 -right-12 w-56 h-56"></div>
+            <!-- Floating IKEA Price Tag Charms & Y2K Sparkles -->
+            <svg class="absolute top-24 left-5 w-8 h-5 opacity-85 -rotate-12" viewBox="0 0 40 24">
+                <path d="M8 2 H38 V22 H8 L2 12 Z" fill="#FFDB00"/>
+                <circle cx="9" cy="12" r="2.2" fill="#0058A3"/>
+            </svg>
+            <svg class="absolute top-28 right-6 w-8 h-5 opacity-85 rotate-12" viewBox="0 0 40 24">
+                <path d="M8 2 H38 V22 H8 L2 12 Z" fill="#FF9ECE"/>
+                <circle cx="9" cy="12" r="2.2" fill="#0058A3"/>
+            </svg>
+            <svg class="absolute top-20 right-12 w-6 h-6 opacity-90" viewBox="0 0 24 24">
+                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#FF9ECE" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+            <svg class="absolute top-40 left-8 w-5 h-5 opacity-85" viewBox="0 0 24 24">
+                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#FFDB00"/>
+            </svg>
+        </div>
+
         <!-- Header -->
-        <header class="px-4 py-3.5 flex items-center justify-between max-w-5xl w-full mx-auto">
-            <div class="flex items-center gap-2">
-                <div class="bg-ikeaYellow text-ikeaBlue font-black px-3 py-1 rounded-full text-sm tracking-tight shadow">
-                    🦈 Shaku
-                </div>
-                <span class="font-black text-base sm:text-lg tracking-wide">鯊魚影相館</span>
+        <header class="relative z-10 px-4 py-3.5 flex items-center justify-between max-w-4xl w-full mx-auto">
+            <div class="y2k-pink-pill px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-white font-black text-xs sm:text-sm tracking-wide">
+                <span>🦈</span><span>鯊魚影相館</span>
             </div>
-            <button onclick="toggleVoiceCoach()" id="modeVoiceBtn" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1 border border-white/20">
+            <button onclick="toggleVoiceCoach()" id="modeVoiceBtn" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-bold flex items-center gap-1.5 border border-white/30 shadow-sm active:scale-95 transition-transform">
                 <span class="voice-icon">🔊</span>
                 <span>廣東話導師</span>
             </button>
         </header>
 
         <!-- Center Content -->
-        <div class="flex-1 flex flex-col items-center justify-center px-4 pb-8 pt-2 max-w-4xl w-full mx-auto gap-6">
-            <!-- Mascot & Title -->
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-6 pt-1 max-w-3xl w-full mx-auto gap-5">
+            <!-- Mascot & Swash Title -->
             <div class="text-center flex flex-col items-center">
-                <div id="landingMascot" class="w-28 h-28 sm:w-36 sm:h-36 mb-1"></div>
-                <div class="inline-flex items-center gap-1.5 bg-ikeaYellow text-ikeaBlue font-black px-3.5 py-1 rounded-full text-xs shadow-md mb-2">
-                    <span>🇸🇪</span> IKEA 鯊魚全螢幕自拍館
+                <div id="landingMascot" class="w-28 h-28 mb-1 flex items-center justify-center"></div>
+                <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FFDB00] via-[#FFF3A1] to-[#FFD1E8] text-ikeaBlue font-black px-3.5 py-1 rounded-full text-xs shadow-md mb-2 border border-white/80">
+                    <span>🇸🇪</span><span>貼紙相機 · 鯊魚自拍館</span>
                 </div>
-                <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow">
-                    今日想點影相呀？
+                <h1 class="y2k-swash-title text-5xl sm:text-6xl leading-none tracking-wide select-none">
+                    Shaku-cam
                 </h1>
-                <p class="text-xs sm:text-base text-blue-100 font-medium mt-1.5 max-w-md">
-                    全螢幕大 Mon 實時取景！Shaku 鯊魚企喺畫面正中間教你擺 Pose，仲有 AI Q 版肚腩鯊頭套！
+                <p class="text-base sm:text-xl font-black text-white mt-2.5 tracking-wider drop-shadow-[0_2px_8px_rgba(0,32,74,0.55)]">
+                    今日想點影相呀？
                 </p>
             </div>
 
-            <!-- Mode Cards -->
+            <!-- Symmetrical Soft-Fading Mode Cards with Sample Finished Previews -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-                <!-- Single Mode -->
-                <button onclick="enterCameraMode('single')" class="group bg-white text-charcoal rounded-3xl p-5 sm:p-6 text-left shadow-xl hover:-translate-y-1 transition-all border-4 border-transparent hover:border-ikeaYellow flex flex-col justify-between gap-4">
-                    <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <div class="w-14 h-14 rounded-2xl bg-ikeaBlue text-ikeaYellow flex items-center justify-center text-3xl shadow">
-                                📷
-                            </div>
-                            <span class="bg-blue-100 text-ikeaBlue text-xs font-black px-2.5 py-1 rounded-full">單張打卡</span>
+                <!-- Card 1: 單張打卡模式 -->
+                <button onclick="enterCameraMode('single')" class="y2k-fade-card y2k-fade-card-pink group rounded-[28px] p-4 sm:p-5 text-left hover:brightness-[1.03] active:scale-[0.985] transition-all flex items-center justify-between gap-3">
+                    <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-ikeaBlue/10 flex items-center justify-center text-lg shrink-0">📷</span>
+                            <span class="bg-ikeaYellow text-ikeaBlue text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm whitespace-nowrap">單張打卡</span>
                         </div>
-                        <h2 class="text-2xl font-black text-ikeaBlue mb-1">單張打卡模式</h2>
-                        <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
-                            揀 1 個心水 Pose，跟住畫面中心隻鯊魚擺好甫士，再配 IKEA 價錢牌相框、濾鏡同貼紙！
+                        <h2 class="text-xl sm:text-2xl font-black text-ikeaBlue tracking-wide">單張打卡模式</h2>
+                        <p class="text-xs text-slate-600 font-bold leading-relaxed">
+                            9:16 海報 · AR 頭套 · 貼紙
                         </p>
                     </div>
-                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                        <span class="text-[11px] font-bold text-slate-500">✨ 7 款 Pose · AR 頭套</span>
-                        <span class="bg-ikeaYellow text-ikeaBlue font-black px-4 py-1.5 rounded-full text-xs sm:text-sm group-hover:bg-ikeaBlue group-hover:text-white transition-colors">即刻影 👉</span>
+
+                    <!-- Sample Finished Single 9:16 Card -->
+                    <div class="shrink-0 w-[78px] sm:w-[88px] rotate-2 group-hover:rotate-0 transition-transform drop-shadow-md">
+                        <svg viewBox="0 0 90 132" class="w-full h-auto rounded-xl bg-white p-1 border border-white/80">
+                            <rect x="2" y="2" width="86" height="128" rx="8" fill="#F8FAFC"/>
+                            <rect x="2" y="2" width="86" height="6" rx="3" fill="#0058A3"/>
+                            <rect x="2" y="8" width="86" height="3" fill="#FFDB00"/>
+                            <rect x="8" y="15" width="74" height="90" rx="6" fill="#E0F2FE"/>
+                            <!-- Cute person inside Shaku shark headgear -->
+                            <path d="M24 105 Q24 78 45 78 Q66 78 66 105 Z" fill="#FFFFFF"/>
+                            <path d="M40 28 Q46 18 52 28 Z" fill="#4A7C9B"/>
+                            <ellipse cx="45" cy="54" rx="22" ry="26" fill="#4A7C9B"/>
+                            <ellipse cx="45" cy="59" rx="14" ry="16" fill="#FFE4C7"/>
+                            <circle cx="38" cy="36" r="2" fill="#111827"/>
+                            <circle cx="52" cy="36" r="2" fill="#111827"/>
+                            <circle cx="40" cy="58" r="1.8" fill="#1F2937"/>
+                            <circle cx="50" cy="58" r="1.8" fill="#1F2937"/>
+                            <path d="M41 64 Q45 68 49 64" stroke="#D9534F" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                            <!-- Stickers & mini price tag -->
+                            <text x="12" y="31" font-size="9">💖</text>
+                            <text x="68" y="34" font-size="8">✨</text>
+                            <rect x="52" y="109" width="32" height="15" rx="3" fill="#FFDB00" stroke="#0058A3" stroke-width="1"/>
+                            <text x="68" y="119" font-size="6.5" font-weight="900" fill="#111827" text-anchor="middle">HK$149</text>
+                            <rect x="8" y="112" width="32" height="4" rx="2" fill="#0058A3"/>
+                            <rect x="8" y="119" width="22" height="3" rx="1.5" fill="#94A3B8"/>
+                        </svg>
                     </div>
                 </button>
 
-                <!-- 4-Cut Mode -->
-                <button onclick="enterCameraMode('fourcut')" class="group bg-gradient-to-br from-[#FFFBEB] via-white to-[#EFF6FF] text-charcoal rounded-3xl p-5 sm:p-6 text-left shadow-xl hover:-translate-y-1 transition-all border-4 border-ikeaYellow flex flex-col justify-between gap-4 relative overflow-hidden">
-                    <div class="absolute top-3 right-3 bg-coralAccent text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow">
+                <!-- Card 2: 四格打卡模式 -->
+                <button onclick="enterCameraMode('fourcut')" class="y2k-fade-card group rounded-[28px] p-4 sm:p-5 text-left hover:brightness-[1.03] active:scale-[0.985] transition-all flex items-center justify-between gap-3 relative">
+                    <div class="absolute -top-2.5 right-4 bg-gradient-to-r from-[#FF5A5F] to-[#FF4D9D] text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-md border border-white/70">
                         🔥 人氣推薦
                     </div>
-                    <div>
-                        <div class="w-14 h-14 rounded-2xl bg-ikeaYellow text-ikeaBlue border-2 border-ikeaBlue flex items-center justify-center text-3xl shadow mb-3">
-                            🎞️
+                    <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-ikeaBlue/10 flex items-center justify-center text-lg shrink-0">🎞️</span>
+                            <span class="bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm whitespace-nowrap">四格打卡</span>
                         </div>
-                        <h2 class="text-2xl font-black text-ikeaBlue mb-1">鯊魚人生四格</h2>
-                        <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
-                            4 格各自揀唔同 Pose！支援 <strong>直條 1×4</strong> 同 <strong>方形 2×2</strong>，一鍵四連拍仲可以逐格重影！
+                        <h2 class="text-xl sm:text-2xl font-black text-ikeaBlue tracking-wide">四格打卡模式</h2>
+                        <p class="text-xs text-slate-600 font-bold leading-relaxed">
+                            1×4 / 2×2 · 自動四連拍
                         </p>
                     </div>
-                    <div class="flex items-center justify-between pt-3 border-t border-blue-100">
-                        <span class="text-[11px] font-bold text-ikeaBlue">🎬 自動換 Pose · 逐格重影</span>
-                        <span class="bg-ikeaBlue text-ikeaYellow font-black px-4 py-1.5 rounded-full text-xs sm:text-sm group-hover:bg-blue-700 transition-colors">玩人生四格 👉</span>
+
+                    <!-- Sample Finished 1x4 Strip Card -->
+                    <div class="shrink-0 w-[78px] sm:w-[88px] -rotate-2 group-hover:rotate-0 transition-transform drop-shadow-md">
+                        <svg viewBox="0 0 90 132" class="w-full h-auto rounded-xl bg-[#0058A3] p-1 border border-white/80">
+                            <rect x="2" y="2" width="86" height="128" rx="8" fill="#0058A3"/>
+                            <rect x="17" y="6" width="56" height="120" rx="5" fill="#FFFFFF"/>
+                            <rect x="17" y="6" width="56" height="4" rx="2" fill="#FFDB00"/>
+                            <!-- 4 stacked 4:3 landscape frames -->
+                            <rect x="21" y="13" width="48" height="21" rx="3" fill="#E0F2FE"/>
+                            <circle cx="45" cy="24" r="6" fill="#FFE4C7"/><text x="34" y="27" font-size="7">✌️</text>
+                            <rect x="21" y="37" width="48" height="21" rx="3" fill="#FCE7F3"/>
+                            <circle cx="45" cy="48" r="6" fill="#FFE4C7"/><text x="51" y="51" font-size="7">🫶</text>
+                            <rect x="21" y="61" width="48" height="21" rx="3" fill="#FEF9C3"/>
+                            <circle cx="45" cy="72" r="6" fill="#FFE4C7"/><text x="41" y="75" font-size="7">😎</text>
+                            <rect x="21" y="85" width="48" height="21" rx="3" fill="#DBEAFE"/>
+                            <circle cx="45" cy="96" r="6" fill="#FFE4C7"/><text x="34" y="99" font-size="7">🥰</text>
+                            <!-- Mini footer & tag -->
+                            <rect x="21" y="111" width="22" height="3" rx="1.5" fill="#0058A3"/>
+                            <rect x="21" y="117" width="16" height="2.5" rx="1" fill="#94A3B8"/>
+                            <rect x="49" y="110" width="20" height="10" rx="2" fill="#FFDB00" stroke="#0058A3" stroke-width="0.8"/>
+                            <text x="8" y="45" font-size="8">✨</text>
+                            <text x="75" y="90" font-size="8">🦈</text>
+                        </svg>
                     </div>
                 </button>
             </div>
@@ -554,15 +617,15 @@
         <span id="toastText">提示</span>
     </div>
 
-    <script src="js/data.js?v=20261212i"></script>
-    <script src="js/state.js?v=20261212i"></script>
-    <script src="js/ui-nav.js?v=20261212i"></script>
-    <script src="js/pose-coach.js?v=20261212i"></script>
-    <script src="js/stickers.js?v=20261212i"></script>
-    <script src="js/ar-headgear.js?v=20261212i"></script>
-    <script src="js/filters-capture.js?v=20261212i"></script>
-    <script src="js/camera.js?v=20261212i"></script>
-    <script src="js/editor.js?v=20261212i"></script>
-    <script src="js/main.js?v=20261212i"></script>
+    <script src="js/data.js?v=20261212j"></script>
+    <script src="js/state.js?v=20261212j"></script>
+    <script src="js/ui-nav.js?v=20261212j"></script>
+    <script src="js/pose-coach.js?v=20261212j"></script>
+    <script src="js/stickers.js?v=20261212j"></script>
+    <script src="js/ar-headgear.js?v=20261212j"></script>
+    <script src="js/filters-capture.js?v=20261212j"></script>
+    <script src="js/camera.js?v=20261212j"></script>
+    <script src="js/editor.js?v=20261212j"></script>
+    <script src="js/main.js?v=20261212j"></script>
 </body>
 </html>
