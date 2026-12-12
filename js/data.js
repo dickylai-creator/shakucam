@@ -78,11 +78,11 @@ const FILTERS = [
 ];
 
 const THEMES = [
-    { id: 'ikea_tag', name: '經典藍黃價錢牌', emoji: '🏷️' },
-    { id: 'nordic_white', name: '北歐極簡白', emoji: '🤍' },
-    { id: 'deep_sea', name: '深海派對藍', emoji: '🌊' },
-    { id: 'sakura_pink', name: '粉嫩櫻花鯊', emoji: '🌸' },
-    { id: 'vintage_black', name: '復古菲林黑', emoji: '🎞️' }
+    { id: 'ikea_tag', name: '經典藍黃 · IKEA 四格', emoji: '🏷️' },
+    { id: 'nordic_white', name: '拍立得手帳 · 膠紙框', emoji: '🤍' },
+    { id: 'deep_sea', name: '深海潛艇 · 圓窗泡泡', emoji: '🌊' },
+    { id: 'sakura_pink', name: '心心甜美 · 愛心四格', emoji: '💖' },
+    { id: 'vintage_black', name: '型格菲林 · 35mm 黑框', emoji: '🎞️' }
 ];
 
 const STICKER_CATALOG = [
