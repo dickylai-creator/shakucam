@@ -150,7 +150,14 @@ function cycleTimer() {
 function playShutterSound() {
     try {
         const AC = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AC();
+        if (!AC) return;
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+            sharedAudioCtx = new AC();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume();
+        }
+        const ctx = sharedAudioCtx;
         const osc = ctx.createOscillator(), gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(920, ctx.currentTime);
@@ -183,7 +190,7 @@ function runNextFourCutShot() {
     if (!isAutoSequence) return;
     selectSlot(activeSlotIndex);
     const pose = POSES.find(x => x.id === fourCutPoses[activeSlotIndex]) || POSES[0];
-    const leadDelay = voiceEnabled ? 1150 : 120;
+    const leadDelay = voiceEnabled ? 1450 : 120;
     if (voiceEnabled) {
         speakCoachCommand('shotStart', { num: activeSlotIndex + 1, pose: getPoseSpokenName(pose) });
     }

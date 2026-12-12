@@ -6,8 +6,7 @@
 let uiLang = 'zh'; // 'zh' | 'en'
 let voiceLang = 'yue'; // 'yue' | 'cmn' | 'en'
 let cachedSpeechVoices = [];
-let speechUnlocked = false;
-let speechCancelTimer = null;
+let sharedAudioCtx = null;
 
 const VOICE_PROFILES = {
     yue: {
@@ -428,31 +427,17 @@ function initSpeechEngine() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     refreshSpeechVoices();
     try {
-        window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+        if ('onvoiceschanged' in window.speechSynthesis) {
+            window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+        }
     } catch (e) {}
-
-    // Unlock iOS Safari speech engine on first user interaction anywhere on the page
-    const onceUnlock = () => {
-        unlockSpeechEngine();
-        document.removeEventListener('touchstart', onceUnlock);
-        document.removeEventListener('click', onceUnlock);
-    };
-    document.addEventListener('touchstart', onceUnlock, { passive: true });
-    document.addEventListener('click', onceUnlock, { passive: true });
 }
 
 function unlockSpeechEngine() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     refreshSpeechVoices();
-    if (speechUnlocked) return;
     try {
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        const u = new SpeechSynthesisUtterance(' ');
-        u.volume = 0;
-        u.rate = 10;
-        u.lang = (VOICE_PROFILES[voiceLang] || VOICE_PROFILES.yue).bcp47;
-        window.speechSynthesis.speak(u);
-        speechUnlocked = true;
     } catch (e) {}
 }
 
@@ -460,31 +445,32 @@ function pickBestVoice(langKey) {
     const voices = cachedSpeechVoices.length ? cachedSpeechVoices : refreshSpeechVoices();
     if (!voices || !voices.length) return null;
 
-    const norm = v => ({
+    // Normalize and prefer local OS voices (instant, reliable on iOS/macOS/Android) before cloud voices
+    const list = voices.map(v => ({
         v,
+        local: Boolean(v.localService),
         lang: String(v.lang || '').toLowerCase().replace('_', '-'),
         name: String(v.name || '').toLowerCase()
-    });
-    const list = voices.map(norm);
+    }));
+    const sorted = [...list].sort((a, b) => Number(b.local) - Number(a.local));
 
     if (langKey === 'yue') {
         const match =
-            list.find(x => x.lang === 'zh-hk' || x.lang.startsWith('yue')) ||
-            list.find(x => x.lang.includes('hk') || x.name.includes('sinji') || x.name.includes('sin-ji') || x.name.includes('cantonese') || x.name.includes('hong kong')) ||
-            list.find(x => x.lang.startsWith('zh-hant'));
+            sorted.find(x => x.lang === 'zh-hk' || x.lang.startsWith('yue') || x.lang === 'zh-hant-hk') ||
+            sorted.find(x => x.lang.includes('-hk') || x.name.includes('sinji') || x.name.includes('sin-ji') || x.name.includes('cantonese') || x.name.includes('hong kong'));
         return match ? match.v : null;
     }
     if (langKey === 'cmn') {
         const match =
-            list.find(x => x.lang === 'zh-cn' || x.lang.startsWith('cmn')) ||
-            list.find(x => x.name.includes('tingting') || x.name.includes('ting-ting') || x.name.includes('meijia')) ||
-            list.find(x => x.lang.startsWith('zh') && !x.lang.includes('hk') && !x.lang.includes('yue'));
+            sorted.find(x => x.lang === 'zh-cn' || x.lang.startsWith('cmn') || x.lang === 'zh-hans-cn') ||
+            sorted.find(x => x.name.includes('tingting') || x.name.includes('ting-ting') || x.name.includes('meijia')) ||
+            sorted.find(x => x.lang.startsWith('zh') && !x.lang.includes('hk') && !x.lang.includes('yue'));
         return match ? match.v : null;
     }
     const match =
-        list.find(x => x.lang === 'en-us' && (x.name.includes('samantha') || x.name.includes('siri') || x.name.includes('google'))) ||
-        list.find(x => x.lang === 'en-us' || x.lang === 'en-gb') ||
-        list.find(x => x.lang.startsWith('en'));
+        sorted.find(x => x.lang === 'en-us' && (x.name.includes('samantha') || x.name.includes('siri') || x.name.includes('alex') || x.name.includes('google'))) ||
+        sorted.find(x => x.lang === 'en-us' || x.lang === 'en-gb') ||
+        sorted.find(x => x.lang.startsWith('en'));
     return match ? match.v : null;
 }
 
@@ -497,38 +483,26 @@ function speakCoach(text, force = false, langOverride = null) {
     const profile = VOICE_PROFILES[langKey] || VOICE_PROFILES.yue;
 
     try {
-        if (speechCancelTimer) {
-            clearTimeout(speechCancelTimer);
-            speechCancelTimer = null;
-        }
         const synth = window.speechSynthesis;
         if (synth.paused) synth.resume();
+        if (synth.speaking || synth.pending) synth.cancel();
 
-        const doSpeak = () => {
-            try {
-                const u = new SpeechSynthesisUtterance(text);
-                u.lang = profile.bcp47;
-                u.rate = profile.rate;
-                u.pitch = profile.pitch;
-                u.volume = 1.0;
-                const best = pickBestVoice(langKey);
-                if (best) u.voice = best;
-                // Keep strong reference so Safari WebKit GC doesn't cut off speech early
-                window._shakuActiveUtterance = u;
-                u.onend = () => { if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null; };
-                u.onerror = () => { if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null; };
-                synth.speak(u);
-                speechUnlocked = true;
-            } catch (e) {}
-        };
-
-        // Avoid iOS Safari WebKit bug where cancel() + synchronous speak() drops the new utterance
-        if (synth.speaking || synth.pending) {
-            synth.cancel();
-            speechCancelTimer = setTimeout(doSpeak, 45);
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = profile.rate;
+        u.pitch = profile.pitch;
+        u.volume = 1.0;
+        const best = pickBestVoice(langKey);
+        if (best) {
+            u.voice = best;
+            u.lang = best.lang || profile.bcp47;
         } else {
-            doSpeak();
+            u.lang = profile.bcp47;
         }
+        // Keep strong reference so Safari WebKit GC never aborts speech mid-utterance
+        window._shakuActiveUtterance = u;
+        u.onend = () => { if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null; };
+        u.onerror = () => { if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null; };
+        synth.speak(u);
     } catch (e) {}
 }
 
