@@ -112,8 +112,10 @@ function getSharkPoseSVG(poseId, compact = false, animate = true) {
         ? 'animate-shark-lively '
         : (animate ? 'animate-shark-float ' : '');
 
+    const viewBox = compact === 'hero' ? '22 18 196 196' : '0 0 240 240';
+
     return `
-        <svg viewBox="0 0 240 240" class="${sizeCls} ${animCls}drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]">
+        <svg viewBox="${viewBox}" class="${sizeCls} ${animCls}drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]">
             <g transform="${bodyTransform}">
                 <path d="M120 188 Q160 212 184 190 Q164 170 140 172 Z" fill="#2F556D"/>
                 <path d="M110 56 Q124 22 140 58 Z" fill="#4A7C9B" stroke="#2F556D" stroke-width="3.5" stroke-linejoin="round"/>
