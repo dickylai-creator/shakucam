@@ -66,13 +66,9 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
     const canvas = targetCanvas || document.getElementById('editorCanvas');
     const ctx = canvas.getContext('2d');
 
-    const refCanvas = capturedCanvases.find(Boolean);
-    const photoRatio = refCanvas ? (refCanvas.width / refCanvas.height) : (4 / 3);
-
-    let W, H, slots = [];
-    const pad = 40, gap = 22, headerH = 56, footerH = 165;
-
     if (appMode === 'single') {
+        const refCanvas = capturedCanvases.find(Boolean);
+        const photoRatio = refCanvas ? (refCanvas.width / refCanvas.height) : (4 / 3);
         let sw, sh;
         if (photoRatio >= 1) {
             sw = 800;
@@ -86,15 +82,13 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         const sx = Math.round((W - sw) / 2);
         slots = [{ x: sx, y: headerH + 10, w: sw, h: sh, idx: 0 }];
     } else if (fourCutLayout === '1x4') {
-        const sw = 440;
-        const sh = Math.min(840, Math.round(sw / photoRatio));
-        W = Math.max(560, sw + pad * 2);
+        // Classic Korean 1x4 人生四格 strip with 4:3 landscape photo frames
+        const sw = 480, sh = 360;
+        W = sw + pad * 2;
         H = headerH + sh * 4 + gap * 3 + footerH + 20;
-        const sx = Math.round((W - sw) / 2);
-        for (let i = 0; i < 4; i++) slots.push({ x: sx, y: headerH + 10 + i * (sh + gap), w: sw, h: sh, idx: i });
+        for (let i = 0; i < 4; i++) slots.push({ x: pad, y: headerH + 10 + i * (sh + gap), w: sw, h: sh, idx: i });
     } else {
-        const sw = photoRatio < 1 ? 360 : 420;
-        const sh = Math.min(720, Math.round(sw / photoRatio));
+        const sw = 420, sh = 315;
         W = pad * 2 + sw * 2 + gap;
         H = headerH + sh * 2 + gap + footerH + 20;
         slots = [

@@ -56,9 +56,11 @@ flowchart LR
    - Applies `applyPixelFilter(...)` on `#cameraCanvas` if `currentFilter !== 'original'`.
    - Draws `drawSharkHeadgear(...)` for each tracked face (`js/ar-headgear.js`).
    - Draws `liveStickers` via `drawStickerVector(...)` with selection outline when selected (`js/stickers.js`).
+   - In `fourcut` mode, draws `drawFourCutViewfinderMask(...)` showing the exact centered `4:3` landscape capture window on screen.
 2. **Shutter capture (`captureCurrentFrame` in `js/filters-capture.js`)**:
-   - Renders an **unfiltered** offscreen `cleanFrame` via `drawCameraSourceToCanvas(...)` + AR headgear + `liveStickers` (with `isSelected = false`) + optional `keepSharkInPhoto` overlay shark, preserving the viewfinder's native aspect ratio (scaled to `longSide = 960px`) into `capturedCanvases[idx]`.
-   - `renderEditorCanvas()` (`js/editor.js`) dynamically sizes single / `1×4` / `2×2` slots to match the captured portrait or landscape aspect ratio and contain-fits each slot so top/bottom subjects are never cropped, while applying the chosen pixel filter once.
+   - Renders an **unfiltered** offscreen `cleanFrame` via `drawCameraSourceToCanvas(...)` + AR headgear + `liveStickers` (with `isSelected = false`).
+   - In `fourcut` mode, crops the exact `4:3` window (`getFourCutCropRect`) to `800×600` (`4:3` landscape) so what you frame inside the viewfinder matches the classic `1×4` / `2×2` 人生四格 slots without surprise top/bottom cropping; in `single` mode, preserves the full portrait/landscape aspect ratio (`longSide = 960px`).
+   - `renderEditorCanvas()` (`js/editor.js`) renders classic `4:3` landscape slots (`480×360` for `1×4`, `420×315` for `2×2`) in `fourcut` mode, or adaptive portrait/landscape framing in `single` mode, applying the chosen pixel filter once.
 
 ---
 

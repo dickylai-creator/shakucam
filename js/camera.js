@@ -227,6 +227,76 @@ function drawCameraSourceToCanvas(ctx, cw, ch, now, runFaceDetect = false) {
     }
 }
 
+function getFourCutCropRect(cw, ch) {
+    const targetRatio = 4 / 3;
+    let cropW, cropH;
+    if (cw / ch > targetRatio) {
+        cropH = ch;
+        cropW = Math.round(ch * targetRatio);
+    } else {
+        cropW = cw;
+        cropH = Math.round(cw / targetRatio);
+    }
+    return {
+        x: Math.round((cw - cropW) / 2),
+        y: Math.round((ch - cropH) / 2),
+        w: cropW,
+        h: cropH
+    };
+}
+
+function drawFourCutViewfinderMask(ctx, cw, ch) {
+    const crop = getFourCutCropRect(cw, ch);
+    ctx.save();
+
+    // Dim outside the 4:3 landscape capture window
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.60)';
+    if (crop.y > 0) {
+        ctx.fillRect(0, 0, cw, crop.y);
+        ctx.fillRect(0, crop.y + crop.h, cw, ch - (crop.y + crop.h));
+    }
+    if (crop.x > 0) {
+        ctx.fillRect(0, crop.y, crop.x, crop.h);
+        ctx.fillRect(crop.x + crop.w, crop.y, cw - (crop.x + crop.w), crop.h);
+    }
+
+    // Crisp 4:3 border & IKEA yellow corner brackets
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(crop.x + 1, crop.y + 1, crop.w - 2, crop.h - 2);
+
+    const b = Math.min(26, crop.w * 0.08);
+    const x1 = crop.x + 2, y1 = crop.y + 2;
+    const x2 = crop.x + crop.w - 2, y2 = crop.y + crop.h - 2;
+    ctx.strokeStyle = '#FFDB00';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1 + b); ctx.lineTo(x1, y1); ctx.lineTo(x1 + b, y1);
+    ctx.moveTo(x2 - b, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + b);
+    ctx.moveTo(x1, y2 - b); ctx.lineTo(x1, y2); ctx.lineTo(x1 + b, y2);
+    ctx.moveTo(x2 - b, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - b);
+    ctx.stroke();
+
+    // Label above the 4:3 frame (when space exists)
+    if (crop.y >= 32) {
+        ctx.font = '900 12px "Noto Sans TC", Inter, sans-serif';
+        const label = '🎞️ 人生四格 4:3 橫度取景框';
+        const tw = ctx.measureText(label).width + 20;
+        const lx = (cw - tw) / 2, ly = crop.y - 28;
+        ctx.fillStyle = 'rgba(0, 88, 163, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(lx, ly, tw, 22, 11);
+        ctx.fill();
+        ctx.fillStyle = '#FFDB00';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cw / 2, ly + 11);
+    }
+
+    ctx.restore();
+}
+
 function startRenderLoop() {
     if (renderLoopRunning) return;
     renderLoopRunning = true;
@@ -265,6 +335,11 @@ function startRenderLoop() {
             liveStickers.forEach(st => {
                 drawStickerVector(ctx, st, cw, ch, st.id === selectedLiveStickerId);
             });
+
+            // Show exact 4:3 landscape crop frame in 人生四格 mode
+            if (appMode === 'fourcut') {
+                drawFourCutViewfinderMask(ctx, cw, ch);
+            }
         }
         requestAnimationFrame(loop);
     };

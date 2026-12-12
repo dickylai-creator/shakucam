@@ -24,11 +24,13 @@ function updateLiveStickerControlsUI() {
 
 function addLiveSticker(type) {
     const id = 'lst_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const yBase = appMode === 'fourcut' ? 0.44 : 0.32;
+    const ySpan = appMode === 'fourcut' ? 0.12 : 0.25;
     liveStickers.push({
         id,
         type,
         x: 0.35 + Math.random() * 0.3,
-        y: 0.32 + Math.random() * 0.25,
+        y: yBase + Math.random() * ySpan,
         scale: 1.0,
         rot: (Math.random() - 0.5) * 14
     });
