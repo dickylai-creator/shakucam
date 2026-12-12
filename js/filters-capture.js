@@ -274,9 +274,7 @@ function captureCurrentFrame() {
     const cctx = cleanFrame.getContext('2d');
     drawCameraSourceToCanvas(cctx, cleanFrame.width, cleanFrame.height, performance.now(), false);
     if (sharkHeadgearEnabled) {
-        trackedFaces.forEach(face => {
-            drawSharkHeadgear(cctx, face, headgearStyle, headgearScale, headgearOffsetY);
-        });
+        drawLayeredSharkHeadgears(cctx, trackedFaces, headgearStyle, headgearScale, headgearOffsetY, cleanFrame.width, cleanFrame.height);
     }
 
     // Include live on-screen stickers cleanly without selection outline

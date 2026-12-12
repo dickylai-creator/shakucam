@@ -301,10 +301,11 @@ function deselectEditorSticker() {
     renderEditorCanvas(true);
 }
 
-function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, setSelectedId, onSelectChange, onMissTap, restoreTouchAction = '') {
+function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, setSelectedId, onSelectChange, onMissTap, restoreTouchAction = '', fallbackPinch = null) {
     let dragging = false;
     let dragOff = { x: 0, y: 0 };
     let pinchState = null;
+    let fallbackPinchState = null;
 
     const getPos = e => {
         const rect = canvas.getBoundingClientRect();
@@ -327,7 +328,7 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
     };
 
     const onDown = e => {
-        // Two-finger pinch-to-zoom & rotate on selected sticker (IG Story gesture)
+        // Two-finger pinch-to-zoom & rotate on selected sticker (or AR headgear fallback resize)
         if (e.touches && e.touches.length === 2) {
             const selId = getSelectedId();
             const st = selId ? getList().find(s => s.id === selId) : null;
@@ -337,6 +338,13 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
                 dragging = false;
                 const m = getTouchMetrics(e.touches);
                 pinchState = { dist0: m.dist || 1, angle0: m.angle, scale0: st.scale, rot0: st.rot };
+                return;
+            }
+            if (fallbackPinch && fallbackPinch.isActive && fallbackPinch.isActive()) {
+                e.preventDefault();
+                dragging = false;
+                const m = getTouchMetrics(e.touches);
+                fallbackPinchState = { dist0: m.dist || 1, val0: fallbackPinch.getStartValue() };
                 return;
             }
         }
@@ -368,6 +376,15 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
     };
 
     const onMove = e => {
+        if (fallbackPinchState && e.touches && e.touches.length === 2) {
+            e.preventDefault();
+            const m = getTouchMetrics(e.touches);
+            if (fallbackPinch && fallbackPinch.onMove) {
+                fallbackPinch.onMove(fallbackPinchState.val0 * (m.dist / fallbackPinchState.dist0));
+            }
+            return;
+        }
+
         const selId = getSelectedId();
         if (!selId) return;
 
@@ -395,7 +412,13 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
     };
 
     const onUp = e => {
-        if (!e.touches || e.touches.length < 2) pinchState = null;
+        if (!e.touches || e.touches.length < 2) {
+            if (fallbackPinchState && fallbackPinch && fallbackPinch.onEnd) {
+                fallbackPinch.onEnd();
+            }
+            pinchState = null;
+            fallbackPinchState = null;
+        }
         if (!e.touches || e.touches.length === 0) {
             dragging = false;
             if (restoreTouchAction) canvas.style.touchAction = restoreTouchAction;
@@ -435,6 +458,13 @@ function setupCameraCanvasStickerDragging() {
         () => selectedLiveStickerId,
         id => { selectedLiveStickerId = id; },
         updateLiveStickerControlsUI,
-        () => { if (activeDrawerTab) closeDrawer(); }
+        () => { if (activeDrawerTab) closeDrawer(); },
+        '',
+        {
+            isActive: () => sharkHeadgearEnabled,
+            getStartValue: () => headgearScale,
+            onMove: next => setHeadgearScaleValue(next),
+            onEnd: () => showToast(`📏 鯊魚頭套大細：${Math.round(headgearScale * 100)}%`, '🦈')
+        }
     );
 }

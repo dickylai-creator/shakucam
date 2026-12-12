@@ -49,6 +49,63 @@ function updateHeadgearTuning() {
     document.getElementById('arOffsetLabel').textContent = `${off > 0 ? '+' : ''}${off}px`;
 }
 
+function setHeadgearScaleValue(nextScale) {
+    headgearScale = Math.max(0.5, Math.min(1.8, nextScale));
+    const pct = Math.round(headgearScale * 100);
+    const slider = document.getElementById('arScaleSlider');
+    const label = document.getElementById('arScaleLabel');
+    if (slider) slider.value = pct;
+    if (label) label.textContent = `${pct}%`;
+}
+
+function getHeadgearOffsetY(face, offsetY) {
+    const refRatio = Math.max(0.45, Math.min(2.2, (face && face.h ? face.h : 180) / 180));
+    return offsetY * refRatio;
+}
+
+function extractFaceFromDetection(det, scale, dx, dy, cw, vw, vh, mirror, isNormalizedImg = false) {
+    const b = det.boundingBox;
+    const rawW = b.width * scale;
+    const rawH = b.height * scale;
+    let cx = dx + (b.originX + b.width / 2) * scale;
+    let cy = dy + (b.originY + b.height / 2) * scale;
+    let roll = 0;
+    let eyeDistPx = 0;
+
+    if (det.keypoints && det.keypoints.length >= 2) {
+        const k0 = det.keypoints[0], k1 = det.keypoints[1];
+        const leftEye = k0.x <= k1.x ? k0 : k1;
+        const rightEye = k0.x <= k1.x ? k1 : k0;
+        const edx = (rightEye.x - leftEye.x) * vw * scale;
+        const edy = (rightEye.y - leftEye.y) * vh * scale;
+        eyeDistPx = Math.hypot(edx, edy);
+        if (edx > 4) roll = Math.max(-0.65, Math.min(0.65, Math.atan2(edy, edx)));
+
+        // Gently keep vertical center balanced around eyes + nose when available
+        const eyeMidY = dy + ((leftEye.y + rightEye.y) / 2) * vh * scale;
+        if (det.keypoints.length >= 4) {
+            const mouthY = dy + det.keypoints[3].y * vh * scale;
+            const landmarkCy = eyeMidY * 0.44 + mouthY * 0.56;
+            cy = cy * 0.55 + landmarkCy * 0.45;
+        }
+    }
+
+    // Dynamic head-size estimation: blend tight bounding box with inter-ocular head width
+    let estW = eyeDistPx > 6 ? (rawW * 0.65 + eyeDistPx * 2.28 * 0.35) : rawW;
+    estW = Math.max(estW, rawH * 0.80);
+    const estH = Math.max(rawH, estW * 1.05);
+
+    if (mirror) {
+        cx = cw - cx;
+        roll = -roll;
+    }
+
+    if (isNormalizedImg) {
+        return { nx: cx / vw, ny: cy / vh, nw: estW / vw, nh: estH / vh, roll };
+    }
+    return { cx, cy, w: estW, h: estH, roll };
+}
+
 async function initFaceTrackers() {
     if (mpFaceDetector || mpLoading || mpFailed) return;
     mpLoading = true;
@@ -103,16 +160,9 @@ async function detectFacesOnUploadedPhoto(img) {
         if (mpImageDetector) {
             const res = mpImageDetector.detect(img);
             if (res && res.detections && res.detections.length > 0) {
-                uploadedPhotoFaces = res.detections.map(det => {
-                    const b = det.boundingBox;
-                    return {
-                        nx: (b.originX + b.width / 2) / img.width,
-                        ny: (b.originY + b.height / 2) / img.height,
-                        nw: b.width / img.width,
-                        nh: b.height / img.height,
-                        roll: 0
-                    };
-                });
+                uploadedPhotoFaces = res.detections.map(det =>
+                    extractFaceFromDetection(det, 1, 0, 0, img.width, img.width, img.height, false, true)
+                );
             }
         }
     } catch (e) {}
@@ -157,13 +207,18 @@ function updateTrackedFaces(rawFaces, now) {
         const prev = trackedFaces[i];
         const curr = rawFaces[j];
         const moveDist = Math.hypot(curr.cx - prev.cx, curr.cy - prev.cy);
-        const posAlpha = moveDist < 4 ? 0.18 : (moveDist > 28 ? 0.55 : 0.35);
+        const posAlpha = moveDist < 4 ? 0.22 : (moveDist > 26 ? 0.62 : 0.40);
+        const sizeDeltaRatio = Math.max(
+            Math.abs(curr.w - prev.w) / Math.max(1, prev.w),
+            Math.abs(curr.h - prev.h) / Math.max(1, prev.h)
+        );
+        const sizeAlpha = sizeDeltaRatio > 0.12 ? 0.58 : (sizeDeltaRatio < 0.02 ? 0.22 : 0.38);
 
         prev.cx += (curr.cx - prev.cx) * posAlpha;
         prev.cy += (curr.cy - prev.cy) * posAlpha;
-        prev.w += (curr.w - prev.w) * 0.25;
-        prev.h += (curr.h - prev.h) * 0.25;
-        prev.roll += (curr.roll - prev.roll) * 0.25;
+        prev.w += (curr.w - prev.w) * sizeAlpha;
+        prev.h += (curr.h - prev.h) * sizeAlpha;
+        prev.roll += (curr.roll - prev.roll) * 0.35;
         prev.lastSeen = now;
     }
 
@@ -211,22 +266,9 @@ async function detectLiveFaces(now, cw, ch) {
             lastMpTs = ts;
             const res = mpFaceDetector.detectForVideo(video, ts);
             if (res && res.detections && res.detections.length > 0) {
-                rawFaces = res.detections.map(det => {
-                    const b = det.boundingBox;
-                    let cx = dx + (b.originX + b.width / 2) * scale;
-                    const cy = dy + (b.originY + b.height / 2) * scale;
-                    let roll = 0;
-                    if (det.keypoints && det.keypoints.length >= 2) {
-                        const k0 = det.keypoints[0], k1 = det.keypoints[1];
-                        const leftEye = k0.x <= k1.x ? k0 : k1;
-                        const rightEye = k0.x <= k1.x ? k1 : k0;
-                        const edx = (rightEye.x - leftEye.x) * vw;
-                        const edy = (rightEye.y - leftEye.y) * vh;
-                        if (edx > 4) roll = Math.max(-0.65, Math.min(0.65, Math.atan2(edy, edx)));
-                    }
-                    if (isMirrored) { cx = cw - cx; roll = -roll; }
-                    return { cx, cy, w: b.width * scale, h: b.height * scale, roll };
-                });
+                rawFaces = res.detections.map(det =>
+                    extractFaceFromDetection(det, scale, dx, dy, cw, vw, vh, isMirrored, false)
+                );
                 setARStatusText(`✨ AI 追蹤中（${rawFaces.length} 張人臉）`);
             } else {
                 setARStatusText('👀 搵緊你塊面...');
@@ -251,6 +293,38 @@ async function detectLiveFaces(now, cw, ch) {
     }
 }
 
+function drawLayeredSharkHeadgears(ctx, faces, style, scaleMult, offsetY, canvasW, canvasH) {
+    if (!faces || faces.length === 0) return;
+    // Draw furthest / smallest face first, closest / largest face last so front headgear always layers over back headgear
+    const sorted = [...faces].sort((a, b) => (a.w * a.h) - (b.w * b.h));
+
+    for (let i = 0; i < sorted.length; i++) {
+        const face = sorted[i];
+        const hasFrontFaces = i < sorted.length - 1;
+
+        ctx.save();
+        if (hasFrontFaces) {
+            // Protect foreground people's face holes so background headgear fins/body never paint over a front person's face!
+            ctx.beginPath();
+            ctx.rect(-canvasW, -canvasH, canvasW * 3, canvasH * 3);
+            for (let j = i + 1; j < sorted.length; j++) {
+                const ff = sorted[j];
+                const fw = ff.w * scaleMult;
+                const fh = ff.h * scaleMult;
+                const fRx = fw * 0.56;
+                const fRy = fh * 0.60;
+                const fRoll = ff.roll || 0;
+                const fCy = ff.cy + getHeadgearOffsetY(ff, offsetY);
+                ctx.moveTo(ff.cx + fRx * Math.cos(fRoll), fCy + fRx * Math.sin(fRoll));
+                ctx.ellipse(ff.cx, fCy, fRx, fRy, fRoll, 0, Math.PI * 2);
+            }
+            ctx.clip('evenodd');
+        }
+        drawSharkHeadgear(ctx, face, style, scaleMult, offsetY);
+        ctx.restore();
+    }
+}
+
 /**
  * Pure Canvas 2D Q-Version Whole-Body Belly Shark Headgear
  * Cute shark head on top, transparent hollow belly opening for the user's face!
@@ -258,9 +332,10 @@ async function detectLiveFaces(now, cw, ch) {
 function drawSharkHeadgear(ctx, face, style, scaleMult, offsetY) {
     const w = face.w * scaleMult;
     const h = face.h * scaleMult;
+    const scaledOffY = getHeadgearOffsetY(face, offsetY);
 
     ctx.save();
-    ctx.translate(face.cx, face.cy + offsetY);
+    ctx.translate(face.cx, face.cy + scaledOffY);
     ctx.rotate(face.roll || 0);
 
     const bellyCy = 0;

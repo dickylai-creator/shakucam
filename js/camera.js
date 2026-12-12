@@ -324,11 +324,9 @@ function startRenderLoop() {
                 applyPixelFilter(ctx, cw, ch, currentFilter);
             }
 
-            // AR Belly-Shark Headgear
+            // AR Belly-Shark Headgear (depth-sorted far-to-near so back never overlaps front)
             if (sharkHeadgearEnabled) {
-                trackedFaces.forEach(face => {
-                    drawSharkHeadgear(ctx, face, headgearStyle, headgearScale, headgearOffsetY);
-                });
+                drawLayeredSharkHeadgears(ctx, trackedFaces, headgearStyle, headgearScale, headgearOffsetY, cw, ch);
             }
 
             // Live On-Screen Shark Stickers
