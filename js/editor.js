@@ -1,19 +1,48 @@
 // ==========================================
 // 12. PHOTO EDITOR & EXPORT
 // ==========================================
-function switchEditorTab(tab) {
-    ['filter', 'theme', 'price', 'sticker'].forEach(t => {
+function switchEditorTab(tab, forceOpen = false) {
+    if (!forceOpen && activeEditorTab === tab) {
+        closeEditorToolDrawer();
+        return;
+    }
+    activeEditorTab = tab;
+    const drawer = document.getElementById('editorToolDrawer');
+    if (drawer) drawer.classList.remove('hidden');
+
+    const titles = {
+        sticker: '🦈 點選貼紙加入預覽圖（可拖曳／雙指縮放）',
+        filter: '🎨 相片濾鏡（7 款像素級濾鏡）',
+        theme: '🖼️ IKEA 鯊魚主題相框（5 款）',
+        price: '🏷️ 自訂 IKEA 價錢牌'
+    };
+    const titleEl = document.getElementById('editorDrawerTitle');
+    if (titleEl) titleEl.textContent = titles[tab] || '';
+    const clearBtn = document.getElementById('btnClearEditorStickers');
+    if (clearBtn) clearBtn.classList.toggle('hidden', tab !== 'sticker');
+
+    ['sticker', 'filter', 'theme', 'price'].forEach(t => {
         document.getElementById(`edPanel-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`edTab-${t}`).className = t === tab
             ? 'py-2 rounded-xl text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm'
-            : 'py-2 rounded-xl text-xs font-black text-slate-600';
+            : 'py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100';
+    });
+}
+
+function closeEditorToolDrawer() {
+    activeEditorTab = null;
+    const drawer = document.getElementById('editorToolDrawer');
+    if (drawer) drawer.classList.add('hidden');
+    ['sticker', 'filter', 'theme', 'price'].forEach(t => {
+        const btn = document.getElementById(`edTab-${t}`);
+        if (btn) btn.className = 'py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100';
     });
 }
 
 function renderEditorThemeButtons() {
     const el = document.getElementById('editorThemeGrid');
     el.innerHTML = THEMES.map(t => `
-        <button onclick="setTheme('${t.id}')" class="p-2.5 rounded-xl border-2 text-left flex items-center gap-1.5 ${
+        <button onclick="setTheme('${t.id}')" class="shrink-0 whitespace-nowrap p-2.5 rounded-xl border-2 text-left flex items-center gap-1.5 ${
             currentTheme === t.id ? 'bg-ikeaBlue text-white border-ikeaBlue shadow-sm' : 'bg-slate-50 text-charcoal border-slate-200'
         }">
             <span class="text-lg">${t.emoji}</span>
@@ -224,6 +253,7 @@ function downloadFinalPNG() {
 }
 
 function openSavePreviewModal() {
+    if (typeof deselectEditorSticker === 'function') deselectEditorSticker();
     document.getElementById('savePreviewImg').src = getCleanExportCanvas().toDataURL('image/png');
     const m = document.getElementById('savePreviewModal');
     m.classList.remove('hidden');

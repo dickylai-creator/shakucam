@@ -15,7 +15,7 @@ function renderEditorFilterButtons() {
     const el = document.getElementById('editorFilterGrid');
     if (!el) return;
     el.innerHTML = FILTERS.map(f => `
-        <button onclick="setFilter('${f.id}')" class="px-2 py-2 rounded-xl text-xs font-black border-2 transition-all ${
+        <button onclick="setFilter('${f.id}')" class="shrink-0 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-black border-2 transition-all ${
             currentFilter === f.id ? 'bg-ikeaBlue text-ikeaYellow border-ikeaBlue shadow' : 'bg-slate-50 text-charcoal border-slate-200'
         }">${f.name}</button>
     `).join('');

@@ -343,89 +343,94 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- SCREEN 3: PHOTO FRAME, FILTER & STICKER EDITOR -->
+    <!-- SCREEN 3: IG-STORY STYLE PHOTO EDITOR      -->
     <!-- ========================================== -->
-    <section id="editorScreen" class="hidden min-h-screen flex-col bg-ikeaBg">
+    <section id="editorScreen" class="hidden h-[100dvh] flex-col bg-ikeaBg overflow-hidden">
         <!-- Top Bar -->
-        <header class="bg-ikeaBlue text-white sticky top-0 z-30 px-3 py-2.5 shadow-md flex items-center justify-between gap-2">
-            <button onclick="returnToCamera()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-black flex items-center gap-1">
-                <span>←</span> 返去重影
-            </button>
-            <div class="bg-ikeaYellow text-ikeaBlue px-3 py-1 rounded-full text-xs font-black flex items-center gap-1 shadow-sm">
-                <span>🦈 鯊魚評分：</span>
-                <span id="editorScoreNum">98</span><span>/100</span>
+        <header class="shrink-0 bg-ikeaBlue text-white z-30 px-3 py-2.5 shadow-md flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+                <button onclick="returnToCamera()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-black flex items-center gap-1 active:scale-95">
+                    <span>←</span><span>重影</span>
+                </button>
+                <button onclick="openModeScreen()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center justify-center active:scale-95" title="返去首頁">
+                    🏠
+                </button>
             </div>
-            <button onclick="openModeScreen()" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold">
-                🏠 首頁
+            <div class="bg-white/15 text-white border border-white/20 px-3 py-1 rounded-full text-xs font-black flex items-center gap-1">
+                <span>🦈 評分</span>
+                <span id="editorScoreNum" class="text-ikeaYellow">98</span><span class="text-white/75">/100</span>
+            </div>
+            <button onclick="openSavePreviewModal()" class="px-4 py-1.5 rounded-full bg-ikeaYellow hover:bg-yellow-300 text-ikeaBlue text-xs sm:text-sm font-black shadow flex items-center gap-1 active:scale-95">
+                <span>完成</span><span>✓</span>
             </button>
         </header>
 
-        <!-- Main Editor Body -->
-        <div class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <!-- Left / Sticky Top: Live Composite Canvas + Export Buttons -->
-            <div class="lg:col-span-7 sticky top-12 lg:static z-20 bg-ikeaBg pb-2 lg:pb-0 flex flex-col gap-2.5">
-                <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-md border border-slate-200 flex flex-col items-center gap-2.5">
+        <!-- Main Scrollable Preview Stage (IG Story Canvas) -->
+        <div class="flex-1 min-h-0 relative flex flex-col overflow-hidden">
+            <div id="editorPreviewScroll" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3" style="-webkit-overflow-scrolling: touch;">
+                <div class="max-w-xl mx-auto flex flex-col items-center gap-2.5 pb-12">
                     <!-- 4-Cut Layout Switcher -->
-                    <div id="editorLayoutBar" class="hidden w-full flex items-center justify-between bg-blue-50 px-3 py-1.5 rounded-xl border border-ikeaBlue/20">
-                        <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版（可上下滑動預覽）：</span>
-                        <div class="flex gap-1.5">
+                    <div id="editorLayoutBar" class="hidden w-full flex items-center justify-between bg-white px-3 py-1.5 rounded-2xl border border-ikeaBlue/20 shadow-sm">
+                        <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版（上下滑動睇晒 · 可加貼紙）：</span>
+                        <div class="flex gap-1.5 shrink-0">
                             <button onclick="setFourCutLayout('1x4')" id="edLay1x4" class="px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white">直條 1×4</button>
                             <button onclick="setFourCutLayout('2x2')" id="edLay2x2" class="px-2.5 py-1 rounded-lg text-xs font-black text-slate-600">方形 2×2</button>
                         </div>
                     </div>
 
-                    <!-- Composite Canvas -->
-                    <div class="w-full max-h-[50dvh] lg:max-h-[70vh] overflow-y-auto overscroll-contain bg-slate-100 rounded-2xl p-2 border border-slate-200" style="-webkit-overflow-scrolling: touch;">
-                        <canvas id="editorCanvas" class="block mx-auto max-w-full h-auto rounded-xl shadow-lg"></canvas>
-                    </div>
+                    <!-- Direct Interactive Preview Canvas -->
+                    <canvas id="editorCanvas" class="block mx-auto max-w-full lg:max-w-[520px] h-auto rounded-2xl shadow-xl"></canvas>
 
                     <!-- Shark Witty Review -->
-                    <div id="editorReviewPill" class="text-xs font-black text-ikeaBlue bg-yellow-50 border border-ikeaYellow px-3 py-1 rounded-full text-center">
+                    <div id="editorReviewPill" class="text-xs font-black text-ikeaBlue bg-yellow-50 border border-ikeaYellow px-3 py-1 rounded-full text-center shadow-sm">
                         🦈 評語：北歐超模級 Pose · Shaku 拍爛魚鰭！
-                    </div>
-
-                    <!-- Export Action Row -->
-                    <div class="w-full grid grid-cols-3 gap-2">
-                        <button onclick="downloadFinalPNG()" class="col-span-3 sm:col-span-1 py-2.5 px-3 rounded-2xl bg-ikeaBlue hover:bg-blue-700 active:scale-95 text-white font-black text-xs sm:text-sm shadow flex items-center justify-center gap-1">
-                            <span>⬇️</span> 下載靚相 PNG
-                        </button>
-                        <button onclick="openSavePreviewModal()" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-2xl bg-ikeaYellow hover:bg-yellow-300 active:scale-95 text-ikeaBlue border-2 border-ikeaBlue font-black text-xs sm:text-sm flex items-center justify-center gap-1">
-                            <span>🖼️</span> 預覽原圖 / 長按存
-                        </button>
-                        <button onclick="copyFinalImageToClipboard()" class="col-span-1 py-2.5 px-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-charcoal font-black text-xs sm:text-sm flex items-center justify-center gap-1">
-                            <span>📋</span> 複製
-                        </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Right / Bottom: Tabbed Editor Controls -->
-            <div class="lg:col-span-5 flex flex-col gap-3">
-                <!-- Editor Tabs -->
-                <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
-                    <button onclick="switchEditorTab('filter')" id="edTab-filter" class="py-2 rounded-xl text-xs font-black bg-ikeaBlue text-ikeaYellow">🎨 濾鏡</button>
-                    <button onclick="switchEditorTab('theme')" id="edTab-theme" class="py-2 rounded-xl text-xs font-black text-slate-600">🖼️ 主題</button>
-                    <button onclick="switchEditorTab('price')" id="edTab-price" class="py-2 rounded-xl text-xs font-black text-slate-600">🏷️ 價錢牌</button>
-                    <button onclick="switchEditorTab('sticker')" id="edTab-sticker" class="py-2 rounded-xl text-xs font-black text-slate-600">🦈 貼紙</button>
+            <!-- Floating Selected Sticker Quick Controls (IG Story style) -->
+            <div id="selectedStickerControls" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap">
+                <span class="text-[11px] font-black text-ikeaYellow pl-1">貼紙：</span>
+                <button onclick="modifySelectedSticker('scale', 0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
+                <button onclick="modifySelectedSticker('scale', -0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
+                <button onclick="modifySelectedSticker('rot', 15)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">↻</button>
+                <button onclick="deleteSelectedSticker()" class="px-2 py-1 rounded-full bg-coralAccent text-white font-black text-xs active:scale-90">🗑️</button>
+                <button onclick="deselectEditorSticker()" class="px-2 py-1 rounded-full bg-ikeaYellow text-ikeaBlue font-black text-xs active:scale-90">✓</button>
+            </div>
+        </div>
+
+        <!-- Bottom IG-Story Style Editing Dock -->
+        <div class="shrink-0 bg-white border-t border-slate-200 shadow-[0_-6px_24px_rgba(0,0,0,0.08)] z-30">
+            <!-- Collapsible Tool Drawer -->
+            <div id="editorToolDrawer" class="hidden max-h-[30dvh] overflow-y-auto px-3 pt-2.5 pb-2 border-b border-slate-100 max-w-2xl mx-auto">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="editorDrawerTitle" class="text-xs font-black text-ikeaBlue">🦈 點選貼紙加入預覽圖（可拖曳／雙指縮放）</span>
+                    <div class="flex items-center gap-2">
+                        <button id="btnClearEditorStickers" onclick="clearAllStickers()" class="text-[11px] font-black text-slate-400 hover:text-coralAccent">清空貼紙</button>
+                        <button onclick="closeEditorToolDrawer()" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-black">▾ 收起</button>
+                    </div>
                 </div>
 
-                <!-- Panel 1: 7 Pixel Filters -->
-                <div id="edPanel-filter" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
-                    <h3 class="font-black text-sm text-ikeaBlue mb-3">🎨 相片濾鏡（7 款像素級濾鏡）</h3>
-                    <div id="editorFilterGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+                <!-- Panel 1: 12 Vector Stickers -->
+                <div id="edPanel-sticker" class="hidden">
+                    <div id="stickerPickerGrid" class="flex gap-2 overflow-x-auto pb-1 hide-scrollbar sm:grid sm:grid-cols-6"></div>
                 </div>
 
-                <!-- Panel 2: 5 IKEA Shark Frame Themes -->
-                <div id="edPanel-theme" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
-                    <h3 class="font-black text-sm text-ikeaBlue mb-3">🖼️ IKEA 鯊魚主題相框（5 款）</h3>
-                    <div id="editorThemeGrid" class="grid grid-cols-2 gap-2"></div>
+                <!-- Panel 2: 7 Pixel Filters -->
+                <div id="edPanel-filter" class="hidden">
+                    <div id="editorFilterGrid" class="flex gap-1.5 overflow-x-auto pb-1 hide-scrollbar sm:grid sm:grid-cols-4"></div>
                 </div>
 
-                <!-- Panel 3: Editable IKEA Price Tag -->
-                <div id="edPanel-price" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <!-- Panel 3: 5 IKEA Shark Frame Themes -->
+                <div id="edPanel-theme" class="hidden">
+                    <div id="editorThemeGrid" class="flex gap-1.5 overflow-x-auto pb-1 hide-scrollbar sm:grid sm:grid-cols-3"></div>
+                </div>
+
+                <!-- Panel 4: Editable IKEA Price Tag -->
+                <div id="edPanel-price" class="hidden space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-black text-sm text-ikeaBlue">🏷️ 自訂 IKEA 價錢牌</h3>
-                        <label class="flex items-center gap-1.5 text-xs font-black cursor-pointer">
+                        <span class="text-xs font-bold text-slate-500">顯示喺底部嘅價錢牌文字</span>
+                        <label class="flex items-center gap-1.5 text-xs font-black cursor-pointer text-ikeaBlue">
                             <input type="checkbox" id="togglePriceTag" checked onchange="renderEditorCanvas(true)" class="w-4 h-4 accent-ikeaBlue">
                             <span>顯示價錢牌</span>
                         </label>
@@ -434,7 +439,7 @@
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">貨幣</label>
-                            <select id="inputCurrency" onchange="renderEditorCanvas(true)" class="w-full px-2 py-2 rounded-xl border-2 border-slate-200 font-black text-xs bg-slate-50">
+                            <select id="inputCurrency" onchange="renderEditorCanvas(true)" class="w-full px-2 py-1.5 rounded-xl border-2 border-slate-200 font-black text-xs bg-slate-50">
                                 <option value="HK$">HK$</option>
                                 <option value="NT$">NT$</option>
                                 <option value="US$">US$</option>
@@ -443,8 +448,8 @@
                             </select>
                         </div>
                         <div class="col-span-2">
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">自訂價錢（可打數字或文字）</label>
-                            <input type="text" id="inputPrice" value="149.90" maxlength="10" oninput="renderEditorCanvas(true)" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-black text-sm">
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">自訂價錢</label>
+                            <input type="text" id="inputPrice" value="149.90" maxlength="10" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-black text-sm">
                         </div>
                     </div>
 
@@ -455,37 +460,25 @@
                         <button onclick="setQuickPrice('無價')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-ikeaBlue text-xs font-black">無價</button>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">產品名稱</label>
-                            <input type="text" id="inputTitle" value="Shaku 限量版" maxlength="18" oninput="renderEditorCanvas(true)" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-bold text-xs">
+                            <input type="text" id="inputTitle" value="Shaku 限量版" maxlength="18" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-bold text-xs">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">搞笑副標題</label>
-                            <input type="text" id="inputSubtitle" value="全場最可愛 · 鯊魚認證!" maxlength="24" oninput="renderEditorCanvas(true)" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-bold text-xs">
+                            <input type="text" id="inputSubtitle" value="全場最可愛 · 鯊魚認證!" maxlength="24" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-bold text-xs">
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Panel 4: 10 Pure Canvas Vector Stickers -->
-                <div id="edPanel-sticker" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-black text-sm text-ikeaBlue">🦈 鯊魚貼紙（點選加入 · 拖拉移位）</h3>
-                        <button onclick="clearAllStickers()" class="text-xs font-bold text-slate-400 hover:text-coralAccent">清空</button>
-                    </div>
-
-                    <div id="stickerPickerGrid" class="grid grid-cols-5 gap-1.5"></div>
-
-                    <div id="selectedStickerControls" class="hidden bg-blue-50 border border-ikeaBlue/25 rounded-2xl p-2.5 flex items-center justify-between gap-2">
-                        <span class="text-xs font-black text-ikeaBlue">已選貼紙：</span>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="modifySelectedSticker('scale', 0.16)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-black text-xs">➕</button>
-                            <button onclick="modifySelectedSticker('scale', -0.16)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-black text-xs">➖</button>
-                            <button onclick="modifySelectedSticker('rot', 15)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-black text-xs">↻</button>
-                            <button onclick="deleteSelectedSticker()" class="px-2.5 py-1 rounded-lg bg-coralAccent text-white font-black text-xs">🗑️</button>
-                        </div>
-                    </div>
-                </div>
+            <!-- 4-Tab Bottom Dock -->
+            <div class="grid grid-cols-4 gap-1.5 max-w-2xl mx-auto px-3 pt-2" style="padding-bottom: max(10px, env(safe-area-inset-bottom));">
+                <button onclick="switchEditorTab('sticker')" id="edTab-sticker" class="py-2 rounded-xl text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm">🦈 貼紙</button>
+                <button onclick="switchEditorTab('filter')" id="edTab-filter" class="py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100">🎨 濾鏡</button>
+                <button onclick="switchEditorTab('theme')" id="edTab-theme" class="py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100">🖼️ 主題</button>
+                <button onclick="switchEditorTab('price')" id="edTab-price" class="py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100">🏷️ 價錢牌</button>
             </div>
         </div>
     </section>
@@ -522,24 +515,27 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 2: SAVE PREVIEW (GUARANTEED iOS SAVE)-->
+    <!-- MODAL 2: FINISH & EXPORT (IG STORY FINISH) -->
     <!-- ========================================== -->
     <div id="savePreviewModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border-4 border-ikeaYellow">
             <div class="bg-ikeaBlue text-white px-5 py-3.5 flex items-center justify-between">
-                <h3 class="font-black text-base flex items-center gap-2"><span>🖼️</span> 原圖預覽 · 長按儲存</h3>
+                <h3 class="font-black text-base flex items-center gap-2"><span>🎉</span> 完成作品 · 下載靚相</h3>
                 <button onclick="closeSavePreviewModal()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
             </div>
             <div class="p-4 flex flex-col items-center gap-3">
                 <p class="text-xs font-black text-ikeaBlue bg-blue-50 border border-ikeaBlue/20 rounded-xl px-3 py-2 text-center w-full">
-                    📱 手機：長按下方圖片 →「儲存到相簿」<br>💻 電腦：右鍵點擊 →「另存圖片」
+                    📱 手機可直接撳「下載」或長按圖片儲存相簿
                 </p>
-                <div class="bg-slate-100 p-2 rounded-2xl max-h-[60dvh] overflow-y-auto overscroll-contain w-full" style="-webkit-overflow-scrolling: touch;">
+                <div class="bg-slate-100 p-2 rounded-2xl max-h-[54dvh] overflow-y-auto overscroll-contain w-full" style="-webkit-overflow-scrolling: touch;">
                     <img id="savePreviewImg" src="" alt="Shaku 靚相" class="block mx-auto max-w-full h-auto rounded-xl shadow">
                 </div>
-                <div class="flex gap-2 w-full">
-                    <button onclick="downloadFinalPNG()" class="flex-1 py-2.5 rounded-xl bg-ikeaBlue text-white font-black text-xs sm:text-sm">⬇️ 再試直接下載</button>
-                    <button onclick="closeSavePreviewModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-charcoal font-bold text-xs sm:text-sm">關閉</button>
+                <div class="grid grid-cols-2 gap-2 w-full">
+                    <button onclick="downloadFinalPNG()" class="col-span-2 py-3 rounded-2xl bg-ikeaBlue hover:bg-blue-700 active:scale-95 text-white font-black text-sm shadow flex items-center justify-center gap-1.5">
+                        <span>⬇️</span><span>下載靚相 PNG</span>
+                    </button>
+                    <button onclick="copyFinalImageToClipboard()" class="py-2.5 rounded-xl bg-ikeaYellow hover:bg-yellow-300 text-ikeaBlue border-2 border-ikeaBlue font-black text-xs sm:text-sm">📋 複製圖片</button>
+                    <button onclick="closeSavePreviewModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-charcoal font-bold text-xs sm:text-sm">← 繼續編輯</button>
                 </div>
             </div>
         </div>

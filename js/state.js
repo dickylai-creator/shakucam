@@ -53,6 +53,7 @@ let isDetectingFrame = false;
 let liveStickers = [];
 let selectedLiveStickerId = null;
 
-// Editor Stickers State
+// Editor Stickers & Tool Drawer State
+let activeEditorTab = null;
 let editorStickers = [];
 let selectedStickerId = null;

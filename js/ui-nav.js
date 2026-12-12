@@ -67,7 +67,7 @@ function openEditor() {
     const review = REVIEWS[Math.floor(Math.random() * REVIEWS.length)];
     document.getElementById('editorReviewPill').textContent = `🦈 評語：${review}`;
 
-    switchEditorTab('filter');
+    switchEditorTab('sticker', true);
     renderEditorFilterButtons();
     renderEditorThemeButtons();
     renderStickerPicker();

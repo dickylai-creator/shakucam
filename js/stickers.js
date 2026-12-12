@@ -215,7 +215,7 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected) {
 function renderStickerPicker() {
     const el = document.getElementById('stickerPickerGrid');
     el.innerHTML = STICKER_CATALOG.map(s => `
-        <button onclick="addSticker('${s.id}')" class="p-2 rounded-xl bg-slate-50 hover:bg-yellow-50 border-2 border-slate-200 flex flex-col items-center gap-0.5">
+        <button onclick="addSticker('${s.id}')" class="shrink-0 w-16 sm:w-auto p-1.5 rounded-xl bg-slate-50 hover:bg-yellow-50 border-2 border-slate-200 flex flex-col items-center gap-0.5 active:scale-95 transition-transform">
             <span class="text-xl">${s.emoji}</span>
             <span class="text-[10px] font-black truncate w-full text-center">${s.name}</span>
         </button>
@@ -224,7 +224,27 @@ function renderStickerPicker() {
 
 function addSticker(type) {
     const id = 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    editorStickers.push({ id, type, x: 0.35 + Math.random() * 0.3, y: 0.35 + Math.random() * 0.3, scale: 1.0, rot: (Math.random() - 0.5) * 14 });
+    // Drop sticker right into the currently visible vertical center of the preview
+    let spawnY = 0.45;
+    const scroller = document.getElementById('editorPreviewScroll');
+    const canvas = document.getElementById('editorCanvas');
+    if (scroller && canvas) {
+        const sRect = scroller.getBoundingClientRect();
+        const cRect = canvas.getBoundingClientRect();
+        if (cRect.height > 0) {
+            const visibleMidY = sRect.top + sRect.height * 0.48;
+            const relY = (visibleMidY - cRect.top) / cRect.height;
+            spawnY = Math.max(0.08, Math.min(0.92, relY + (Math.random() - 0.5) * 0.06));
+        }
+    }
+    editorStickers.push({
+        id,
+        type,
+        x: 0.38 + Math.random() * 0.24,
+        y: spawnY,
+        scale: 1.0,
+        rot: (Math.random() - 0.5) * 14
+    });
     selectedStickerId = id;
     document.getElementById('selectedStickerControls').classList.remove('hidden');
     renderEditorCanvas(true);
@@ -252,9 +272,17 @@ function clearAllStickers() {
     renderEditorCanvas(true);
 }
 
+function deselectEditorSticker() {
+    if (!selectedStickerId) return;
+    selectedStickerId = null;
+    document.getElementById('selectedStickerControls').classList.add('hidden');
+    renderEditorCanvas(true);
+}
+
 function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, setSelectedId, onSelectChange, onMissTap, restoreTouchAction = '') {
     let dragging = false;
     let dragOff = { x: 0, y: 0 };
+    let pinchState = null;
 
     const getPos = e => {
         const rect = canvas.getBoundingClientRect();
@@ -267,7 +295,30 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
         };
     };
 
+    const getTouchMetrics = touches => {
+        const dx = touches[1].clientX - touches[0].clientX;
+        const dy = touches[1].clientY - touches[0].clientY;
+        return {
+            dist: Math.hypot(dx, dy),
+            angle: Math.atan2(dy, dx)
+        };
+    };
+
     const onDown = e => {
+        // Two-finger pinch-to-zoom & rotate on selected sticker (IG Story gesture)
+        if (e.touches && e.touches.length === 2) {
+            const selId = getSelectedId();
+            const st = selId ? getList().find(s => s.id === selId) : null;
+            if (st) {
+                e.preventDefault();
+                if (restoreTouchAction) canvas.style.touchAction = 'none';
+                dragging = false;
+                const m = getTouchMetrics(e.touches);
+                pinchState = { dist0: m.dist || 1, angle0: m.angle, scale0: st.scale, rot0: st.rot };
+                return;
+            }
+        }
+
         const hadSelection = Boolean(getSelectedId());
         const { nx, ny, rect } = getPos(e);
         const minDim = Math.min(rect.width, rect.height);
@@ -296,7 +347,21 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
 
     const onMove = e => {
         const selId = getSelectedId();
-        if (!dragging || !selId) return;
+        if (!selId) return;
+
+        if (pinchState && e.touches && e.touches.length === 2) {
+            e.preventDefault();
+            const st = getList().find(s => s.id === selId);
+            if (st) {
+                const m = getTouchMetrics(e.touches);
+                st.scale = Math.max(0.4, Math.min(2.4, pinchState.scale0 * (m.dist / pinchState.dist0)));
+                st.rot = pinchState.rot0 + ((m.angle - pinchState.angle0) * 180) / Math.PI;
+                onSelectChange();
+            }
+            return;
+        }
+
+        if (!dragging) return;
         e.preventDefault();
         const { nx, ny } = getPos(e);
         const st = getList().find(s => s.id === selId);
@@ -307,9 +372,12 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
         }
     };
 
-    const onUp = () => {
-        dragging = false;
-        if (restoreTouchAction) canvas.style.touchAction = restoreTouchAction;
+    const onUp = e => {
+        if (!e.touches || e.touches.length < 2) pinchState = null;
+        if (!e.touches || e.touches.length === 0) {
+            dragging = false;
+            if (restoreTouchAction) canvas.style.touchAction = restoreTouchAction;
+        }
     };
 
     canvas.addEventListener('mousedown', onDown);
