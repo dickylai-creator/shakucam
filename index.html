@@ -38,7 +38,7 @@
         };
     </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261212m">
+    <link rel="stylesheet" href="css/styles.css?v=20261212n">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -59,58 +59,64 @@
             <div class="y2k-halftone absolute -top-12 -right-12 w-56 h-56"></div>
             <div class="y2k-halftone absolute -bottom-12 -left-12 w-56 h-56"></div>
             <div class="y2k-halftone absolute -bottom-12 -right-12 w-56 h-56"></div>
-            <!-- Floating IKEA Price Tag Charms & Y2K Sparkles -->
-            <svg class="absolute top-24 left-5 w-8 h-5 opacity-85 -rotate-12" viewBox="0 0 40 24">
+            <!-- Floating IKEA Price Tag Charms & Y2K Sparkles (matching reference positions) -->
+            <svg class="absolute top-28 left-5 w-8 h-5 opacity-90 -rotate-12" viewBox="0 0 40 24">
                 <path d="M8 2 H38 V22 H8 L2 12 Z" fill="#FFDB00"/>
                 <circle cx="9" cy="12" r="2.2" fill="#0058A3"/>
             </svg>
-            <svg class="absolute top-28 right-6 w-8 h-5 opacity-85 rotate-12" viewBox="0 0 40 24">
+            <svg class="absolute top-44 left-8 w-6 h-6 opacity-90" viewBox="0 0 24 24">
+                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#FFDB00"/>
+            </svg>
+            <svg class="absolute top-24 right-7 w-7 h-7 opacity-95" viewBox="0 0 24 24">
+                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#FF8EC7" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+            <svg class="absolute top-40 right-5 w-8 h-5 opacity-90 rotate-12" viewBox="0 0 40 24">
                 <path d="M8 2 H38 V22 H8 L2 12 Z" fill="#FF9ECE"/>
                 <circle cx="9" cy="12" r="2.2" fill="#0058A3"/>
             </svg>
-            <svg class="absolute top-20 right-12 w-6 h-6 opacity-90" viewBox="0 0 24 24">
-                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#FF9ECE" stroke="#FFFFFF" stroke-width="1"/>
+            <svg class="absolute top-56 left-4 w-5 h-5 opacity-85 -rotate-12" viewBox="0 0 24 24">
+                <path d="M12 21s-7-4.5-9-9.2C1.6 8.3 4.2 5 7.5 5c1.9 0 3.5 1 4.5 2.4C13 6 14.6 5 16.5 5 19.8 5 22.4 8.3 21 11.8 19 16.5 12 21 12 21z" fill="#FF9ECE" stroke="#FFFFFF" stroke-width="1.5"/>
             </svg>
-            <svg class="absolute top-40 left-8 w-5 h-5 opacity-85" viewBox="0 0 24 24">
-                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#FFDB00"/>
+            <svg class="absolute top-56 right-6 w-5 h-5 opacity-85 rotate-12" viewBox="0 0 24 24">
+                <path d="M12 21s-7-4.5-9-9.2C1.6 8.3 4.2 5 7.5 5c1.9 0 3.5 1 4.5 2.4C13 6 14.6 5 16.5 5 19.8 5 22.4 8.3 21 11.8 19 16.5 12 21 12 21z" fill="#93C5FD" stroke="#FFFFFF" stroke-width="1.5"/>
             </svg>
         </div>
 
         <!-- Header -->
-        <header class="relative z-10 px-4 pb-3 flex items-center justify-between max-w-4xl w-full mx-auto" style="padding-top: max(14px, env(safe-area-inset-top));">
+        <header class="relative z-10 px-4 pb-2 flex items-center justify-between max-w-4xl w-full mx-auto" style="padding-top: max(14px, env(safe-area-inset-top));">
             <div class="y2k-pink-pill px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-white font-black text-xs sm:text-sm tracking-wide">
                 <span>🦈</span><span>鯊魚影相館</span>
             </div>
-            <button onclick="toggleVoiceCoach()" id="modeVoiceBtn" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-bold flex items-center gap-1.5 border border-white/30 shadow-sm active:scale-95 transition-transform">
+            <button onclick="toggleVoiceCoach()" id="modeVoiceBtn" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-bold flex items-center gap-1.5 border border-white/30 shadow-sm active:scale-95 transition-transform">
                 <span class="voice-icon">🔊</span>
                 <span>廣東話導師</span>
             </button>
         </header>
 
         <!-- Center Content -->
-        <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-5 pt-0 max-w-3xl w-full mx-auto gap-3.5">
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-3 pt-0 max-w-3xl w-full mx-auto gap-3.5">
             <!-- Mascot & Swash Title -->
             <div class="text-center flex flex-col items-center">
-                <div id="landingMascot" onclick="landingPoseIdx++; renderLandingMascot();" class="w-52 h-52 sm:w-60 sm:h-60 -mb-1 flex items-center justify-center cursor-pointer active:scale-95 transition-transform" title="點我換可愛 Pose！"></div>
-                <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FFDB00] via-[#FFF3A1] to-[#FFD1E8] text-ikeaBlue font-black px-3.5 py-1 rounded-full text-xs shadow-md mb-2 border border-white/80">
+                <div id="landingMascot" onclick="landingPoseIdx++; renderLandingMascot();" class="w-48 h-48 sm:w-56 sm:h-56 -mb-1 flex items-center justify-center cursor-pointer active:scale-95 transition-transform" title="點我換可愛 Pose！"></div>
+                <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FFDB00] via-[#FFF3A1] to-[#FFD1E8] text-ikeaBlue font-black px-4 py-1 rounded-full text-xs shadow-md mb-1.5 border border-white/80">
                     <span>🇸🇪</span><span>貼紙相機 · 鯊魚自拍館</span>
                 </div>
                 <h1 class="y2k-swash-title text-5xl sm:text-6xl leading-none tracking-wide select-none">
                     Shaku-cam
                 </h1>
-                <p class="text-base sm:text-xl font-black text-white mt-2.5 tracking-wider drop-shadow-[0_2px_8px_rgba(0,32,74,0.55)]">
+                <p class="text-base sm:text-xl font-black text-white mt-2 tracking-wider drop-shadow-[0_2px_8px_rgba(0,32,74,0.55)]">
                     今日想點影相呀？
                 </p>
             </div>
 
-            <!-- Symmetrical Soft-Fading Mode Cards with Sample Finished Previews -->
+            <!-- Symmetrical Soft-Fading Gradient Mode Cards (Matching Image 1 Colors & Image 2 Text) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-                <!-- Card 1: 單張打卡模式 -->
-                <button onclick="enterCameraMode('single')" class="y2k-fade-card y2k-fade-card-pink group rounded-[28px] p-4 sm:p-5 text-left hover:brightness-[1.03] active:scale-[0.985] transition-all flex items-center justify-between gap-3">
+                <!-- Card 1: 單張打卡模式 (White -> Sky Blue fade) -->
+                <button onclick="enterCameraMode('single')" class="y2k-fade-card y2k-fade-card-blue group rounded-[28px] p-4 sm:p-5 text-left hover:brightness-[1.03] active:scale-[0.985] transition-all flex items-center justify-between gap-3">
                     <div class="flex-1 min-w-0 flex flex-col gap-1.5">
                         <div class="flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-xl bg-ikeaBlue/10 flex items-center justify-center text-lg shrink-0">📷</span>
-                            <span class="bg-ikeaYellow text-ikeaBlue text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm whitespace-nowrap">單張打卡</span>
+                            <span class="w-8 h-8 rounded-full bg-blue-100/80 flex items-center justify-center text-lg shrink-0">📷</span>
+                            <span class="bg-ikeaYellow text-ikeaBlue text-xs font-black px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap">單張打卡</span>
                         </div>
                         <h2 class="text-xl sm:text-2xl font-black text-ikeaBlue tracking-wide">單張打卡模式</h2>
                         <p class="text-xs text-slate-600 font-bold leading-relaxed">
@@ -119,20 +125,20 @@
                     </div>
 
                     <!-- Sample Finished Single 9:16 PNG -->
-                    <div class="shrink-0 w-[86px] sm:w-[96px] rotate-2 group-hover:rotate-0 transition-transform">
-                        <img src="assets/sample-single.png?v=20261212k" alt="單張打卡示範" class="w-full h-auto drop-shadow-lg">
+                    <div class="shrink-0 w-[86px] sm:w-[96px] transition-transform group-hover:scale-105">
+                        <img src="assets/sample-single.png?v=20261212n" alt="單張打卡示範" class="w-full h-auto drop-shadow-lg">
                     </div>
                 </button>
 
-                <!-- Card 2: 四格打卡模式 -->
-                <button onclick="enterCameraMode('fourcut')" class="y2k-fade-card group rounded-[28px] p-4 sm:p-5 text-left hover:brightness-[1.03] active:scale-[0.985] transition-all flex items-center justify-between gap-3 relative mt-1 sm:mt-0">
-                    <div class="absolute -top-2.5 right-4 bg-gradient-to-r from-[#FF5A5F] to-[#FF4D9D] text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-md border border-white/70 z-10">
+                <!-- Card 2: 四格打卡模式 (White -> Blush Pink fade) -->
+                <button onclick="enterCameraMode('fourcut')" class="y2k-fade-card y2k-fade-card-pink group rounded-[28px] p-4 sm:p-5 text-left hover:brightness-[1.03] active:scale-[0.985] transition-all flex items-center justify-between gap-3 relative mt-1 sm:mt-0">
+                    <div class="absolute -top-2.5 right-4 bg-gradient-to-r from-[#FF5A5F] to-[#FF4D9D] text-white text-[11px] font-black px-3 py-0.5 rounded-full shadow-md border border-white/75 z-10">
                         🔥 人氣推薦
                     </div>
                     <div class="flex-1 min-w-0 flex flex-col gap-1.5">
                         <div class="flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-xl bg-ikeaBlue/10 flex items-center justify-center text-lg shrink-0">🎞️</span>
-                            <span class="bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm whitespace-nowrap">四格打卡</span>
+                            <span class="w-8 h-8 rounded-full bg-blue-100/80 flex items-center justify-center text-lg shrink-0">🎞️</span>
+                            <span class="bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-xs font-black px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap">四格打卡</span>
                         </div>
                         <h2 class="text-xl sm:text-2xl font-black text-ikeaBlue tracking-wide">四格打卡模式</h2>
                         <p class="text-xs text-slate-600 font-bold leading-relaxed">
@@ -141,10 +147,15 @@
                     </div>
 
                     <!-- Sample Finished 1x4 Strip PNG -->
-                    <div class="shrink-0 w-[80px] sm:w-[90px] -rotate-2 group-hover:rotate-0 transition-transform">
-                        <img src="assets/sample-fourcut.png?v=20261212k" alt="四格打卡示範" class="w-full h-auto drop-shadow-lg">
+                    <div class="shrink-0 w-[80px] sm:w-[90px] transition-transform group-hover:scale-105">
+                        <img src="assets/sample-fourcut.png?v=20261212n" alt="四格打卡示範" class="w-full h-auto drop-shadow-lg">
                     </div>
                 </button>
+            </div>
+
+            <!-- Subtle Footer matching Image 1 -->
+            <div class="text-[11px] font-bold text-blue-100/80 tracking-wide pt-1 pb-2 flex items-center gap-1.5">
+                <span>🦈</span><span>鯊魚影相館 · Shaku-cam</span>
             </div>
         </div>
     </section>
@@ -576,15 +587,15 @@
         <span id="toastText">提示</span>
     </div>
 
-    <script src="js/data.js?v=20261212m"></script>
-    <script src="js/state.js?v=20261212m"></script>
-    <script src="js/ui-nav.js?v=20261212m"></script>
-    <script src="js/pose-coach.js?v=20261212m"></script>
-    <script src="js/stickers.js?v=20261212m"></script>
-    <script src="js/ar-headgear.js?v=20261212m"></script>
-    <script src="js/filters-capture.js?v=20261212m"></script>
-    <script src="js/camera.js?v=20261212m"></script>
-    <script src="js/editor.js?v=20261212m"></script>
-    <script src="js/main.js?v=20261212m"></script>
+    <script src="js/data.js?v=20261212n"></script>
+    <script src="js/state.js?v=20261212n"></script>
+    <script src="js/ui-nav.js?v=20261212n"></script>
+    <script src="js/pose-coach.js?v=20261212n"></script>
+    <script src="js/stickers.js?v=20261212n"></script>
+    <script src="js/ar-headgear.js?v=20261212n"></script>
+    <script src="js/filters-capture.js?v=20261212n"></script>
+    <script src="js/camera.js?v=20261212n"></script>
+    <script src="js/editor.js?v=20261212n"></script>
+    <script src="js/main.js?v=20261212n"></script>
 </body>
 </html>
