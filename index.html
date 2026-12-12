@@ -449,9 +449,11 @@
                 <button onclick="deselectEditorSticker()" class="px-2 py-1 rounded-full bg-ikeaYellow text-ikeaBlue font-black text-xs active:scale-90">✓</button>
             </div>
 
-            <!-- Subtle Pull Handle + 4-Tab Bar (TOP layer of bottom dock) -->
-            <div class="max-w-2xl mx-auto px-3 pt-2 pb-2">
-                <div class="w-10 h-1 rounded-full bg-ikeaBlue/20 mx-auto mb-2"></div>
+            <!-- Draggable Pull Handle + 4-Tab Bar (TOP layer of bottom dock) -->
+            <div id="editorDockHeader" class="max-w-2xl mx-auto px-3 pb-2 select-none">
+                <div id="editorDockHandle" onclick="toggleEditorDrawerSize()" class="w-full pt-2.5 pb-2 flex flex-col items-center justify-center cursor-ns-resize" style="touch-action: none;" title="上下拖拉調整高度">
+                    <div class="w-12 h-1.5 rounded-full bg-ikeaBlue/25"></div>
+                </div>
                 <div class="grid grid-cols-4 gap-1.5">
                     <button onclick="switchEditorTab('sticker')" id="edTab-sticker" class="y2k-pink-pill py-2 rounded-full text-xs font-black text-white transition-all">🦈 貼紙</button>
                     <button onclick="switchEditorTab('filter')" id="edTab-filter" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🎨 濾鏡</button>
@@ -460,13 +462,14 @@
                 </div>
             </div>
 
-            <!-- Collapsible Tool Drawer (BOTTOM layer of bottom dock, WhatsApp Sticker Tray style) -->
-            <div id="editorToolDrawer" class="hidden max-h-[38dvh] overflow-y-auto px-3.5 pt-2.5 pb-1.5 border-t border-ikeaBlue/10 max-w-2xl mx-auto">
+            <!-- Resizable Tool Drawer (BOTTOM layer of bottom dock; compact by default, drag handle up/down) -->
+            <div id="editorToolDrawer" class="hidden overflow-y-auto px-3.5 pt-2 pb-1.5 border-t border-ikeaBlue/10 max-w-2xl mx-auto" style="height: 166px; transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);">
                 <div class="flex items-center justify-between mb-2">
-                    <span id="editorDrawerTitle" class="text-xs font-black text-ikeaBlue">🦈 點選貼紙加入預覽圖（可拖曳／雙指縮放）</span>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button id="btnClearEditorStickers" onclick="clearAllStickers()" class="text-[11px] font-black text-pink-500 hover:text-coralAccent">清空貼紙</button>
-                        <button onclick="closeEditorToolDrawer()" class="px-2.5 py-0.5 rounded-full bg-white/80 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">▾ 收起</button>
+                    <span id="editorDrawerTitle" class="text-xs font-black text-ikeaBlue truncate pr-2">🦈 點選貼紙（上下拉動可調高度）</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="btnClearEditorStickers" onclick="clearAllStickers()" class="text-[11px] font-black text-pink-500 hover:text-coralAccent">清空</button>
+                        <button id="btnExpandEditorDrawer" onclick="toggleEditorDrawerSize()" class="px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">▴ 拉高</button>
+                        <button onclick="closeEditorToolDrawer()" class="px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">▾ 收起</button>
                     </div>
                 </div>
 
@@ -625,7 +628,7 @@
     <script src="js/ar-headgear.js?v=20261212p"></script>
     <script src="js/filters-capture.js?v=20261212s"></script>
     <script src="js/camera.js?v=20261212p"></script>
-    <script src="js/editor.js?v=20261212s"></script>
-    <script src="js/main.js?v=20261212p"></script>
+    <script src="js/editor.js?v=20261212t"></script>
+    <script src="js/main.js?v=20261212t"></script>
 </body>
 </html>

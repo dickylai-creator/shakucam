@@ -30,4 +30,5 @@ window.onload = function() {
     selectPose('cheek', false);
     setupCameraCanvasStickerDragging();
     setupEditorCanvasDragging();
+    setupEditorDockDragging();
 };

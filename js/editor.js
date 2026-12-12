@@ -1,20 +1,144 @@
 // ==========================================
 // 12. PHOTO EDITOR & EXPORT
 // ==========================================
+const EDITOR_DOCK_COMPACT_H = 166;
+let editorDrawerHeight = EDITOR_DOCK_COMPACT_H;
+let editorDrawerExpanded = false;
+let lastActiveEditorTab = 'sticker';
+let editorDockJustDragged = false;
+
+function getEditorDockExpandedH() {
+    const vh = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 760;
+    return Math.max(270, Math.min(370, Math.round(vh * 0.45)));
+}
+
+function updateExpandButtonLabel() {
+    const btn = document.getElementById('btnExpandEditorDrawer');
+    if (btn) btn.textContent = editorDrawerExpanded ? '▾ 細啲' : '▴ 拉高';
+}
+
+function setEditorDrawerHeight(px, animate = true) {
+    const drawer = document.getElementById('editorToolDrawer');
+    if (!drawer) return;
+    drawer.style.transition = animate ? 'height 0.24s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+    drawer.style.height = `${Math.max(0, Math.round(px))}px`;
+}
+
+function toggleEditorDrawerSize() {
+    if (editorDockJustDragged) return;
+    if (!activeEditorTab) {
+        editorDrawerExpanded = false;
+        editorDrawerHeight = EDITOR_DOCK_COMPACT_H;
+        switchEditorTab(lastActiveEditorTab || 'sticker', true);
+        return;
+    }
+    editorDrawerExpanded = !editorDrawerExpanded;
+    editorDrawerHeight = editorDrawerExpanded ? getEditorDockExpandedH() : EDITOR_DOCK_COMPACT_H;
+    setEditorDrawerHeight(editorDrawerHeight, true);
+    updateExpandButtonLabel();
+}
+
+function setupEditorDockDragging() {
+    const header = document.getElementById('editorDockHeader');
+    const drawer = document.getElementById('editorToolDrawer');
+    if (!header || !drawer) return;
+
+    let dragging = false;
+    let moved = false;
+    let startY = 0;
+    let startH = 0;
+    let currentH = 0;
+
+    function getClientY(e) {
+        return e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+    }
+
+    function onStart(e) {
+        if (e.touches && e.touches.length > 1) return;
+        dragging = true;
+        moved = false;
+        startY = getClientY(e);
+        startH = activeEditorTab ? (drawer.getBoundingClientRect().height || editorDrawerHeight) : 0;
+        currentH = startH;
+    }
+
+    function onMove(e) {
+        if (!dragging) return;
+        const dy = startY - getClientY(e); // positive when dragging UP
+        if (!moved && Math.abs(dy) < 8) return;
+        if (!moved) {
+            moved = true;
+            if (!activeEditorTab && dy > 0) {
+                switchEditorTab(lastActiveEditorTab || 'sticker', true);
+                startH = 0;
+            }
+            drawer.style.transition = 'none';
+        }
+        if (e.cancelable) e.preventDefault();
+        const maxH = getEditorDockExpandedH() + 20;
+        currentH = Math.max(0, Math.min(maxH, startH + dy));
+        if (activeEditorTab) {
+            drawer.style.height = `${Math.round(currentH)}px`;
+        }
+    }
+
+    function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) return;
+        editorDockJustDragged = true;
+        setTimeout(() => { editorDockJustDragged = false; }, 120);
+
+        const expH = getEditorDockExpandedH();
+        if (currentH < 72) {
+            closeEditorToolDrawer();
+            return;
+        }
+        const mid = (EDITOR_DOCK_COMPACT_H + expH) / 2;
+        if (currentH > mid) {
+            editorDrawerExpanded = true;
+            editorDrawerHeight = expH;
+        } else {
+            editorDrawerExpanded = false;
+            editorDrawerHeight = EDITOR_DOCK_COMPACT_H;
+        }
+        setEditorDrawerHeight(editorDrawerHeight, true);
+        updateExpandButtonLabel();
+    }
+
+    header.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('touchend', onEnd);
+    header.addEventListener('mousedown', onStart);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
+}
+
 function switchEditorTab(tab, forceOpen = false) {
+    if (editorDockJustDragged) return;
     if (!forceOpen && activeEditorTab === tab) {
         closeEditorToolDrawer();
         return;
     }
+    const wasClosed = !activeEditorTab;
     activeEditorTab = tab;
+    lastActiveEditorTab = tab;
     const drawer = document.getElementById('editorToolDrawer');
-    if (drawer) drawer.classList.remove('hidden');
+    if (drawer) {
+        drawer.classList.remove('hidden');
+        if (wasClosed || forceOpen) {
+            editorDrawerExpanded = false;
+            editorDrawerHeight = EDITOR_DOCK_COMPACT_H;
+        }
+        setEditorDrawerHeight(editorDrawerHeight, true);
+        updateExpandButtonLabel();
+    }
 
     const titles = {
-        sticker: '🦈 點選貼紙加入預覽圖（可拖曳／雙指縮放）',
-        filter: '🎨 相片濾鏡（7 款像素級濾鏡）',
-        theme: '🖼️ IKEA 鯊魚主題相框（5 款）',
-        price: '🏷️ 自訂 IKEA 價錢牌'
+        sticker: '🦈 點選貼紙（上下拉動可調高度）',
+        filter: '🎨 相片濾鏡（7 款實景預覽）',
+        theme: '🖼️ IKEA 鯊魚主題（5 款海報）',
+        price: '🏷️ 自訂 IKEA 鯊魚吊牌'
     };
     const titleEl = document.getElementById('editorDrawerTitle');
     if (titleEl) titleEl.textContent = titles[tab] || '';
@@ -31,8 +155,14 @@ function switchEditorTab(tab, forceOpen = false) {
 
 function closeEditorToolDrawer() {
     activeEditorTab = null;
+    editorDrawerExpanded = false;
+    editorDrawerHeight = EDITOR_DOCK_COMPACT_H;
     const drawer = document.getElementById('editorToolDrawer');
-    if (drawer) drawer.classList.add('hidden');
+    if (drawer) {
+        drawer.classList.add('hidden');
+        setEditorDrawerHeight(EDITOR_DOCK_COMPACT_H, false);
+    }
+    updateExpandButtonLabel();
     ['sticker', 'filter', 'theme', 'price'].forEach(t => {
         const btn = document.getElementById(`edTab-${t}`);
         if (btn) btn.className = 'py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all';
