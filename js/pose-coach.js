@@ -232,8 +232,8 @@ function toggleKeepShark() {
     keepSharkInPhoto = !keepSharkInPhoto;
     const btn = document.getElementById('btnKeepShark');
     btn.className = keepSharkInPhoto
-        ? 'bg-coralAccent text-white px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 shadow active:scale-95 transition-all'
-        : 'glass-pill text-white px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 active:scale-95 transition-all';
+        ? 'bg-coralAccent text-white px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shadow active:scale-95 transition-all'
+        : 'glass-pill text-white px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 active:scale-95 transition-all';
     showToast(keepSharkInPhoto ? '📸 合照模式 ON：影相會保留隻鯊魚！' : '已關閉合照模式', '🦈');
 }
 

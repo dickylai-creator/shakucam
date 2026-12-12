@@ -37,7 +37,7 @@
         };
     </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261212d">
+    <link rel="stylesheet" href="css/styles.css?v=20261212e">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -143,27 +143,27 @@
         </div>
 
         <!-- 3. ULTRA-COMPACT FLOATING TOP HUD -->
-        <div class="absolute top-0 left-0 right-0 z-20 px-3 pt-2.5 pb-5 pointer-events-none" style="background: linear-gradient(to bottom, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.22) 70%, transparent 100%); padding-top: max(10px, env(safe-area-inset-top));">
-            <div class="flex items-center justify-between gap-2 pointer-events-auto">
+        <div class="absolute top-0 left-0 right-0 z-20 px-2.5 sm:px-3 pt-2.5 pb-5 pointer-events-none" style="background: linear-gradient(to bottom, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.22) 70%, transparent 100%); padding-top: max(10px, env(safe-area-inset-top));">
+            <div class="flex items-center justify-between gap-1.5 pointer-events-auto">
                 <!-- Left: Back + Camera Status -->
-                <div class="flex items-center gap-1.5 min-w-0">
-                    <button onclick="openModeScreen()" class="glass-pill text-white px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 shrink-0 active:scale-95 transition-transform">
+                <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+                    <button onclick="openModeScreen()" class="glass-pill text-white px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 active:scale-95 transition-transform">
                         <span>←</span><span>模式</span>
                     </button>
-                    <button id="camStatusBadge" onclick="onCameraStatusClick()" class="px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-ikeaYellow text-ikeaBlue">
-                        <span>🎬</span><span>示範影樓</span>
+                    <button id="camStatusBadge" onclick="onCameraStatusClick()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-ikeaYellow text-ikeaBlue">
+                        <span>🎬</span><span>示範<span class="hidden sm:inline">影樓</span></span>
                     </button>
                 </div>
 
                 <!-- Right: Compact Circular Icon Buttons -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="btnTopMirror" onclick="toggleMirror()" class="glass-pill w-8 h-8 rounded-full text-white text-sm flex items-center justify-center active:scale-90 transition-transform" title="鏡像翻轉">🪞</button>
-                    <button id="btnTopFlip" onclick="switchCameraFacing()" class="glass-pill w-8 h-8 rounded-full text-white text-sm flex items-center justify-center active:scale-90 transition-transform" title="切換前後鏡頭">🔄</button>
-                    <button onclick="toggleVoiceCoach()" class="glass-pill w-8 h-8 rounded-full text-white text-sm flex items-center justify-center active:scale-90 transition-transform" title="語音指導開關">
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button id="btnTopMirror" onclick="toggleMirror()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="鏡像翻轉">🪞</button>
+                    <button id="btnTopFlip" onclick="switchCameraFacing()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="切換前後鏡頭">🔄</button>
+                    <button onclick="toggleVoiceCoach()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="語音指導開關">
                         <span class="voice-icon">🔊</span>
                     </button>
-                    <button onclick="triggerNativeCameraShoot()" class="w-8 h-8 rounded-full bg-ikeaYellow text-ikeaBlue border border-ikeaBlue text-sm flex items-center justify-center shadow active:scale-90 transition-transform" title="手機原生相機直拍">📸</button>
-                    <button onclick="toggleFullscreenMode()" class="glass-pill w-8 h-8 rounded-full text-white text-sm flex items-center justify-center active:scale-90 transition-transform" title="全螢幕">⛶</button>
+                    <button onclick="triggerNativeCameraShoot()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-ikeaYellow text-ikeaBlue border border-ikeaBlue text-xs sm:text-sm flex items-center justify-center shadow active:scale-90 transition-transform" title="手機原生相機直拍">📸</button>
+                    <button onclick="toggleFullscreenMode()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="全螢幕">⛶</button>
                 </div>
             </div>
 
@@ -291,45 +291,45 @@
         </div>
 
         <!-- 6. BOTTOM FLOATING TAB BAR + NATIVE THUMB-ZONE SHUTTER DOCK -->
-        <div class="absolute bottom-0 left-0 right-0 z-30 px-3 pt-4 flex flex-col items-center gap-2.5" style="background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.48) 72%, transparent 100%); padding-bottom: max(12px, env(safe-area-inset-bottom));">
+        <div class="absolute bottom-0 left-0 right-0 z-30 px-2.5 sm:px-3 pt-4 flex flex-col items-center gap-2" style="background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.48) 72%, transparent 100%); padding-bottom: max(12px, env(safe-area-inset-bottom));">
             <!-- Slim 4-Tab Quick Pill Bar -->
-            <div class="flex items-center justify-center gap-1.5 max-w-md w-full">
-                <button onclick="toggleDrawerTab('pose')" id="tabBtn-pose" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💃 揀Pose</button>
-                <button onclick="toggleDrawerTab('ar')" id="tabBtn-ar" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">🦈 頭套/貼紙</button>
-                <button onclick="toggleDrawerTab('assist')" id="tabBtn-assist" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">📐 輔助線</button>
-                <button onclick="toggleDrawerTab('tip')" id="tabBtn-tip" class="glass-pill flex-1 py-1.5 px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💡 貼士</button>
+            <div class="flex items-center justify-center gap-1 sm:gap-1.5 max-w-md w-full">
+                <button onclick="toggleDrawerTab('pose')" id="tabBtn-pose" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💃 揀Pose</button>
+                <button onclick="toggleDrawerTab('ar')" id="tabBtn-ar" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">🦈 頭套/貼紙</button>
+                <button onclick="toggleDrawerTab('assist')" id="tabBtn-assist" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">📐 輔助線</button>
+                <button onclick="toggleDrawerTab('tip')" id="tabBtn-tip" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💡 貼士</button>
             </div>
 
             <!-- Native Thumb-Zone Shutter Dock (Zero Text Wrapping!) -->
-            <div class="flex items-center justify-between gap-2 max-w-md w-full whitespace-nowrap">
+            <div class="flex items-center justify-between gap-1 sm:gap-2 max-w-md w-full whitespace-nowrap">
                 <!-- Left: Timer Cycle + Random Pose -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="cycleTimer()" id="btnTimerCycle" class="glass-pill text-white px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 active:scale-95 transition-transform">
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button onclick="cycleTimer()" id="btnTimerCycle" class="glass-pill text-white px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 active:scale-95 transition-transform">
                         <span>⏱️</span><span id="timerLabel">3秒</span>
                     </button>
-                    <button onclick="pickRandomPose()" class="glass-pill text-white w-9 h-9 rounded-full text-base flex items-center justify-center active:scale-95 transition-transform" title="隨機 Pose">
+                    <button onclick="pickRandomPose()" class="glass-pill text-white w-8 h-8 sm:w-9 sm:h-9 rounded-full text-sm sm:text-base flex items-center justify-center active:scale-95 transition-transform" title="隨機 Pose">
                         🎲
                     </button>
                 </div>
 
                 <!-- Center: Large Native Circular Shutter + Optional 4-Cut Auto Pill -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="btnAutoFourCut" onclick="startAutoFourCutSequence()" class="hidden bg-coralAccent hover:bg-red-500 active:scale-95 text-white px-3 py-2 rounded-full text-xs font-black shadow-lg items-center gap-1">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button id="btnAutoFourCut" onclick="startAutoFourCutSequence()" class="hidden bg-coralAccent hover:bg-red-500 active:scale-95 text-white px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-[11px] sm:text-xs font-black shadow-lg items-center gap-1">
                         <span>🎬</span><span>四連拍</span>
                     </button>
                     <button id="btnMainShutter" onclick="triggerShutterCapture()" class="native-shutter-btn" aria-label="影相">
                         <div class="native-shutter-inner">
-                            <span class="text-xl">🦈</span>
+                            <span class="text-lg sm:text-xl">🦈</span>
                         </div>
                     </button>
                 </div>
 
                 <!-- Right: 合照 Toggle + 相簿 Upload -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="toggleKeepShark()" id="btnKeepShark" class="glass-pill text-white px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 active:scale-95 transition-all">
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button onclick="toggleKeepShark()" id="btnKeepShark" class="glass-pill text-white px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 active:scale-95 transition-all">
                         <span>🦈</span><span>合照</span>
                     </button>
-                    <button onclick="document.getElementById('galleryUploadInput').click()" class="glass-pill text-white w-9 h-9 rounded-full text-base flex items-center justify-center active:scale-95 transition-transform" title="相簿揀相">
+                    <button onclick="document.getElementById('galleryUploadInput').click()" class="glass-pill text-white w-8 h-8 sm:w-9 sm:h-9 rounded-full text-sm sm:text-base flex items-center justify-center active:scale-95 transition-transform" title="相簿揀相">
                         🖼️
                     </button>
                 </div>
@@ -551,15 +551,15 @@
         <span id="toastText">提示</span>
     </div>
 
-    <script src="js/data.js?v=20261212d"></script>
-    <script src="js/state.js?v=20261212d"></script>
-    <script src="js/ui-nav.js?v=20261212d"></script>
-    <script src="js/pose-coach.js?v=20261212d"></script>
-    <script src="js/stickers.js?v=20261212d"></script>
-    <script src="js/ar-headgear.js?v=20261212d"></script>
-    <script src="js/filters-capture.js?v=20261212d"></script>
-    <script src="js/camera.js?v=20261212d"></script>
-    <script src="js/editor.js?v=20261212d"></script>
-    <script src="js/main.js?v=20261212d"></script>
+    <script src="js/data.js?v=20261212e"></script>
+    <script src="js/state.js?v=20261212e"></script>
+    <script src="js/ui-nav.js?v=20261212e"></script>
+    <script src="js/pose-coach.js?v=20261212e"></script>
+    <script src="js/stickers.js?v=20261212e"></script>
+    <script src="js/ar-headgear.js?v=20261212e"></script>
+    <script src="js/filters-capture.js?v=20261212e"></script>
+    <script src="js/camera.js?v=20261212e"></script>
+    <script src="js/editor.js?v=20261212e"></script>
+    <script src="js/main.js?v=20261212e"></script>
 </body>
 </html>

@@ -88,11 +88,11 @@ function updateCameraStatusBadge() {
     const badge = document.getElementById('camStatusBadge');
     if (!badge) return;
     if (isCameraActive) {
-        badge.className = 'px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-coralAccent text-white';
-        badge.innerHTML = '<span>🔴</span><span>實時鏡頭</span>';
+        badge.className = 'px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-coralAccent text-white';
+        badge.innerHTML = '<span>🔴</span><span>實時<span class="hidden sm:inline">鏡頭</span></span>';
     } else {
-        badge.className = 'px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-ikeaYellow text-ikeaBlue';
-        badge.innerHTML = '<span>🎬</span><span>示範影樓</span>';
+        badge.className = 'px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-ikeaYellow text-ikeaBlue';
+        badge.innerHTML = '<span>🎬</span><span>示範<span class="hidden sm:inline">影樓</span></span>';
     }
 }
 
