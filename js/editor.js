@@ -914,7 +914,10 @@ function drawBottomCenterPill(ctx, W, pillY, todayStr) {
     ctx.fillStyle = '#0058A3';
     ctx.textAlign = 'center';
     ctx.font = '900 22px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
-    ctx.fillText(`🇸🇪 인생네컷 × IKEA 鯊魚四格 · ${todayStr}`, W / 2, pillY + 34);
+    const label = (typeof uiLang !== 'undefined' && uiLang === 'en')
+        ? `🇸🇪 SHAKU 4-CUT × IKEA SHARK · ${todayStr}`
+        : `🇸🇪 인생네컷 × IKEA 鯊魚四格 · ${todayStr}`;
+    ctx.fillText(label, W / 2, pillY + 34);
     ctx.restore();
 }
 
@@ -995,8 +998,8 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
         drawSparkleStar(ctx, cardX + 64, cardY - 115, 16, isLightOuter ? '#0058A3' : accentYellow);
         drawSparkleStar(ctx, cardX + cardW - 64, cardY - 105, 18, accentPink);
 
-        // Bottom-center glossy pill moved right under the 2x2 card at the bottom center (no bottom-left text!)
-        drawBottomCenterPill(ctx, W, Math.min(H - 130, cardY + cardH + 200), todayStr);
+        // Bottom-center glossy pill placed right at the very bottom center (aligned with 1x4!)
+        drawBottomCenterPill(ctx, W, 1814, todayStr);
     }
     ctx.restore();
 }
