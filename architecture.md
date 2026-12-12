@@ -10,6 +10,7 @@ Shaku-cam is a 100% client-side, zero-build static web application designed for 
 | --- | ---: | --- | --- |
 | `index.html` | 565 | Semantic HTML layout, PWA meta tags, Tailwind CDN config, cache-busted stylesheet & ordered script tags | `#modeScreen`, `#cameraScreen`, `#editorScreen`, `#cameraHelpModal`, `#savePreviewModal`, `#toastBox` |
 | `manifest.json` | 10 | PWA web app manifest (`display: standalone`) for Add to Home Screen full-screen mode | — |
+| `assets/sample-*.png` | — | Landing screen sample finished photo previews (`sample-single.png`, `sample-fourcut.png`) | `#modeScreen` |
 | `css/styles.css` | 120 | Full-screen camera stage, glassmorphism pills/sheets, keyframe animations, shutter button & canvas touch styles | `#cameraScreen`, `#cameraCanvas`, `.glass-pill`, `.glass-sheet`, `.native-shutter-btn`, `#editorCanvas` |
 | `js/data.js` | 119 | Static catalogs & presets | `POSES`, `FILTERS`, `THEMES`, `STICKER_CATALOG`, `HEADGEAR_STYLES`, `REVIEWS` |
 | `js/state.js` | 58 | Shared mutable global application state | `appMode`, `currentPoseId`, `capturedCanvases`, `sharkHeadgearEnabled`, `trackedFaces`, `liveStickers`, `editorStickers` |

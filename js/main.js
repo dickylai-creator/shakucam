@@ -2,7 +2,7 @@
 // APP INITIALIZATION
 // ==========================================
 window.onload = function() {
-    document.getElementById('landingMascot').innerHTML = getSharkPoseSVG('cheek', true, false);
+    document.getElementById('landingMascot').innerHTML = getSharkPoseSVG('cheek', true, true);
     renderHeadgearStyleButtons();
     renderDrawerLiveStickerStrip();
     renderDrawerFilterStrip();
