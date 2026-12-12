@@ -1,0 +1,58 @@
+// ==========================================
+// 2. APPLICATION STATE
+// ==========================================
+let appMode = 'single'; // 'single' | 'fourcut'
+let currentPoseId = 'cheek';
+let fourCutPoses = ['cheek', 'peace', 'heart', 'king'];
+let fourCutLayout = '1x4'; // '1x4' | '2x2'
+let capturedCanvases = [null, null, null, null];
+let activeSlotIndex = 0;
+
+// UI & Overlay State
+let activeDrawerTab = null; // null (closed by default!) | 'pose' | 'ar' | 'assist' | 'tip'
+let overlayMode = 'shark'; // 'shark' | 'outline' | 'combo' | 'none'
+let overlayOpacity = 0.72;
+let overlayScale = 1.0;
+let keepSharkInPhoto = false;
+let voiceEnabled = true;
+
+// Camera & Demo State
+let isCameraActive = false;
+let mediaStream = null;
+let isMirrored = true;
+let facingMode = 'user';
+let uploadedPhotoImg = null;
+let renderLoopRunning = false;
+
+// Filter, Theme & Timer State
+let currentFilter = 'original';
+let currentTheme = 'ikea_tag';
+let timerSeconds = 3;
+let isCountingDown = false;
+let isAutoSequence = false;
+
+// AR Belly-Shark Headgear & Persistent Multi-Face Tracker State
+let sharkHeadgearEnabled = false;
+let headgearStyle = 'classic'; // 'classic' | 'cool' | 'bow'
+let headgearScale = 1.05;
+let headgearOffsetY = 0;
+let mpFaceDetector = null;
+let mpImageDetector = null;
+let mpLoading = false;
+let mpFailed = false;
+let nativeFaceDetector = null;
+let trackedFaces = [];
+let uploadedPhotoFaces = [];
+let nextFaceId = 1;
+let lastDetectTime = 0;
+let lastMpTs = 0;
+let lastVideoTime = -1;
+let isDetectingFrame = false;
+
+// Live Camera Stickers State
+let liveStickers = [];
+let selectedLiveStickerId = null;
+
+// Editor Stickers State
+let editorStickers = [];
+let selectedStickerId = null;

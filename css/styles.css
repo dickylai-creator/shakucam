@@ -1,0 +1,120 @@
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #F4F6F9;
+    color: #111827;
+    font-family: 'Noto Sans TC', 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+body.camera-locked {
+    background-color: #000000;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Full-Screen Native Camera Stage */
+#cameraScreen {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    background: #000000;
+    overflow: hidden;
+    z-index: 40;
+    touch-action: manipulation;
+}
+
+#cameraCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    touch-action: none;
+}
+
+/* Glassmorphism Pills & Floating Drawers */
+.glass-pill {
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.glass-sheet {
+    background: rgba(15, 23, 42, 0.80);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Animations */
+@keyframes sharkFloat {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(1.5deg); }
+}
+.animate-shark-float {
+    animation: sharkFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes shutterFlash {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+}
+.animate-flash {
+    animation: shutterFlash 0.38s ease-out forwards;
+}
+
+@keyframes countPop {
+    0% { transform: scale(0.45); opacity: 0; }
+    55% { transform: scale(1.16); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.animate-count-pop {
+    animation: countPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Native iOS-style Shutter Button */
+.native-shutter-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 9999px;
+    border: 4px solid #FFFFFF;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.12s ease;
+}
+.native-shutter-btn:active {
+    transform: scale(0.91);
+}
+.native-shutter-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: #FFDB00;
+    border: 2px solid #0058A3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Prevent accidental scroll while dragging stickers */
+#editorCanvas {
+    touch-action: none;
+    cursor: grab;
+}
+#editorCanvas:active {
+    cursor: grabbing;
+}
