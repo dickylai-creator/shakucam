@@ -221,37 +221,19 @@ function captureCurrentFrame() {
         drawStickerVector(cctx, st, cleanFrame.width, cleanFrame.height, false);
     });
 
+    // Always capture the exact 4:3 landscape window shown inside the viewfinder mask
+    const crop = getFourCutCropRect(cleanFrame.width, cleanFrame.height);
     const raw = document.createElement('canvas');
-    if (appMode === 'fourcut') {
-        // Capture the exact 4:3 landscape window shown inside the viewfinder mask
-        const crop = getFourCutCropRect(cleanFrame.width, cleanFrame.height);
-        raw.width = 800;
-        raw.height = 600;
-        const rctx = raw.getContext('2d');
-        rctx.drawImage(cleanFrame, crop.x, crop.y, crop.w, crop.h, 0, 0, 800, 600);
+    raw.width = 800;
+    raw.height = 600;
+    const rctx = raw.getContext('2d');
+    rctx.drawImage(cleanFrame, crop.x, crop.y, crop.w, crop.h, 0, 0, 800, 600);
 
-        if (keepSharkInPhoto) {
-            rctx.save();
-            rctx.globalAlpha = Math.max(0.88, overlayOpacity);
-            drawPureCanvasShark(rctx, 400, 300, 150 * overlayScale, currentPoseId === 'king' ? 'cool' : 'normal');
-            rctx.restore();
-        }
-    } else {
-        // Single mode preserves full viewfinder aspect ratio (portrait stays portrait, landscape stays landscape)
-        const longSide = 960;
-        const scale = longSide / Math.max(cleanFrame.width, cleanFrame.height);
-        raw.width = Math.round(cleanFrame.width * scale);
-        raw.height = Math.round(cleanFrame.height * scale);
-        const rctx = raw.getContext('2d');
-        rctx.drawImage(cleanFrame, 0, 0, raw.width, raw.height);
-
-        if (keepSharkInPhoto) {
-            rctx.save();
-            rctx.globalAlpha = Math.max(0.88, overlayOpacity);
-            const sharkSize = Math.min(raw.width, raw.height) * 0.25 * overlayScale;
-            drawPureCanvasShark(rctx, raw.width / 2, raw.height * 0.46, sharkSize, currentPoseId === 'king' ? 'cool' : 'normal');
-            rctx.restore();
-        }
+    if (keepSharkInPhoto) {
+        rctx.save();
+        rctx.globalAlpha = Math.max(0.88, overlayOpacity);
+        drawPureCanvasShark(rctx, 400, 300, 150 * overlayScale, currentPoseId === 'king' ? 'cool' : 'normal');
+        rctx.restore();
     }
 
     const idx = appMode === 'fourcut' ? activeSlotIndex : 0;

@@ -56,11 +56,11 @@ flowchart LR
    - Applies `applyPixelFilter(...)` on `#cameraCanvas` if `currentFilter !== 'original'`.
    - Draws `drawSharkHeadgear(...)` for each tracked face (`js/ar-headgear.js`).
    - Draws `liveStickers` via `drawStickerVector(...)` with selection outline when selected (`js/stickers.js`).
-   - In `fourcut` mode, draws `drawFourCutViewfinderMask(...)` showing the exact centered `4:3` landscape capture window on screen.
+   - Draws `drawFourCutViewfinderMask(...)` showing the exact centered `4:3` landscape capture window on screen in both Single and 4-Cut modes.
 2. **Shutter capture (`captureCurrentFrame` in `js/filters-capture.js`)**:
    - Renders an **unfiltered** offscreen `cleanFrame` via `drawCameraSourceToCanvas(...)` + AR headgear + `liveStickers` (with `isSelected = false`).
-   - In `fourcut` mode, crops the exact `4:3` window (`getFourCutCropRect`) to `800×600` (`4:3` landscape) so what you frame inside the viewfinder matches the classic `1×4` / `2×2` 人生四格 slots without surprise top/bottom cropping; in `single` mode, preserves the full portrait/landscape aspect ratio (`longSide = 960px`).
-   - `renderEditorCanvas()` (`js/editor.js`) renders classic `4:3` landscape slots (`480×360` for `1×4`, `420×315` for `2×2`) in `fourcut` mode, or adaptive portrait/landscape framing in `single` mode, applying the chosen pixel filter once.
+   - Crops the exact `4:3` landscape window (`getFourCutCropRect`) to `800×600` in both Single and 4-Cut modes so what you frame inside the viewfinder matches the editor slots without surprise cropping.
+   - `renderEditorCanvas()` (`js/editor.js`) renders `4:3` landscape slots (`800×600` for Single, `480×360` for `1×4`, `420×315` for `2×2`), applying the chosen pixel filter once.
 
 ---
 

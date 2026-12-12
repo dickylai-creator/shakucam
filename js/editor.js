@@ -70,20 +70,8 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
     const pad = 40, gap = 22, headerH = 56, footerH = 165;
 
     if (appMode === 'single') {
-        const refCanvas = capturedCanvases.find(Boolean);
-        const photoRatio = refCanvas ? (refCanvas.width / refCanvas.height) : (4 / 3);
-        let sw, sh;
-        if (photoRatio >= 1) {
-            sw = 800;
-            sh = Math.round(sw / photoRatio);
-        } else {
-            sh = 860;
-            sw = Math.round(sh * photoRatio);
-        }
-        W = Math.max(600, sw + pad * 2);
-        H = sh + pad + headerH + footerH;
-        const sx = Math.round((W - sw) / 2);
-        slots = [{ x: sx, y: headerH + 10, w: sw, h: sh, idx: 0 }];
+        W = 880; H = 600 + pad + headerH + footerH;
+        slots = [{ x: pad, y: headerH + 10, w: 800, h: 600, idx: 0 }];
     } else if (fourCutLayout === '1x4') {
         // Classic Korean 1x4 人生四格 strip with 4:3 landscape photo frames
         const sw = 480, sh = 360;
