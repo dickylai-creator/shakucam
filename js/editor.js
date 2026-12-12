@@ -103,31 +103,290 @@ function drawCardBackdrop(ctx, x, y, w, h, themeId, radius = 0) {
     return isDark;
 }
 
-function drawStoryOuterWallpaper(ctx, W, H, themeId) {
-    const g = ctx.createLinearGradient(0, 0, W, H);
-    if (themeId === 'ikea_tag') {
-        g.addColorStop(0, '#0058A3'); g.addColorStop(1, '#003666');
-    } else if (themeId === 'nordic_white') {
-        g.addColorStop(0, '#E2E8F0'); g.addColorStop(1, '#CBD5E1');
-    } else if (themeId === 'deep_sea') {
-        g.addColorStop(0, '#00274D'); g.addColorStop(1, '#0369A1');
-    } else if (themeId === 'sakura_pink') {
-        g.addColorStop(0, '#FBCFE8'); g.addColorStop(1, '#F472B6');
-    } else { // vintage_black
-        g.addColorStop(0, '#1F2937'); g.addColorStop(1, '#030712');
+function drawSparkleStar(ctx, cx, cy, r, fill, stroke = null) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(0, 0, r * 0.82, 0);
+    ctx.quadraticCurveTo(0, 0, 0, r);
+    ctx.quadraticCurveTo(0, 0, -r * 0.82, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -r);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
     }
+    ctx.restore();
+}
+
+function drawStoryOuterWallpaper(ctx, W, H, themeId) {
+    // Silky, dot-free Y2K Purikura x Nordic editorial mesh backdrop
+    const g = ctx.createLinearGradient(0, 0, W * 0.85, H);
+    let orbs = [];
+    let ribbonColor = 'rgba(255, 255, 255, 0.14)';
+    let borderStroke = 'rgba(255, 255, 255, 0.24)';
+    let starA = '#FFDB00', starB = '#FF8EC7';
+
+    if (themeId === 'ikea_tag') {
+        g.addColorStop(0, '#00488F');
+        g.addColorStop(0.48, '#0B69C7');
+        g.addColorStop(1, '#003770');
+        orbs = [
+            { x: W * 0.88, y: H * 0.14, r: 460, c0: 'rgba(255, 219, 0, 0.30)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.12, y: H * 0.26, r: 420, c0: 'rgba(255, 130, 198, 0.26)', c1: 'rgba(255, 130, 198, 0)' },
+            { x: W * 0.82, y: H * 0.84, r: 520, c0: 'rgba(96, 185, 255, 0.30)', c1: 'rgba(96, 185, 255, 0)' },
+            { x: W * 0.14, y: H * 0.88, r: 420, c0: 'rgba(255, 150, 210, 0.20)', c1: 'rgba(255, 150, 210, 0)' }
+        ];
+    } else if (themeId === 'nordic_white') {
+        g.addColorStop(0, '#FCFBF8');
+        g.addColorStop(0.5, '#F0F6FC');
+        g.addColorStop(1, '#FDF2F8');
+        orbs = [
+            { x: W * 0.86, y: H * 0.16, r: 460, c0: 'rgba(255, 219, 0, 0.22)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.14, y: H * 0.78, r: 480, c0: 'rgba(147, 197, 253, 0.26)', c1: 'rgba(147, 197, 253, 0)' },
+            { x: W * 0.80, y: H * 0.86, r: 420, c0: 'rgba(249, 168, 212, 0.24)', c1: 'rgba(249, 168, 212, 0)' }
+        ];
+        ribbonColor = 'rgba(0, 88, 163, 0.08)';
+        borderStroke = 'rgba(0, 88, 163, 0.16)';
+        starA = '#0058A3'; starB = '#FF69B4';
+    } else if (themeId === 'deep_sea') {
+        g.addColorStop(0, '#021B3A');
+        g.addColorStop(0.5, '#035388');
+        g.addColorStop(1, '#012442');
+        orbs = [
+            { x: W * 0.84, y: H * 0.18, r: 480, c0: 'rgba(56, 189, 248, 0.30)', c1: 'rgba(56, 189, 248, 0)' },
+            { x: W * 0.18, y: H * 0.72, r: 460, c0: 'rgba(129, 140, 248, 0.24)', c1: 'rgba(129, 140, 248, 0)' },
+            { x: W * 0.85, y: H * 0.85, r: 420, c0: 'rgba(255, 219, 0, 0.16)', c1: 'rgba(255, 219, 0, 0)' }
+        ];
+        ribbonColor = 'rgba(125, 211, 252, 0.16)';
+        starA = '#7DD3FC'; starB = '#FFDB00';
+    } else if (themeId === 'sakura_pink') {
+        g.addColorStop(0, '#FFF1F7');
+        g.addColorStop(0.48, '#FFD6E9');
+        g.addColorStop(1, '#F9A8D4');
+        orbs = [
+            { x: W * 0.86, y: H * 0.14, r: 460, c0: 'rgba(255, 255, 255, 0.65)', c1: 'rgba(255, 255, 255, 0)' },
+            { x: W * 0.15, y: H * 0.68, r: 460, c0: 'rgba(255, 219, 0, 0.22)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.80, y: H * 0.86, r: 440, c0: 'rgba(244, 114, 182, 0.28)', c1: 'rgba(244, 114, 182, 0)' }
+        ];
+        ribbonColor = 'rgba(255, 255, 255, 0.45)';
+        borderStroke = 'rgba(255, 255, 255, 0.62)';
+        starA = '#FFFFFF'; starB = '#FF4D9D';
+    } else { // vintage_black
+        g.addColorStop(0, '#18181B');
+        g.addColorStop(0.52, '#0F172A');
+        g.addColorStop(1, '#09090B');
+        orbs = [
+            { x: W * 0.84, y: H * 0.16, r: 460, c0: 'rgba(255, 219, 0, 0.16)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.18, y: H * 0.78, r: 440, c0: 'rgba(244, 114, 182, 0.15)', c1: 'rgba(244, 114, 182, 0)' }
+        ];
+        ribbonColor = 'rgba(255, 219, 0, 0.14)';
+        borderStroke = 'rgba(255, 219, 0, 0.24)';
+        starA = '#FFDB00'; starB = '#FDE68A';
+    }
+
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle decorative dot texture on outer 9:16 IG Story margin
+    // Dreamy radial aura light orbs (zero dots!)
+    orbs.forEach(o => {
+        const rg = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+        rg.addColorStop(0, o.c0);
+        rg.addColorStop(1, o.c1);
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+    });
+
+    // Silky sweeping editorial ribbon arcs
     ctx.save();
-    ctx.fillStyle = themeId === 'nordic_white' ? 'rgba(51,65,85,0.08)' : 'rgba(255,255,255,0.08)';
-    for (let gx = 48; gx < W; gx += 72) {
-        for (let gy = 48; gy < H; gy += 72) {
-            ctx.beginPath();
-            ctx.arc(gx, gy, 4, 0, Math.PI * 2);
-            ctx.fill();
-        }
+    ctx.strokeStyle = ribbonColor;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-60, H * 0.24);
+    ctx.bezierCurveTo(W * 0.35, H * 0.14, W * 0.68, H * 0.34, W + 60, H * 0.22);
+    ctx.stroke();
+
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-60, H * 0.78);
+    ctx.bezierCurveTo(W * 0.32, H * 0.86, W * 0.72, H * 0.68, W + 60, H * 0.76);
+    ctx.stroke();
+
+    // Delicate inset editorial poster frame line
+    ctx.strokeStyle = borderStroke;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(26, 26, W - 52, H - 52, 34);
+    ctx.stroke();
+    ctx.restore();
+
+    // Thoughtful Y2K 4-point sparkles in corners
+    drawSparkleStar(ctx, 84, 96, 18, starA);
+    drawSparkleStar(ctx, 114, 126, 10, starB);
+    drawSparkleStar(ctx, W - 82, 104, 20, starB, 'rgba(255,255,255,0.65)');
+    drawSparkleStar(ctx, W - 116, 140, 11, starA);
+    drawSparkleStar(ctx, 88, H - 108, 16, starB);
+    drawSparkleStar(ctx, W - 84, H - 96, 14, starA);
+}
+
+function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, cardW, cardH, slots, showPriceTag) {
+    const isLightOuter = themeId === 'nordic_white' || themeId === 'sakura_pink';
+    const inkPrimary = isLightOuter ? (themeId === 'sakura_pink' ? '#BE185D' : '#0058A3') : '#FFFFFF';
+    const inkSub = isLightOuter ? 'rgba(0, 88, 163, 0.68)' : 'rgba(255, 255, 255, 0.78)';
+    const accentYellow = '#FFDB00';
+    const accentPink = '#FF4D9D';
+    const todayStr = new Date().toLocaleDateString('zh-HK').replace(/\//g, '.');
+
+    ctx.save();
+    if (layout === '1x4') {
+        // Left thin margin: crisp editorial film frame numbers 01-04 aligned with each photo
+        ctx.textAlign = 'center';
+        slots.forEach((slot, i) => {
+            const numX = Math.round(cardX / 2) + 8;
+            const numY = slot.y + 42;
+            ctx.fillStyle = inkSub;
+            ctx.font = '900 22px Inter, sans-serif';
+            ctx.fillText(`0${i + 1}`, numX, numY);
+            ctx.fillStyle = isLightOuter ? 'rgba(0,88,163,0.22)' : 'rgba(255,255,255,0.28)';
+            ctx.fillRect(numX - 10, numY + 12, 20, 2);
+        });
+
+        // Right editorial sidebar (x = cardX + cardW + 30 .. W - 36)
+        const sideL = cardX + cardW + 32;
+        const sideW = W - sideL - 38;
+        const sideCx = sideL + sideW / 2;
+
+        // Top-right glossy studio pill
+        const pillW = Math.min(270, sideW - 8);
+        const pillH = 44;
+        const pillX = sideCx - pillW / 2;
+        const pillY = 148;
+        const pg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+        pg.addColorStop(0, '#FFDB00');
+        pg.addColorStop(0.55, '#FFF3A1');
+        pg.addColorStop(1, '#FFD1E8');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 22);
+        ctx.fill();
+        ctx.fillStyle = '#0058A3';
+        ctx.textAlign = 'center';
+        ctx.font = '900 18px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+        ctx.fillText('🇸🇪 貼紙相機 · 鯊魚館', sideCx, pillY + 29);
+
+        // Top-right stylish cursive "Shaku-cam" title
+        ctx.save();
+        ctx.font = '400 58px "Berkshire Swash", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = accentPink;
+        ctx.fillText('Shaku-cam', sideCx + 2, 266);
+        ctx.fillStyle = isLightOuter && themeId === 'nordic_white' ? '#0058A3' : '#FFFFFF';
+        ctx.fillText('Shaku-cam', sideCx, 263);
+        ctx.restore();
+
+        // Subtitle + date capsule
+        ctx.fillStyle = inkSub;
+        ctx.textAlign = 'center';
+        ctx.font = '900 19px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+        ctx.fillText('IKEA 鯊魚影相館', sideCx, 306);
+
+        ctx.fillStyle = isLightOuter ? 'rgba(0,88,163,0.12)' : 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.roundRect(sideCx - 92, 326, 184, 34, 17);
+        ctx.fill();
+        ctx.fillStyle = inkPrimary;
+        ctx.font = '800 17px Inter, sans-serif';
+        ctx.fillText(`4-CUT · ${todayStr}`, sideCx, 349);
+
+        // Mid-right vertical editorial magazine strip text
+        ctx.save();
+        ctx.translate(sideCx, 745);
+        ctx.rotate(Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.28)' : 'rgba(255, 255, 255, 0.28)';
+        ctx.font = '900 21px Inter, sans-serif';
+        ctx.fillText('SWEDISH  SHARK  PHOTO  BOOTH  ·  LIMITED  EDITION', 0, 8);
+        ctx.restore();
+
+        // Editorial circular stamp seal between vertical typography and price tag
+        ctx.save();
+        ctx.translate(sideCx, 1210);
+        ctx.rotate(-0.14);
+        ctx.strokeStyle = isLightOuter ? 'rgba(0, 88, 163, 0.32)' : 'rgba(255, 219, 0, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 62, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 53, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.55)' : 'rgba(255, 219, 0, 0.80)';
+        ctx.textAlign = 'center';
+        ctx.font = '900 13px Inter, sans-serif';
+        ctx.fillText('★ SHAKU STUDIO ★', 0, -10);
+        ctx.font = '900 18px Inter, sans-serif';
+        ctx.fillText('4-CUT', 0, 12);
+        ctx.font = '800 12px Inter, sans-serif';
+        ctx.fillText('EST. 2026', 0, 30);
+        ctx.restore();
+
+        // Decorative sparkles in right sidebar
+        drawSparkleStar(ctx, sideL + 24, 415, 14, accentYellow);
+        drawSparkleStar(ctx, sideL + sideW - 22, 1285, 16, accentPink);
+    } else if (layout === '2x2') {
+        // Top Story Hero Header above 2x2 card
+        ctx.save();
+        ctx.font = '400 84px "Berkshire Swash", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = accentPink;
+        ctx.fillText('Shaku-cam', W / 2 + 3, cardY - 148);
+        ctx.fillStyle = isLightOuter && themeId === 'nordic_white' ? '#0058A3' : '#FFFFFF';
+        ctx.fillText('Shaku-cam', W / 2, cardY - 152);
+        ctx.restore();
+
+        // Glossy Y2K pill below title
+        const pillW = 450, pillH = 50;
+        const pillX = (W - pillW) / 2, pillY = cardY - 116;
+        const pg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+        pg.addColorStop(0, '#FFDB00');
+        pg.addColorStop(0.55, '#FFF3A1');
+        pg.addColorStop(1, '#FFD1E8');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 25);
+        ctx.fill();
+        ctx.fillStyle = '#0058A3';
+        ctx.textAlign = 'center';
+        ctx.font = '900 22px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+        ctx.fillText(`🇸🇪 IKEA 鯊魚影相館 · 4-CUT · ${todayStr}`, W / 2, pillY + 33);
+
+        // Bottom-left editorial magazine footer stamp below 2x2 card
+        const footY = cardY + cardH + 115;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = inkPrimary;
+        ctx.font = '900 28px Inter, "Noto Sans TC", sans-serif';
+        ctx.fillText('SHAKU PHOTO STUDIO', cardX + 10, footY);
+        ctx.fillStyle = inkSub;
+        ctx.font = '700 20px Inter, "Noto Sans TC", sans-serif';
+        ctx.fillText(`HONG KONG · 4-CUT COLLECTION · ${todayStr}`, cardX + 10, footY + 38);
+
+        // Decorative pastel wave accent under bottom-left text
+        ctx.strokeStyle = isLightOuter ? 'rgba(255, 77, 157, 0.45)' : 'rgba(255, 219, 0, 0.55)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cardX + 10, footY + 66);
+        ctx.quadraticCurveTo(cardX + 110, footY + 52, cardX + 210, footY + 66);
+        ctx.quadraticCurveTo(cardX + 310, footY + 80, cardX + 410, footY + 66);
+        ctx.stroke();
+
+        drawSparkleStar(ctx, cardX + 40, cardY - 175, 16, accentYellow);
+        drawSparkleStar(ctx, cardX + cardW - 44, cardY - 165, 18, accentPink);
     }
     ctx.restore();
 }
@@ -396,28 +655,28 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         const slotH = H - headerH - footerH - 30;
         slots = [{ x: pad, y: headerH + 12, w: slotW, h: slotH, idx: 0 }];
     } else if (fourCutLayout === '1x4') {
-        // Classic 1x4 strip with 4:3 landscape slots mounted on 9:16 IG Story poster
+        // Editorial 1x4 strip placed slightly left-of-center to showcase right magazine sidebar + vertical IKEA tag
         pad = 28;
-        footerH = 168;
+        footerH = 164;
         const gap = 16, headerH = 68;
         const sw = 500, sh = 375;
         cardW = sw + pad * 2;
         cardH = headerH + sh * 4 + gap * 3 + footerH + 14;
-        cardX = Math.round((W - cardW) / 2);
+        cardX = 124;
         cardY = Math.round((H - cardH) / 2);
         for (let i = 0; i < 4; i++) {
             slots.push({ x: cardX + pad, y: cardY + headerH + i * (sh + gap), w: sw, h: sh, idx: i });
         }
     } else {
-        // 2x2 grid card mounted on 9:16 IG Story poster
+        // 2x2 grid card mounted on 9:16 IG Story poster with generous top header & bottom showcase
         pad = 38;
-        footerH = 200;
+        footerH = 196;
         const gap = 22, headerH = 76;
         const sw = 430, sh = 322;
         cardW = pad * 2 + sw * 2 + gap;
         cardH = headerH + sh * 2 + gap + footerH + 16;
         cardX = Math.round((W - cardW) / 2);
-        cardY = Math.round((H - cardH) / 2);
+        cardY = 446;
         slots = [
             { x: cardX + pad, y: cardY + headerH, w: sw, h: sh, idx: 0 },
             { x: cardX + pad + sw + gap, y: cardY + headerH, w: sw, h: sh, idx: 1 },
@@ -426,27 +685,17 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         ];
     }
 
-    // Backdrop: Single fills full 9:16; 4-Cut places shadowed strip/grid card over 9:16 wallpaper
+    // Backdrop: Single fills full 9:16; 4-Cut places shadowed strip/grid card over dreamy dot-free 9:16 poster
     let isDark;
     if (appMode === 'single') {
         isDark = drawCardBackdrop(ctx, 0, 0, W, H, currentTheme, 0);
     } else {
         drawStoryOuterWallpaper(ctx, W, H, currentTheme);
-        if (fourCutLayout === '2x2') {
-            ctx.save();
-            ctx.fillStyle = currentTheme === 'nordic_white' ? '#1E293B' : '#FFFFFF';
-            ctx.font = '900 44px Inter, "Noto Sans TC", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('🦈 SHAKU-CAM · 4-CUT', W / 2, cardY - 120);
-            ctx.font = '700 24px "Noto Sans TC", sans-serif';
-            ctx.globalAlpha = 0.85;
-            ctx.fillText('IKEA 鯊魚影相館 · IG STORY 9:16', W / 2, cardY - 70);
-            ctx.restore();
-        }
+        drawEditorialPosterDecor(ctx, W, H, currentTheme, fourCutLayout, cardX, cardY, cardW, cardH, slots, document.getElementById('togglePriceTag').checked);
         ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
-        ctx.shadowBlur = 36;
-        ctx.shadowOffsetY = 14;
+        ctx.shadowColor = 'rgba(0, 18, 46, 0.34)';
+        ctx.shadowBlur = 42;
+        ctx.shadowOffsetY = 16;
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
         ctx.roundRect(cardX, cardY, cardW, cardH, 24);
@@ -522,24 +771,24 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
     if (showPriceTag) {
         let tagW, tagH, tagX, tagY, tiltDeg;
         if (appMode === 'single') {
-            tagW = 244;
-            tagH = 406;
+            tagW = 248;
+            tagH = 412;
             tagX = W - pad - tagW + 6;
             tagY = H - tagH - 36;
             tiltDeg = -3;
         } else if (fourCutLayout === '1x4') {
-            // Pin vertical IKEA price tag stylishly on the right edge of the 1x4 strip
-            tagW = 228;
-            tagH = 380;
-            tagX = Math.min(W - tagW - 22, cardX + cardW - 14);
-            tagY = cardY + cardH - tagH - 14;
-            tiltDeg = -4;
+            // Showcase vertical IKEA price tag cleanly in the right editorial sidebar beside the 1x4 strip
+            tagW = 276;
+            tagH = 460;
+            tagX = cardX + cardW + 52;
+            tagY = cardY + cardH - tagH - 22;
+            tiltDeg = -3.5;
         } else {
-            // Pin vertical IKEA price tag at bottom-right of 2x2 card extending cleanly into bottom Story margin
-            tagW = 238;
-            tagH = 396;
-            tagX = cardX + cardW - tagW - 16;
-            tagY = cardY + cardH - 204;
+            // Showcase vertical IKEA price tag at bottom-right of 2x2 card extending cleanly into bottom Story margin
+            tagW = 256;
+            tagH = 426;
+            tagX = cardX + cardW - tagW - 14;
+            tagY = cardY + cardH - 186;
             tiltDeg = -3.5;
         }
         drawIkeaSharkPriceTag(ctx, tagX, tagY, tagW, tagH, {
