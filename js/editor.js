@@ -184,26 +184,31 @@ function getThemePreviewDataURL(themeId) {
 
     drawStoryOuterWallpaper(ctx, 1080, 1920, themeId);
 
-    // Mini 1x4 card on the left + mini vertical IKEA price tag on the bottom-right
-    const cx = 124, cy = 90, cw = 556, ch = 1740;
+    // Mini 1x4 Korean Life4Cut strip on the left + mini vertical IKEA price tag on the bottom-right
+    const cx = 124, cy = 80, cw = 556, ch = 1760;
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 18, 46, 0.35)';
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.30)';
     ctx.shadowBlur = 40;
     ctx.shadowOffsetY = 16;
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.roundRect(cx, cy, cw, ch, 26);
+    ctx.roundRect(cx, cy, cw, ch, 8);
     ctx.fill();
     ctx.restore();
 
-    const isDark = drawCardBackdrop(ctx, cx, cy, cw, ch, themeId, 26);
+    const isDark = drawCardBackdrop(ctx, cx, cy, cw, ch, themeId, 8, true);
 
-    // 4 cute mini photo slot placeholders
+    // 4 crisp rectangular Korean Life4Cut photo placeholders
     for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = isDark ? 'rgba(255,255,255,0.20)' : '#DBEAFE';
+        ctx.fillStyle = isDark ? 'rgba(255,255,255,0.24)' : 'rgba(15, 23, 42, 0.10)';
         ctx.beginPath();
-        ctx.roundRect(cx + 34, cy + 92 + i * 380, cw - 68, 344, 18);
+        ctx.roundRect(cx + 26, cy + 56 + i * 372, cw - 52, 354, 6);
         ctx.fill();
+    }
+
+    // Mini cute shark mascot preview in Korean strip footer
+    if (typeof drawPureCanvasShark === 'function') {
+        drawPureCanvasShark(ctx, cx + cw - 92, cy + ch - 110, 95, 'normal');
     }
 
     // Mini yellow IKEA price tag preview silhouette in bottom-right
@@ -294,8 +299,12 @@ function setQuickPrice(val) {
     renderEditorCanvas(true);
 }
 
-function drawCardBackdrop(ctx, x, y, w, h, themeId, radius = 0) {
-    const isDark = themeId === 'deep_sea' || themeId === 'vintage_black';
+function drawCardBackdrop(ctx, x, y, w, h, themeId, radius = 0, isKoreanStrip = false) {
+    // In Korean 4-cut mode, ikea_tag uses iconic IKEA Royal Blue strip paper; in Single mode it stays classic clean white
+    const isDark = isKoreanStrip
+        ? (themeId === 'ikea_tag' || themeId === 'deep_sea' || themeId === 'vintage_black')
+        : (themeId === 'deep_sea' || themeId === 'vintage_black');
+
     ctx.save();
     if (radius > 0) {
         ctx.beginPath();
@@ -303,34 +312,162 @@ function drawCardBackdrop(ctx, x, y, w, h, themeId, radius = 0) {
         ctx.clip();
     }
 
-    if (themeId === 'ikea_tag') {
-        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = '#0058A3'; ctx.fillRect(x, y, w, 14);
-        ctx.fillStyle = '#FFDB00'; ctx.fillRect(x, y + 14, w, 8);
-        ctx.fillStyle = '#0058A3'; ctx.font = `900 ${Math.round(Math.min(28, w * 0.036))}px Inter, "Noto Sans TC", sans-serif`;
-        ctx.textAlign = 'center'; ctx.fillText('🇸🇪 SHAKU PHOTO STUDIO · IKEA 鯊魚影相館', x + w / 2, y + 50);
-    } else if (themeId === 'nordic_white') {
-        ctx.fillStyle = '#F8FAFC'; ctx.fillRect(x, y, w, h);
-        ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 10; ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
-        ctx.fillStyle = '#334155'; ctx.font = `900 ${Math.round(Math.min(26, w * 0.034))}px Inter, "Noto Sans TC", sans-serif`;
-        ctx.textAlign = 'center'; ctx.fillText('🤍 NORDIC MINIMAL · SHAKU STUDIO', x + w / 2, y + 48);
-    } else if (themeId === 'deep_sea') {
-        const g = ctx.createLinearGradient(x, y, x, y + h);
-        g.addColorStop(0, '#0284C7'); g.addColorStop(1, '#003B73');
-        ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = '#FFDB00'; ctx.font = `900 ${Math.round(Math.min(28, w * 0.036))}px Inter, "Noto Sans TC", sans-serif`;
-        ctx.textAlign = 'center'; ctx.fillText('🌊 DEEP SEA SHAKU PARTY', x + w / 2, y + 46);
-    } else if (themeId === 'sakura_pink') {
-        ctx.fillStyle = '#FCE7F3'; ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = '#DB2777'; ctx.font = `900 ${Math.round(Math.min(28, w * 0.036))}px Inter, "Noto Sans TC", sans-serif`;
-        ctx.textAlign = 'center'; ctx.fillText('🌸 SAKURA SHAKU CLUB ✨', x + w / 2, y + 48);
-    } else { // vintage_black
-        ctx.fillStyle = '#111827'; ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = '#FFDB00'; ctx.font = `900 ${Math.round(Math.min(28, w * 0.036))}px Inter, "Noto Sans TC", sans-serif`;
-        ctx.textAlign = 'center'; ctx.fillText('🎞️ VINTAGE FILM · SHAKU 4-CUT', x + w / 2, y + 48);
+    if (isKoreanStrip) {
+        // Authentic Korean Life4Cut (인생네컷 / Photoism / Haru Film) colored photo paper strip
+        if (themeId === 'ikea_tag') {
+            ctx.fillStyle = '#0058A3';
+            ctx.fillRect(x, y, w, h);
+            // Subtle IKEA yellow top micro-accent line
+            ctx.fillStyle = '#FFDB00';
+            ctx.fillRect(x, y, w, 7);
+            ctx.fillStyle = '#FFDB00';
+            ctx.font = `900 ${Math.round(Math.min(18, w * 0.030))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('SHAKU FOUR CUT   ·   인생네컷   ·   🇸🇪', x + w / 2, y + 32);
+        } else if (themeId === 'nordic_white') {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = '#0058A3';
+            ctx.font = `900 ${Math.round(Math.min(18, w * 0.030))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('SHAKU FOUR CUT   ·   인생네컷   ·   HARU', x + w / 2, y + 30);
+        } else if (themeId === 'deep_sea') {
+            const g = ctx.createLinearGradient(x, y, x, y + h);
+            g.addColorStop(0, '#082F49');
+            g.addColorStop(1, '#0C4A6E');
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = '#7DD3FC';
+            ctx.font = `900 ${Math.round(Math.min(18, w * 0.030))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('DEEP SEA FOUR CUT   ·   인생네컷   ·   🌊', x + w / 2, y + 30);
+        } else if (themeId === 'sakura_pink') {
+            const g = ctx.createLinearGradient(x, y, x, y + h);
+            g.addColorStop(0, '#FDE2EE');
+            g.addColorStop(1, '#FBCFE8');
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = '#BE185D';
+            ctx.font = `900 ${Math.round(Math.min(18, w * 0.030))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('SAKURA FOUR CUT   ·   인생네컷   ·   🌸', x + w / 2, y + 30);
+        } else { // vintage_black (Photoism classic matte black)
+            ctx.fillStyle = '#141416';
+            ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = '#FFDB00';
+            ctx.font = `900 ${Math.round(Math.min(18, w * 0.030))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('PHOTOISM  ×  SHAKU 4-CUT   ·   인생네컷', x + w / 2, y + 30);
+        }
+
+        // Subtle crisp printed photo paper inner edge sheen
+        ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.08)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    } else {
+        if (themeId === 'ikea_tag') {
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = '#0058A3'; ctx.fillRect(x, y, w, 14);
+            ctx.fillStyle = '#FFDB00'; ctx.fillRect(x, y + 14, w, 8);
+            ctx.fillStyle = '#0058A3'; ctx.font = `900 ${Math.round(Math.min(28, w * 0.036))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillText('🇸🇪 SHAKU PHOTO STUDIO · IKEA 鯊魚影相館', x + w / 2, y + 50);
+        } else if (themeId === 'nordic_white') {
+            ctx.fillStyle = '#F8FAFC'; ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 10; ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
+            ctx.fillStyle = '#334155'; ctx.font = `900 ${Math.round(Math.min(26, w * 0.034))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillText('🤍 NORDIC MINIMAL · SHAKU STUDIO', x + w / 2, y + 48);
+        } else if (themeId === 'deep_sea') {
+            const g = ctx.createLinearGradient(x, y, x, y + h);
+            g.addColorStop(0, '#0284C7'); g.addColorStop(1, '#003B73');
+            ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = '#FFDB00'; ctx.font = `900 ${Math.round(Math.min(28, w * 0.036))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillText('🌊 DEEP SEA SHAKU PARTY', x + w / 2, y + 46);
+        } else if (themeId === 'sakura_pink') {
+            ctx.fillStyle = '#FCE7F3'; ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = '#DB2777'; ctx.font = `900 ${Math.round(Math.min(28, w * 0.036))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillText('🌸 SAKURA SHAKU CLUB ✨', x + w / 2, y + 48);
+        } else { // vintage_black
+            ctx.fillStyle = '#111827'; ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = '#FFDB00'; ctx.font = `900 ${Math.round(Math.min(28, w * 0.036))}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillText('🎞️ VINTAGE FILM · SHAKU 4-CUT', x + w / 2, y + 48);
+        }
     }
     ctx.restore();
     return isDark;
+}
+
+function drawKoreanStripFrameDecor(ctx, slots, themeId, isDark, layout) {
+    // Authentic Korean character-collab Life4Cut border doodles & peeking Shaku sharks!
+    const accent = isDark ? '#FFDB00' : (themeId === 'sakura_pink' ? '#EC4899' : '#0058A3');
+    const accentSoft = themeId === 'sakura_pink' ? '#FFFFFF' : '#FF79B7';
+    const todayDot = new Date().toLocaleDateString('zh-HK').replace(/\//g, '.');
+
+    ctx.save();
+    // 1. Cute mini Shaku shark peeking over the top-right corner of Photo #1
+    if (slots[0] && typeof drawPureCanvasShark === 'function') {
+        const s0 = slots[0];
+        ctx.save();
+        ctx.translate(s0.x + s0.w - 22, s0.y + 18);
+        ctx.rotate(0.22);
+        drawPureCanvasShark(ctx, 0, 0, layout === '1x4' ? 42 : 36, 'normal');
+        ctx.restore();
+        drawSparkleStar(ctx, s0.x + 18, s0.y + 18, 10, accent);
+    }
+
+    // 2. Cute Korean hand-drawn-style heart & sparkle on Photo #2 edge
+    if (slots[1]) {
+        const s1 = slots[1];
+        const hx = s1.x + 22, hy = s1.y + s1.h - 14;
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.rotate(-0.18);
+        ctx.fillStyle = accentSoft;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.5;
+        const r = 12;
+        ctx.beginPath();
+        ctx.moveTo(0, r * 0.8);
+        ctx.bezierCurveTo(-r * 1.4, -r * 0.1, -r * 0.8, -r * 1.2, 0, -r * 0.35);
+        ctx.bezierCurveTo(r * 0.8, -r * 1.2, r * 1.4, -r * 0.1, 0, r * 0.8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawSparkleStar(ctx, s1.x + s1.w - 18, s1.y + s1.h - 18, 9, accent);
+    }
+
+    // 3. Tiny IKEA-themed mini yellow price-tag doodle + bubbles on Photo #3 corner
+    if (slots[2]) {
+        const s2 = slots[2];
+        ctx.save();
+        ctx.translate(s2.x + s2.w - 26, s2.y + 14);
+        ctx.rotate(-0.16);
+        ctx.fillStyle = '#FFDB00';
+        ctx.strokeStyle = '#0058A3';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-20, -10, 40, 20, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0058A3';
+        ctx.font = '900 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SHAKU', 0, 3);
+        ctx.restore();
+    }
+
+    // 4. Authentic Haru Film / Life4Cut crisp white date watermark inside Photo #4 bottom-right
+    if (slots[3]) {
+        const s3 = slots[3];
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.font = '800 17px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${todayDot}  SHAKU4CUT`, s3.x + s3.w - 14, s3.y + s3.h - 14);
+        ctx.restore();
+    }
+    ctx.restore();
 }
 
 function drawSparkleStar(ctx, cx, cy, r, fill, stroke = null) {
@@ -362,61 +499,65 @@ function drawStoryOuterWallpaper(ctx, W, H, themeId) {
     let starA = '#FFDB00', starB = '#FF8EC7';
 
     if (themeId === 'ikea_tag') {
+        // Soft Nordic Sky-Cream pastel poster so the IKEA Royal Blue Korean 4-cut strip pops with maximum contrast!
+        g.addColorStop(0, '#E3F0FF');
+        g.addColorStop(0.52, '#F4F9FF');
+        g.addColorStop(1, '#FFF9DE');
+        orbs = [
+            { x: W * 0.86, y: H * 0.14, r: 460, c0: 'rgba(255, 219, 0, 0.30)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.14, y: H * 0.28, r: 440, c0: 'rgba(56, 152, 255, 0.18)', c1: 'rgba(56, 152, 255, 0)' },
+            { x: W * 0.84, y: H * 0.84, r: 480, c0: 'rgba(255, 162, 210, 0.24)', c1: 'rgba(255, 162, 210, 0)' }
+        ];
+        ribbonColor = 'rgba(0, 88, 163, 0.10)';
+        borderStroke = 'rgba(0, 88, 163, 0.18)';
+        starA = '#0058A3'; starB = '#FF4D9D';
+    } else if (themeId === 'nordic_white') {
+        // Signature Dreamy IKEA Blue outer poster paired with Haru Film crisp white strip!
         g.addColorStop(0, '#00488F');
         g.addColorStop(0.48, '#0B69C7');
         g.addColorStop(1, '#003770');
         orbs = [
-            { x: W * 0.88, y: H * 0.14, r: 460, c0: 'rgba(255, 219, 0, 0.30)', c1: 'rgba(255, 219, 0, 0)' },
-            { x: W * 0.12, y: H * 0.26, r: 420, c0: 'rgba(255, 130, 198, 0.26)', c1: 'rgba(255, 130, 198, 0)' },
-            { x: W * 0.82, y: H * 0.84, r: 520, c0: 'rgba(96, 185, 255, 0.30)', c1: 'rgba(96, 185, 255, 0)' },
-            { x: W * 0.14, y: H * 0.88, r: 420, c0: 'rgba(255, 150, 210, 0.20)', c1: 'rgba(255, 150, 210, 0)' }
+            { x: W * 0.88, y: H * 0.14, r: 460, c0: 'rgba(255, 219, 0, 0.28)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.12, y: H * 0.26, r: 420, c0: 'rgba(255, 130, 198, 0.24)', c1: 'rgba(255, 130, 198, 0)' },
+            { x: W * 0.82, y: H * 0.84, r: 520, c0: 'rgba(96, 185, 255, 0.28)', c1: 'rgba(96, 185, 255, 0)' }
         ];
-    } else if (themeId === 'nordic_white') {
-        g.addColorStop(0, '#FCFBF8');
-        g.addColorStop(0.5, '#F0F6FC');
-        g.addColorStop(1, '#FDF2F8');
-        orbs = [
-            { x: W * 0.86, y: H * 0.16, r: 460, c0: 'rgba(255, 219, 0, 0.22)', c1: 'rgba(255, 219, 0, 0)' },
-            { x: W * 0.14, y: H * 0.78, r: 480, c0: 'rgba(147, 197, 253, 0.26)', c1: 'rgba(147, 197, 253, 0)' },
-            { x: W * 0.80, y: H * 0.86, r: 420, c0: 'rgba(249, 168, 212, 0.24)', c1: 'rgba(249, 168, 212, 0)' }
-        ];
-        ribbonColor = 'rgba(0, 88, 163, 0.08)';
-        borderStroke = 'rgba(0, 88, 163, 0.16)';
-        starA = '#0058A3'; starB = '#FF69B4';
+        ribbonColor = 'rgba(255, 255, 255, 0.14)';
+        borderStroke = 'rgba(255, 255, 255, 0.24)';
+        starA = '#FFDB00'; starB = '#FF8EC7';
     } else if (themeId === 'deep_sea') {
-        g.addColorStop(0, '#021B3A');
-        g.addColorStop(0.5, '#035388');
-        g.addColorStop(1, '#012442');
+        g.addColorStop(0, '#D8F1FF');
+        g.addColorStop(0.5, '#EBF8FF');
+        g.addColorStop(1, '#E0E7FF');
         orbs = [
-            { x: W * 0.84, y: H * 0.18, r: 480, c0: 'rgba(56, 189, 248, 0.30)', c1: 'rgba(56, 189, 248, 0)' },
-            { x: W * 0.18, y: H * 0.72, r: 460, c0: 'rgba(129, 140, 248, 0.24)', c1: 'rgba(129, 140, 248, 0)' },
-            { x: W * 0.85, y: H * 0.85, r: 420, c0: 'rgba(255, 219, 0, 0.16)', c1: 'rgba(255, 219, 0, 0)' }
+            { x: W * 0.84, y: H * 0.18, r: 480, c0: 'rgba(56, 189, 248, 0.28)', c1: 'rgba(56, 189, 248, 0)' },
+            { x: W * 0.18, y: H * 0.72, r: 460, c0: 'rgba(99, 102, 241, 0.18)', c1: 'rgba(99, 102, 241, 0)' }
         ];
-        ribbonColor = 'rgba(125, 211, 252, 0.16)';
-        starA = '#7DD3FC'; starB = '#FFDB00';
+        ribbonColor = 'rgba(3, 105, 161, 0.12)';
+        borderStroke = 'rgba(3, 105, 161, 0.20)';
+        starA = '#0284C7'; starB = '#FFDB00';
     } else if (themeId === 'sakura_pink') {
-        g.addColorStop(0, '#FFF1F7');
-        g.addColorStop(0.48, '#FFD6E9');
-        g.addColorStop(1, '#F9A8D4');
+        g.addColorStop(0, '#FFF5F9');
+        g.addColorStop(0.52, '#FFE6F2');
+        g.addColorStop(1, '#FFFBF0');
         orbs = [
-            { x: W * 0.86, y: H * 0.14, r: 460, c0: 'rgba(255, 255, 255, 0.65)', c1: 'rgba(255, 255, 255, 0)' },
-            { x: W * 0.15, y: H * 0.68, r: 460, c0: 'rgba(255, 219, 0, 0.22)', c1: 'rgba(255, 219, 0, 0)' },
-            { x: W * 0.80, y: H * 0.86, r: 440, c0: 'rgba(244, 114, 182, 0.28)', c1: 'rgba(244, 114, 182, 0)' }
+            { x: W * 0.86, y: H * 0.14, r: 460, c0: 'rgba(255, 255, 255, 0.70)', c1: 'rgba(255, 255, 255, 0)' },
+            { x: W * 0.15, y: H * 0.68, r: 460, c0: 'rgba(255, 219, 0, 0.20)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.80, y: H * 0.86, r: 440, c0: 'rgba(244, 114, 182, 0.26)', c1: 'rgba(244, 114, 182, 0)' }
         ];
-        ribbonColor = 'rgba(255, 255, 255, 0.45)';
-        borderStroke = 'rgba(255, 255, 255, 0.62)';
-        starA = '#FFFFFF'; starB = '#FF4D9D';
-    } else { // vintage_black
-        g.addColorStop(0, '#18181B');
-        g.addColorStop(0.52, '#0F172A');
-        g.addColorStop(1, '#09090B');
+        ribbonColor = 'rgba(219, 39, 119, 0.10)';
+        borderStroke = 'rgba(219, 39, 119, 0.18)';
+        starA = '#EC4899'; starB = '#FFDB00';
+    } else { // vintage_black (Warm Korean Photoism stone-cream outer poster)
+        g.addColorStop(0, '#F3F1EC');
+        g.addColorStop(0.52, '#E7E3DB');
+        g.addColorStop(1, '#DDD7CC');
         orbs = [
-            { x: W * 0.84, y: H * 0.16, r: 460, c0: 'rgba(255, 219, 0, 0.16)', c1: 'rgba(255, 219, 0, 0)' },
-            { x: W * 0.18, y: H * 0.78, r: 440, c0: 'rgba(244, 114, 182, 0.15)', c1: 'rgba(244, 114, 182, 0)' }
+            { x: W * 0.84, y: H * 0.16, r: 460, c0: 'rgba(255, 219, 0, 0.18)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.18, y: H * 0.78, r: 440, c0: 'rgba(180, 150, 120, 0.16)', c1: 'rgba(180, 150, 120, 0)' }
         ];
-        ribbonColor = 'rgba(255, 219, 0, 0.14)';
-        borderStroke = 'rgba(255, 219, 0, 0.24)';
-        starA = '#FFDB00'; starB = '#FDE68A';
+        ribbonColor = 'rgba(24, 24, 27, 0.08)';
+        borderStroke = 'rgba(24, 24, 27, 0.16)';
+        starA = '#18181B'; starB = '#D97706';
     }
 
     ctx.fillStyle = g;
@@ -464,9 +605,14 @@ function drawStoryOuterWallpaper(ctx, W, H, themeId) {
 }
 
 function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, cardW, cardH, slots, showPriceTag) {
-    const isLightOuter = themeId === 'nordic_white' || themeId === 'sakura_pink';
-    const inkPrimary = isLightOuter ? (themeId === 'sakura_pink' ? '#BE185D' : '#0058A3') : '#FFFFFF';
-    const inkSub = isLightOuter ? 'rgba(0, 88, 163, 0.68)' : 'rgba(255, 255, 255, 0.78)';
+    // Only nordic_white uses a dark IKEA-blue outer poster; the other 4 use light Korean pastel outer posters
+    const isLightOuter = themeId !== 'nordic_white';
+    const inkPrimary = isLightOuter
+        ? (themeId === 'sakura_pink' ? '#BE185D' : themeId === 'vintage_black' ? '#18181B' : '#0058A3')
+        : '#FFFFFF';
+    const inkSub = isLightOuter
+        ? (themeId === 'vintage_black' ? 'rgba(24, 24, 27, 0.62)' : 'rgba(0, 88, 163, 0.68)')
+        : 'rgba(255, 255, 255, 0.82)';
     const accentYellow = '#FFDB00';
     const accentPink = '#FF4D9D';
     const todayStr = new Date().toLocaleDateString('zh-HK').replace(/\//g, '.');
@@ -490,8 +636,8 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
         const sideW = W - sideL - 38;
         const sideCx = sideL + sideW / 2;
 
-        // Top-right glossy studio pill
-        const pillW = Math.min(270, sideW - 8);
+        // Top-right glossy Korean Life4Cut x IKEA pill
+        const pillW = Math.min(276, sideW - 4);
         const pillH = 44;
         const pillX = sideCx - pillW / 2;
         const pillY = 148;
@@ -505,16 +651,16 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
         ctx.fill();
         ctx.fillStyle = '#0058A3';
         ctx.textAlign = 'center';
-        ctx.font = '900 18px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
-        ctx.fillText('🇸🇪 貼紙相機 · 鯊魚館', sideCx, pillY + 29);
+        ctx.font = '900 17px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+        ctx.fillText('인생네컷  ×  IKEA SHAKU', sideCx, pillY + 29);
 
         // Top-right stylish cursive "Shaku-cam" title
         ctx.save();
         ctx.font = '400 58px "Berkshire Swash", Georgia, serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = accentPink;
+        ctx.fillStyle = isLightOuter ? accentPink : accentPink;
         ctx.fillText('Shaku-cam', sideCx + 2, 266);
-        ctx.fillStyle = isLightOuter && themeId === 'nordic_white' ? '#0058A3' : '#FFFFFF';
+        ctx.fillStyle = isLightOuter ? inkPrimary : '#FFFFFF';
         ctx.fillText('Shaku-cam', sideCx, 263);
         ctx.restore();
 
@@ -522,31 +668,31 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
         ctx.fillStyle = inkSub;
         ctx.textAlign = 'center';
         ctx.font = '900 19px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
-        ctx.fillText('IKEA 鯊魚影相館', sideCx, 306);
+        ctx.fillText('韓式鯊魚人生四格', sideCx, 306);
 
-        ctx.fillStyle = isLightOuter ? 'rgba(0,88,163,0.12)' : 'rgba(255,255,255,0.16)';
+        ctx.fillStyle = isLightOuter ? 'rgba(0,88,163,0.10)' : 'rgba(255,255,255,0.16)';
         ctx.beginPath();
-        ctx.roundRect(sideCx - 92, 326, 184, 34, 17);
+        ctx.roundRect(sideCx - 96, 326, 192, 34, 17);
         ctx.fill();
         ctx.fillStyle = inkPrimary;
         ctx.font = '800 17px Inter, sans-serif';
         ctx.fillText(`4-CUT · ${todayStr}`, sideCx, 349);
 
-        // Mid-right vertical editorial magazine strip text
+        // Mid-right vertical Korean Life4Cut magazine strip text
         ctx.save();
         ctx.translate(sideCx, 745);
         ctx.rotate(Math.PI / 2);
         ctx.textAlign = 'center';
-        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.28)' : 'rgba(255, 255, 255, 0.28)';
+        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.26)' : 'rgba(255, 255, 255, 0.28)';
         ctx.font = '900 21px Inter, sans-serif';
-        ctx.fillText('SWEDISH  SHARK  PHOTO  BOOTH  ·  LIMITED  EDITION', 0, 8);
+        ctx.fillText('KOREAN  LIFE4CUT   ×   IKEA  SHARK  EDITION', 0, 8);
         ctx.restore();
 
         // Editorial circular stamp seal between vertical typography and price tag
         ctx.save();
         ctx.translate(sideCx, 1210);
         ctx.rotate(-0.14);
-        ctx.strokeStyle = isLightOuter ? 'rgba(0, 88, 163, 0.32)' : 'rgba(255, 219, 0, 0.55)';
+        ctx.strokeStyle = isLightOuter ? 'rgba(0, 88, 163, 0.36)' : 'rgba(255, 219, 0, 0.60)';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(0, 0, 62, 0, Math.PI * 2);
@@ -555,18 +701,18 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
         ctx.beginPath();
         ctx.arc(0, 0, 53, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.55)' : 'rgba(255, 219, 0, 0.80)';
+        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.65)' : 'rgba(255, 219, 0, 0.85)';
         ctx.textAlign = 'center';
         ctx.font = '900 13px Inter, sans-serif';
-        ctx.fillText('★ SHAKU STUDIO ★', 0, -10);
+        ctx.fillText('★ 인생네컷 ★', 0, -10);
         ctx.font = '900 18px Inter, sans-serif';
-        ctx.fillText('4-CUT', 0, 12);
+        ctx.fillText('SHAKU', 0, 12);
         ctx.font = '800 12px Inter, sans-serif';
-        ctx.fillText('EST. 2026', 0, 30);
+        ctx.fillText('SEOUL × HK', 0, 30);
         ctx.restore();
 
         // Decorative sparkles in right sidebar
-        drawSparkleStar(ctx, sideL + 24, 415, 14, accentYellow);
+        drawSparkleStar(ctx, sideL + 24, 415, 14, isLightOuter ? '#0058A3' : accentYellow);
         drawSparkleStar(ctx, sideL + sideW - 22, 1285, 16, accentPink);
     } else if (layout === '2x2') {
         // Top Story Hero Header above 2x2 card
@@ -575,12 +721,12 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
         ctx.textAlign = 'center';
         ctx.fillStyle = accentPink;
         ctx.fillText('Shaku-cam', W / 2 + 3, cardY - 148);
-        ctx.fillStyle = isLightOuter && themeId === 'nordic_white' ? '#0058A3' : '#FFFFFF';
+        ctx.fillStyle = isLightOuter ? inkPrimary : '#FFFFFF';
         ctx.fillText('Shaku-cam', W / 2, cardY - 152);
         ctx.restore();
 
-        // Glossy Y2K pill below title
-        const pillW = 450, pillH = 50;
+        // Glossy Y2K Korean Life4Cut pill below title
+        const pillW = 470, pillH = 50;
         const pillX = (W - pillW) / 2, pillY = cardY - 116;
         const pg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
         pg.addColorStop(0, '#FFDB00');
@@ -593,20 +739,20 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
         ctx.fillStyle = '#0058A3';
         ctx.textAlign = 'center';
         ctx.font = '900 22px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
-        ctx.fillText(`🇸🇪 IKEA 鯊魚影相館 · 4-CUT · ${todayStr}`, W / 2, pillY + 33);
+        ctx.fillText(`🇸🇪 인생네컷 × IKEA 鯊魚四格 · ${todayStr}`, W / 2, pillY + 33);
 
         // Bottom-left editorial magazine footer stamp below 2x2 card
         const footY = cardY + cardH + 115;
         ctx.textAlign = 'left';
         ctx.fillStyle = inkPrimary;
         ctx.font = '900 28px Inter, "Noto Sans TC", sans-serif';
-        ctx.fillText('SHAKU PHOTO STUDIO', cardX + 10, footY);
+        ctx.fillText('SHAKU FOUR CUT · 인생네컷', cardX + 10, footY);
         ctx.fillStyle = inkSub;
         ctx.font = '700 20px Inter, "Noto Sans TC", sans-serif';
-        ctx.fillText(`HONG KONG · 4-CUT COLLECTION · ${todayStr}`, cardX + 10, footY + 38);
+        ctx.fillText(`IKEA SHARK EDITION · SEOUL × HK · ${todayStr}`, cardX + 10, footY + 38);
 
         // Decorative pastel wave accent under bottom-left text
-        ctx.strokeStyle = isLightOuter ? 'rgba(255, 77, 157, 0.45)' : 'rgba(255, 219, 0, 0.55)';
+        ctx.strokeStyle = isLightOuter ? 'rgba(255, 77, 157, 0.50)' : 'rgba(255, 219, 0, 0.60)';
         ctx.lineWidth = 4;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -615,7 +761,7 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
         ctx.quadraticCurveTo(cardX + 310, footY + 80, cardX + 410, footY + 66);
         ctx.stroke();
 
-        drawSparkleStar(ctx, cardX + 40, cardY - 175, 16, accentYellow);
+        drawSparkleStar(ctx, cardX + 40, cardY - 175, 16, isLightOuter ? '#0058A3' : accentYellow);
         drawSparkleStar(ctx, cardX + cardW - 44, cardY - 165, 18, accentPink);
     }
     ctx.restore();
@@ -757,7 +903,20 @@ function drawIkeaSharkPriceTag(ctx, x, y, w, h, opts) {
     ctx.roundRect(0, 0, w, h, w * 0.045);
     ctx.stroke();
 
-    // Subtle top hanging hole (IKEA keychain tag detail)
+    // Subtle metallic keychain ring loop + punched hanging hole (DIY IKEA Price Tag keychain detail!)
+    ctx.save();
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(w / 2, -h * 0.012, w * 0.072, Math.PI * 0.72, Math.PI * 2.28);
+    ctx.stroke();
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(w / 2, -h * 0.012, w * 0.072, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.restore();
+
     ctx.fillStyle = '#E2E8F0';
     ctx.strokeStyle = '#94A3B8';
     ctx.lineWidth = 1.6;
@@ -885,26 +1044,26 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         const slotH = H - headerH - footerH - 30;
         slots = [{ x: pad, y: headerH + 12, w: slotW, h: slotH, idx: 0 }];
     } else if (fourCutLayout === '1x4') {
-        // Editorial 1x4 strip placed slightly left-of-center to showcase right magazine sidebar + vertical IKEA tag
-        pad = 28;
-        footerH = 164;
-        const gap = 16, headerH = 68;
-        const sw = 500, sh = 375;
+        // Authentic Korean Life4Cut (인생네컷) 1x4 strip: sharp paper margins + tall signature footer
+        pad = 24;
+        footerH = 224;
+        const gap = 14, headerH = 48;
+        const sw = 508, sh = 374;
         cardW = sw + pad * 2;
-        cardH = headerH + sh * 4 + gap * 3 + footerH + 14;
+        cardH = headerH + sh * 4 + gap * 3 + footerH;
         cardX = 124;
         cardY = Math.round((H - cardH) / 2);
         for (let i = 0; i < 4; i++) {
             slots.push({ x: cardX + pad, y: cardY + headerH + i * (sh + gap), w: sw, h: sh, idx: i });
         }
     } else {
-        // 2x2 grid card mounted on 9:16 IG Story poster with generous top header & bottom showcase
-        pad = 38;
-        footerH = 196;
-        const gap = 22, headerH = 76;
-        const sw = 430, sh = 322;
+        // Authentic Korean Life4Cut 2x2 postcard card mounted on 9:16 IG Story poster
+        pad = 28;
+        footerH = 204;
+        const gap = 16, headerH = 52;
+        const sw = 444, sh = 332;
         cardW = pad * 2 + sw * 2 + gap;
-        cardH = headerH + sh * 2 + gap + footerH + 16;
+        cardH = headerH + sh * 2 + gap + footerH;
         cardX = Math.round((W - cardW) / 2);
         cardY = 446;
         slots = [
@@ -915,27 +1074,29 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         ];
     }
 
-    // Backdrop: Single fills full 9:16; 4-Cut places shadowed strip/grid card over dreamy dot-free 9:16 poster
+    // Backdrop: Single fills full 9:16; 4-Cut places crisp Korean Life4Cut paper strip over dreamy 9:16 poster
     let isDark;
-    if (appMode === 'single') {
-        isDark = drawCardBackdrop(ctx, 0, 0, W, H, currentTheme, 0);
+    const isKoreanFourCut = appMode !== 'single';
+    if (!isKoreanFourCut) {
+        isDark = drawCardBackdrop(ctx, 0, 0, W, H, currentTheme, 0, false);
     } else {
         drawStoryOuterWallpaper(ctx, W, H, currentTheme);
         drawEditorialPosterDecor(ctx, W, H, currentTheme, fourCutLayout, cardX, cardY, cardW, cardH, slots, document.getElementById('togglePriceTag').checked);
         ctx.save();
-        ctx.shadowColor = 'rgba(0, 18, 46, 0.34)';
-        ctx.shadowBlur = 42;
-        ctx.shadowOffsetY = 16;
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
+        ctx.shadowBlur = 38;
+        ctx.shadowOffsetY = 14;
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.roundRect(cardX, cardY, cardW, cardH, 24);
+        ctx.roundRect(cardX, cardY, cardW, cardH, 6);
         ctx.fill();
         ctx.restore();
 
-        isDark = drawCardBackdrop(ctx, cardX, cardY, cardW, cardH, currentTheme, 24);
+        isDark = drawCardBackdrop(ctx, cardX, cardY, cardW, cardH, currentTheme, 6, true);
     }
 
-    // Photo Slots
+    // Photo Slots (crisp 4px print windows for Korean Life4Cut; 14px rounded for Single)
+    const slotRadius = isKoreanFourCut ? 4 : 14;
     slots.forEach(slot => {
         const src = capturedCanvases[slot.idx] || capturedCanvases[0];
         const tmp = document.createElement('canvas');
@@ -961,42 +1122,117 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         }
 
         ctx.save();
-        ctx.beginPath(); ctx.roundRect(slot.x, slot.y, slot.w, slot.h, 14); ctx.clip();
+        ctx.beginPath(); ctx.roundRect(slot.x, slot.y, slot.w, slot.h, slotRadius); ctx.clip();
         ctx.drawImage(tmp, slot.x, slot.y);
         ctx.restore();
     });
 
-    // Footer & Editable Price Tag inside card
-    const yStart = cardY + cardH - footerH + 10;
+    // Peeking IKEA Shaku shark & Korean doodle accents on the 4-cut frame borders
+    if (isKoreanFourCut) {
+        drawKoreanStripFrameDecor(ctx, slots, currentTheme, isDark, fourCutLayout);
+    }
+
+    // Footer & Editable Price Tag
+    const yStart = cardY + cardH - footerH + 14;
     const fScale = cardW / 560;
     const title = document.getElementById('inputTitle').value || 'Shaku 限量版';
     const subtitle = document.getElementById('inputSubtitle').value || '全場最可愛！';
     const currency = document.getElementById('inputCurrency').value || 'HK$';
     const price = document.getElementById('inputPrice').value || '149.90';
     const showPriceTag = document.getElementById('togglePriceTag').checked;
+    const todayDot = new Date().toLocaleDateString('zh-HK').replace(/\//g, '.');
 
-    ctx.fillStyle = isDark ? '#FFDB00' : '#0058A3';
-    ctx.fillRect(cardX + pad, yStart, cardW - pad * 2, 5);
+    if (isKoreanFourCut) {
+        // Iconic Korean Life4Cut tall editorial footer with illustrated IKEA Shaku Shark mascot
+        const accentColor = isDark ? '#FFDB00' : (currentTheme === 'sakura_pink' ? '#DB2777' : '#0058A3');
+        const mainTextColor = isDark ? '#FFFFFF' : '#111827';
+        const subTextColor = isDark ? 'rgba(255, 255, 255, 0.78)' : '#475569';
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
-    ctx.font = `900 ${Math.round(Math.min(38, 28 * fScale))}px Inter, "Noto Sans TC", sans-serif`;
-    ctx.fillText(title, cardX + pad, yStart + Math.round(44 * Math.min(1.3, fScale)));
+        // Crisp subtle top hairline
+        ctx.fillStyle = isDark ? 'rgba(255, 219, 0, 0.55)' : 'rgba(0, 88, 163, 0.22)';
+        ctx.fillRect(cardX + pad, yStart, cardW - pad * 2, 2);
 
-    ctx.fillStyle = isDark ? '#BAE6FD' : '#4B5563';
-    ctx.font = `700 ${Math.round(Math.min(22, 16 * fScale))}px "Noto Sans TC", sans-serif`;
-    ctx.fillText(`${subtitle} · ${new Date().toLocaleDateString('zh-HK')}`, cardX + pad, yStart + Math.round(76 * Math.min(1.3, fScale)));
+        // Kicker badge text ("인생네컷 × IKEA SHAKU")
+        ctx.textAlign = 'left';
+        ctx.fillStyle = accentColor;
+        ctx.font = `900 ${Math.round(Math.min(20, 15 * fScale))}px Inter, "Noto Sans TC", sans-serif`;
+        ctx.fillText('인생네컷   ×   IKEA SHAKU', cardX + pad, yStart + 32);
 
-    // Vector Barcode
-    ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
-    const bars = [3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 4, 1, 2, 3];
-    let bx = cardX + pad;
-    const barY = yStart + Math.round(94 * Math.min(1.3, fScale));
-    const barH = Math.round(28 * Math.min(1.3, fScale));
-    bars.forEach((bw, idx) => {
-        if (idx % 2 === 0) ctx.fillRect(bx, barY, bw * 2, barH);
-        bx += bw * 2 + 2;
-    });
+        // Bold Korean Life4Cut title (auto-fitted cleanly beside the footer shark mascot)
+        const maxFooterTextW = fourCutLayout === '1x4' ? (cardW - pad * 2 - 140) : (cardW * 0.48);
+        ctx.fillStyle = mainTextColor;
+        let fTitleSz = Math.round(Math.min(40, 32 * fScale));
+        ctx.font = `900 ${fTitleSz}px Inter, "Noto Sans TC", sans-serif`;
+        while (fTitleSz > 18 && ctx.measureText(title).width > maxFooterTextW) {
+            fTitleSz -= 2;
+            ctx.font = `900 ${fTitleSz}px Inter, "Noto Sans TC", sans-serif`;
+        }
+        ctx.fillText(title, cardX + pad, yStart + 76);
+
+        // Clean subtitle & date
+        ctx.fillStyle = subTextColor;
+        let subLine = `${subtitle}  ·  ${todayDot}`;
+        let fSubSz = Math.round(Math.min(20, 15 * fScale));
+        ctx.font = `700 ${fSubSz}px "Noto Sans TC", Inter, sans-serif`;
+        while (fSubSz > 12 && ctx.measureText(subLine).width > maxFooterTextW) {
+            fSubSz -= 1;
+            ctx.font = `700 ${fSubSz}px "Noto Sans TC", Inter, sans-serif`;
+        }
+        ctx.fillText(subLine, cardX + pad, yStart + 110);
+
+        // Minimalist Korean photo-booth serial & thin barcode
+        ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.86)' : '#111827';
+        const bars = [2, 1, 3, 1, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 1, 3, 2, 1];
+        let bx = cardX + pad;
+        const barY = yStart + 130;
+        const barH = 26;
+        bars.forEach((bw, idx) => {
+            if (idx % 2 === 0) ctx.fillRect(bx, barY, bw * 2, barH);
+            bx += bw * 2 + 2;
+        });
+        ctx.fillStyle = subTextColor;
+        ctx.font = '800 13px Inter, sans-serif';
+        ctx.fillText('NO. 103.735.89   SHAKU FOUR CUT', cardX + pad, barY + barH + 18);
+
+        // Cute illustrated Shaku Shark mascot in the footer (right side in 1x4, center-right in 2x2 away from price tag)
+        if (typeof drawPureCanvasShark === 'function') {
+            const sharkX = fourCutLayout === '1x4'
+                ? cardX + cardW - pad - 68
+                : cardX + cardW * 0.58;
+            const sharkY = yStart + (footerH - 24) * 0.54;
+            const sharkSz = fourCutLayout === '1x4' ? 86 : 82;
+            ctx.save();
+            ctx.translate(sharkX, sharkY);
+            ctx.rotate(-0.08);
+            drawPureCanvasShark(ctx, 0, 0, sharkSz, currentTheme === 'vintage_black' ? 'cool' : 'normal');
+            ctx.restore();
+            drawSparkleStar(ctx, sharkX - 54, sharkY - 36, 10, accentColor);
+            drawSparkleStar(ctx, sharkX + 52, sharkY - 28, 8, '#FF79B7');
+        }
+    } else {
+        ctx.fillStyle = isDark ? '#FFDB00' : '#0058A3';
+        ctx.fillRect(cardX + pad, yStart, cardW - pad * 2, 5);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
+        ctx.font = `900 ${Math.round(Math.min(38, 28 * fScale))}px Inter, "Noto Sans TC", sans-serif`;
+        ctx.fillText(title, cardX + pad, yStart + Math.round(44 * Math.min(1.3, fScale)));
+
+        ctx.fillStyle = isDark ? '#BAE6FD' : '#4B5563';
+        ctx.font = `700 ${Math.round(Math.min(22, 16 * fScale))}px "Noto Sans TC", sans-serif`;
+        ctx.fillText(`${subtitle} · ${new Date().toLocaleDateString('zh-HK')}`, cardX + pad, yStart + Math.round(76 * Math.min(1.3, fScale)));
+
+        // Vector Barcode
+        ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
+        const bars = [3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 4, 1, 2, 3];
+        let bx = cardX + pad;
+        const barY = yStart + Math.round(94 * Math.min(1.3, fScale));
+        const barH = Math.round(28 * Math.min(1.3, fScale));
+        bars.forEach((bw, idx) => {
+            if (idx % 2 === 0) ctx.fillRect(bx, barY, bw * 2, barH);
+            bx += bw * 2 + 2;
+        });
+    }
 
     if (showPriceTag) {
         let tagW, tagH, tagX, tagY, tiltDeg;
