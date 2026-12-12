@@ -395,7 +395,7 @@ function getThemePreviewDataURL(themeId) {
 
     drawStoryOuterWallpaper(ctx, 1080, 1920, themeId);
 
-    const cx = 124, cy = 80, cw = 556, ch = 1760;
+    const cx = 296, cy = 148, cw = 488, ch = 1624;
     ctx.save();
     ctx.shadowColor = 'rgba(15, 23, 42, 0.30)';
     ctx.shadowBlur = 40;
@@ -408,9 +408,9 @@ function getThemePreviewDataURL(themeId) {
 
     const isDark = drawCardBackdrop(ctx, cx, cy, cw, ch, themeId, 8, true);
 
-    // Draw 4 DISTINCT theme-specific slot shapes in the miniature thumbnail!
+    // Draw 4 DISTINCT theme-specific slot shapes in the centered miniature thumbnail!
     for (let i = 0; i < 4; i++) {
-        const sx = cx + 26, sy = cy + 56 + i * 372, sw = cw - 52, sh = 354;
+        const sx = cx + 22, sy = cy + 48 + i * 342, sw = cw - 44, sh = 326;
         if (themeId === 'sakura_pink') {
             ctx.fillStyle = '#FFFFFF';
             buildHeartPath(ctx, sx, sy, sw, sh);
@@ -439,15 +439,15 @@ function getThemePreviewDataURL(themeId) {
             ctx.strokeStyle = '#38BDF8';
             ctx.lineWidth = 14;
             ctx.beginPath();
-            ctx.roundRect(sx + 12, sy + 10, sw - 24, sh - 20, 120);
+            ctx.roundRect(sx + 12, sy + 10, sw - 24, sh - 20, 110);
             ctx.fill();
             ctx.stroke();
         } else if (themeId === 'vintage_black') {
             ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
             ctx.strokeStyle = '#FFDB00';
             ctx.lineWidth = 8;
-            ctx.fillRect(sx + 34, sy + 8, sw - 68, sh - 16);
-            ctx.strokeRect(sx + 34, sy + 8, sw - 68, sh - 16);
+            ctx.fillRect(sx + 30, sy + 8, sw - 60, sh - 16);
+            ctx.strokeRect(sx + 30, sy + 8, sw - 60, sh - 16);
         } else {
             ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
             ctx.strokeStyle = '#FFFFFF';
@@ -459,30 +459,21 @@ function getThemePreviewDataURL(themeId) {
         }
     }
 
-    // Mini cute shark mascot preview in Korean strip footer
-    if (typeof drawPureCanvasShark === 'function') {
-        drawPureCanvasShark(ctx, cx + cw - 92, cy + ch - 110, 95, themeId === 'vintage_black' ? 'cool' : 'normal');
-    }
-
-    // Mini yellow IKEA price tag preview silhouette in bottom-right
-    ctx.save();
-    ctx.translate(870, 1570);
-    ctx.rotate(-0.06);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.roundRect(-130, -210, 260, 420, 18);
-    ctx.fill();
-    ctx.fillStyle = '#111827';
-    ctx.fillRect(-95, -45, 190, 26);
+    // Mini integrated yellow IKEA Shark Logo block inside strip footer (no separate floating side tag!)
     ctx.fillStyle = '#FFDB00';
     ctx.beginPath();
-    ctx.roundRect(-114, 58, 228, 138, 12);
+    ctx.roundRect(cx + cw - 170, cy + ch - 180, 142, 128, 12);
     ctx.fill();
     ctx.fillStyle = '#0058A3';
     ctx.beginPath();
-    ctx.arc(0, 122, 34, 0, Math.PI * 2);
+    ctx.arc(cx + cw - 99, cy + ch - 122, 30, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
+
+    // Mini bottom-center pill indicator
+    ctx.fillStyle = '#FFDB00';
+    ctx.beginPath();
+    ctx.roundRect(310, 1810, 460, 56, 28);
+    ctx.fill();
 
     ctx.restore();
     const url = c.toDataURL('image/png');
@@ -936,165 +927,124 @@ function drawStoryOuterWallpaper(ctx, W, H, themeId) {
     drawSparkleStar(ctx, W - 84, H - 96, 14, starA);
 }
 
-function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, cardW, cardH, slots, showPriceTag) {
+function drawBottomCenterPill(ctx, W, pillY, todayStr) {
+    const pillW = 490, pillH = 52;
+    const pillX = (W - pillW) / 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
+    const pg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+    pg.addColorStop(0, '#FFDB00');
+    pg.addColorStop(0.55, '#FFF3A1');
+    pg.addColorStop(1, '#FFD1E8');
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, 26);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, 26);
+    ctx.stroke();
+    ctx.fillStyle = '#0058A3';
+    ctx.textAlign = 'center';
+    ctx.font = '900 22px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+    ctx.fillText(`🇸🇪 인생네컷 × IKEA 鯊魚四格 · ${todayStr}`, W / 2, pillY + 34);
+    ctx.restore();
+}
+
+function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, cardW, cardH, slots) {
     // Only nordic_white uses a dark IKEA-blue outer poster; the other 4 use light Korean pastel outer posters
     const isLightOuter = themeId !== 'nordic_white';
     const inkPrimary = isLightOuter
         ? (themeId === 'sakura_pink' ? '#BE185D' : themeId === 'vintage_black' ? '#18181B' : '#0058A3')
         : '#FFFFFF';
     const inkSub = isLightOuter
-        ? (themeId === 'vintage_black' ? 'rgba(24, 24, 27, 0.62)' : 'rgba(0, 88, 163, 0.68)')
-        : 'rgba(255, 255, 255, 0.82)';
+        ? (themeId === 'vintage_black' ? 'rgba(24, 24, 27, 0.56)' : 'rgba(0, 88, 163, 0.62)')
+        : 'rgba(255, 255, 255, 0.78)';
     const accentYellow = '#FFDB00';
     const accentPink = '#FF4D9D';
     const todayStr = new Date().toLocaleDateString('zh-HK').replace(/\//g, '.');
 
     ctx.save();
     if (layout === '1x4') {
-        // Left thin margin: crisp editorial film frame numbers 01-04 aligned with each photo
+        // Top-center clean cursive "Shaku-cam" title above the centered 1x4 strip
+        ctx.save();
+        ctx.font = '400 72px "Berkshire Swash", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = accentPink;
+        ctx.fillText('Shaku-cam', W / 2 + 2.5, 114);
+        ctx.fillStyle = isLightOuter ? inkPrimary : '#FFFFFF';
+        ctx.fillText('Shaku-cam', W / 2, 111);
+        ctx.restore();
+
+        // Left balanced margin: crisp film frame numbers 01-04 aligned with each photo
+        const leftMidX = Math.round(cardX * 0.54);
         ctx.textAlign = 'center';
         slots.forEach((slot, i) => {
-            const numX = Math.round(cardX / 2) + 8;
             const numY = slot.y + 42;
             ctx.fillStyle = inkSub;
             ctx.font = '900 22px Inter, sans-serif';
-            ctx.fillText(`0${i + 1}`, numX, numY);
+            ctx.fillText(`0${i + 1}`, leftMidX, numY);
             ctx.fillStyle = isLightOuter ? 'rgba(0,88,163,0.22)' : 'rgba(255,255,255,0.28)';
-            ctx.fillRect(numX - 10, numY + 12, 20, 2);
+            ctx.fillRect(leftMidX - 12, numY + 12, 24, 2);
         });
 
-        // Right editorial sidebar (x = cardX + cardW + 30 .. W - 36)
-        const sideL = cardX + cardW + 32;
-        const sideW = W - sideL - 38;
-        const sideCx = sideL + sideW / 2;
-
-        // Top-right glossy Korean Life4Cut x IKEA pill
-        const pillW = Math.min(276, sideW - 4);
-        const pillH = 44;
-        const pillX = sideCx - pillW / 2;
-        const pillY = 148;
-        const pg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
-        pg.addColorStop(0, '#FFDB00');
-        pg.addColorStop(0.55, '#FFF3A1');
-        pg.addColorStop(1, '#FFD1E8');
-        ctx.fillStyle = pg;
-        ctx.beginPath();
-        ctx.roundRect(pillX, pillY, pillW, pillH, 22);
-        ctx.fill();
-        ctx.fillStyle = '#0058A3';
-        ctx.textAlign = 'center';
-        ctx.font = '900 17px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
-        ctx.fillText('인생네컷  ×  IKEA SHAKU', sideCx, pillY + 29);
-
-        // Top-right stylish cursive "Shaku-cam" title
+        // Right balanced margin: subtle vertical Korean Life4Cut typography + circular stamp seal
+        const rightMidX = Math.round(cardX + cardW + (W - (cardX + cardW)) * 0.48);
         ctx.save();
-        ctx.font = '400 58px "Berkshire Swash", Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = isLightOuter ? accentPink : accentPink;
-        ctx.fillText('Shaku-cam', sideCx + 2, 266);
-        ctx.fillStyle = isLightOuter ? inkPrimary : '#FFFFFF';
-        ctx.fillText('Shaku-cam', sideCx, 263);
-        ctx.restore();
-
-        // Subtitle + date capsule
-        ctx.fillStyle = inkSub;
-        ctx.textAlign = 'center';
-        ctx.font = '900 19px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
-        ctx.fillText('韓式鯊魚人生四格', sideCx, 306);
-
-        ctx.fillStyle = isLightOuter ? 'rgba(0,88,163,0.10)' : 'rgba(255,255,255,0.16)';
-        ctx.beginPath();
-        ctx.roundRect(sideCx - 96, 326, 192, 34, 17);
-        ctx.fill();
-        ctx.fillStyle = inkPrimary;
-        ctx.font = '800 17px Inter, sans-serif';
-        ctx.fillText(`4-CUT · ${todayStr}`, sideCx, 349);
-
-        // Mid-right vertical Korean Life4Cut magazine strip text
-        ctx.save();
-        ctx.translate(sideCx, 745);
+        ctx.translate(rightMidX, 760);
         ctx.rotate(Math.PI / 2);
         ctx.textAlign = 'center';
-        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.26)' : 'rgba(255, 255, 255, 0.28)';
-        ctx.font = '900 21px Inter, sans-serif';
+        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.24)' : 'rgba(255, 255, 255, 0.26)';
+        ctx.font = '900 20px Inter, sans-serif';
         ctx.fillText('KOREAN  LIFE4CUT   ×   IKEA  SHARK  EDITION', 0, 8);
         ctx.restore();
 
-        // Editorial circular stamp seal between vertical typography and price tag
         ctx.save();
-        ctx.translate(sideCx, 1210);
+        ctx.translate(rightMidX, 1340);
         ctx.rotate(-0.14);
-        ctx.strokeStyle = isLightOuter ? 'rgba(0, 88, 163, 0.36)' : 'rgba(255, 219, 0, 0.60)';
+        ctx.strokeStyle = isLightOuter ? 'rgba(0, 88, 163, 0.34)' : 'rgba(255, 219, 0, 0.58)';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.arc(0, 0, 62, 0, Math.PI * 2);
+        ctx.arc(0, 0, 58, 0, Math.PI * 2);
         ctx.stroke();
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.arc(0, 0, 53, 0, Math.PI * 2);
+        ctx.arc(0, 0, 49, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.65)' : 'rgba(255, 219, 0, 0.85)';
+        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.62)' : 'rgba(255, 219, 0, 0.85)';
         ctx.textAlign = 'center';
-        ctx.font = '900 13px Inter, sans-serif';
+        ctx.font = '900 12px Inter, sans-serif';
         ctx.fillText('★ 인생네컷 ★', 0, -10);
-        ctx.font = '900 18px Inter, sans-serif';
-        ctx.fillText('SHAKU', 0, 12);
-        ctx.font = '800 12px Inter, sans-serif';
-        ctx.fillText('SEOUL × HK', 0, 30);
+        ctx.font = '900 17px Inter, sans-serif';
+        ctx.fillText('SHAKU', 0, 11);
+        ctx.font = '800 11px Inter, sans-serif';
+        ctx.fillText('SEOUL × HK', 0, 28);
         ctx.restore();
 
-        // Decorative sparkles in right sidebar
-        drawSparkleStar(ctx, sideL + 24, 415, 14, isLightOuter ? '#0058A3' : accentYellow);
-        drawSparkleStar(ctx, sideL + sideW - 22, 1285, 16, accentPink);
+        // Bottom-center glossy pill (unified bottom-center placement!)
+        drawBottomCenterPill(ctx, W, 1814, todayStr);
     } else if (layout === '2x2') {
-        // Top Story Hero Header above 2x2 card
+        // Top-center clean cursive "Shaku-cam" title ONLY (pill moved down to bottom-center!)
         ctx.save();
-        ctx.font = '400 84px "Berkshire Swash", Georgia, serif';
+        ctx.font = '400 88px "Berkshire Swash", Georgia, serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = accentPink;
-        ctx.fillText('Shaku-cam', W / 2 + 3, cardY - 148);
+        ctx.fillText('Shaku-cam', W / 2 + 3, cardY - 86);
         ctx.fillStyle = isLightOuter ? inkPrimary : '#FFFFFF';
-        ctx.fillText('Shaku-cam', W / 2, cardY - 152);
+        ctx.fillText('Shaku-cam', W / 2, cardY - 90);
         ctx.restore();
 
-        // Glossy Y2K Korean Life4Cut pill below title
-        const pillW = 470, pillH = 50;
-        const pillX = (W - pillW) / 2, pillY = cardY - 116;
-        const pg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
-        pg.addColorStop(0, '#FFDB00');
-        pg.addColorStop(0.55, '#FFF3A1');
-        pg.addColorStop(1, '#FFD1E8');
-        ctx.fillStyle = pg;
-        ctx.beginPath();
-        ctx.roundRect(pillX, pillY, pillW, pillH, 25);
-        ctx.fill();
-        ctx.fillStyle = '#0058A3';
-        ctx.textAlign = 'center';
-        ctx.font = '900 22px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
-        ctx.fillText(`🇸🇪 인생네컷 × IKEA 鯊魚四格 · ${todayStr}`, W / 2, pillY + 33);
+        drawSparkleStar(ctx, cardX + 64, cardY - 115, 16, isLightOuter ? '#0058A3' : accentYellow);
+        drawSparkleStar(ctx, cardX + cardW - 64, cardY - 105, 18, accentPink);
 
-        // Bottom-left editorial magazine footer stamp below 2x2 card
-        const footY = cardY + cardH + 115;
-        ctx.textAlign = 'left';
-        ctx.fillStyle = inkPrimary;
-        ctx.font = '900 28px Inter, "Noto Sans TC", sans-serif';
-        ctx.fillText('SHAKU FOUR CUT · 인생네컷', cardX + 10, footY);
-        ctx.fillStyle = inkSub;
-        ctx.font = '700 20px Inter, "Noto Sans TC", sans-serif';
-        ctx.fillText(`IKEA SHARK EDITION · SEOUL × HK · ${todayStr}`, cardX + 10, footY + 38);
-
-        // Decorative pastel wave accent under bottom-left text
-        ctx.strokeStyle = isLightOuter ? 'rgba(255, 77, 157, 0.50)' : 'rgba(255, 219, 0, 0.60)';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(cardX + 10, footY + 66);
-        ctx.quadraticCurveTo(cardX + 110, footY + 52, cardX + 210, footY + 66);
-        ctx.quadraticCurveTo(cardX + 310, footY + 80, cardX + 410, footY + 66);
-        ctx.stroke();
-
-        drawSparkleStar(ctx, cardX + 40, cardY - 175, 16, isLightOuter ? '#0058A3' : accentYellow);
-        drawSparkleStar(ctx, cardX + cardW - 44, cardY - 165, 18, accentPink);
+        // Bottom-center glossy pill moved right under the 2x2 card at the bottom center (no bottom-left text!)
+        drawBottomCenterPill(ctx, W, Math.min(H - 130, cardY + cardH + 200), todayStr);
     }
     ctx.restore();
 }
@@ -1185,7 +1135,7 @@ function drawIkeaBlueSharkLogo(ctx, cx, cy, size) {
     ctx.restore();
 }
 
-function drawMiniQRCode(ctx, x, y, size) {
+function drawMiniQRCode(ctx, x, y, size, color = '#111827') {
     // Crisp deterministic 9x9 mini QR graphic with 3 finder patterns
     const grid = [
         '111010111',
@@ -1199,7 +1149,7 @@ function drawMiniQRCode(ctx, x, y, size) {
         '111011101'
     ];
     const cell = size / 9;
-    ctx.fillStyle = '#111827';
+    ctx.fillStyle = color;
     for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
             if (grid[r][c] === '1') {
@@ -1209,153 +1159,255 @@ function drawMiniQRCode(ctx, x, y, size) {
     }
 }
 
-function drawIkeaSharkPriceTag(ctx, x, y, w, h, opts) {
-    const { title, subtitle, currency, price, tiltDeg = -3 } = opts;
+function drawIkeaYellowSharkBadge(ctx, x, y, w, h) {
     ctx.save();
-    ctx.translate(x + w / 2, y + h / 2);
-    ctx.rotate((tiltDeg * Math.PI) / 180);
-    ctx.translate(-w / 2, -h / 2);
-
-    // Physical card drop shadow
-    ctx.save();
-    ctx.shadowColor = 'rgba(15, 23, 42, 0.30)';
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 10;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.roundRect(0, 0, w, h, w * 0.045);
-    ctx.fill();
-    ctx.restore();
-
-    // Crisp outer card border
-    ctx.strokeStyle = '#CBD5E1';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(0, 0, w, h, w * 0.045);
-    ctx.stroke();
-
-    // Subtle metallic keychain ring loop + punched hanging hole (DIY IKEA Price Tag keychain detail!)
-    ctx.save();
-    ctx.strokeStyle = '#94A3B8';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(w / 2, -h * 0.012, w * 0.072, Math.PI * 0.72, Math.PI * 2.28);
-    ctx.stroke();
-    ctx.strokeStyle = '#E2E8F0';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(w / 2, -h * 0.012, w * 0.072, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.fillStyle = '#E2E8F0';
-    ctx.strokeStyle = '#94A3B8';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(w / 2, h * 0.045, w * 0.032, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    const px = w * 0.085;
-    const innerW = w - px * 2;
-    const splitY = h * 0.645;
-
-    // 1. Product Name (top-left bold black)
-    ctx.fillStyle = '#111827';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    let titleSize = Math.round(w * 0.102);
-    ctx.font = `900 ${titleSize}px Inter, "Noto Sans TC", sans-serif`;
-    while (titleSize > 13 && ctx.measureText(title).width > innerW) {
-        titleSize -= 1;
-        ctx.font = `900 ${titleSize}px Inter, "Noto Sans TC", sans-serif`;
-    }
-    ctx.fillText(title, px, h * 0.148);
-
-    // 2. Authentic IKEA 3-line bullet specs
-    const rawParts = subtitle.split(/[·・/|]+/).map(s => s.trim()).filter(Boolean);
-    const todayStr = new Date().toLocaleDateString('zh-HK');
-    const bullets = [];
-    if (rawParts.length >= 2) {
-        bullets.push(rawParts[0], rawParts[1], todayStr);
-    } else if (rawParts.length === 1) {
-        bullets.push(rawParts[0], 'Shaku 影相館限定', todayStr);
-    } else {
-        bullets.push('全場最可愛', '鯊魚認證!', todayStr);
-    }
-    const bulletSize = Math.max(10, Math.round(w * 0.052));
-    ctx.fillStyle = '#475569';
-    ctx.font = `700 ${bulletSize}px "Noto Sans TC", Inter, sans-serif`;
-    bullets.slice(0, 3).forEach((line, idx) => {
-        let text = `• ${line}`;
-        while (text.length > 4 && ctx.measureText(text).width > innerW) {
-            text = text.slice(0, -2) + '…';
-        }
-        ctx.fillText(text, px, h * (0.205 + idx * 0.046));
-    });
-
-    // 3. Iconic Bold Price (superscript currency + huge black price)
-    let priceSize = Math.round(w * (price.length > 6 ? 0.17 : 0.22));
-    let curSize = Math.round(w * 0.088);
-    ctx.font = `900 ${curSize}px Inter, sans-serif`;
-    let curW = ctx.measureText(currency).width + 3;
-    ctx.font = `900 ${priceSize}px Inter, "Noto Sans TC", sans-serif`;
-    while (priceSize > 18 && curW + ctx.measureText(price).width > innerW) {
-        priceSize -= 2;
-        curSize = Math.max(11, Math.round(priceSize * 0.42));
-        ctx.font = `900 ${curSize}px Inter, sans-serif`;
-        curW = ctx.measureText(currency).width + 3;
-        ctx.font = `900 ${priceSize}px Inter, "Noto Sans TC", sans-serif`;
-    }
-    const priceBaseY = h * 0.452;
-    ctx.fillStyle = '#111827';
-    ctx.font = `900 ${curSize}px Inter, sans-serif`;
-    ctx.fillText(currency, px, priceBaseY - priceSize * 0.42);
-    ctx.font = `900 ${priceSize}px Inter, "Noto Sans TC", sans-serif`;
-    ctx.fillText(price, px + curW, priceBaseY);
-
-    // 4. Signature Thick Black Underline Bar + Thin Hairline
-    const barY = h * 0.476;
-    ctx.fillStyle = '#111827';
-    ctx.fillRect(px, barY, innerW, Math.max(4, Math.round(h * 0.014)));
-    ctx.fillRect(px, barY + Math.max(8, Math.round(h * 0.025)), innerW, 1.5);
-
-    // 5. Mini QR Code + Article Info
-    const qrSize = Math.round(w * 0.165);
-    const qrY = h * 0.522;
-    drawMiniQRCode(ctx, px, qrY, qrSize);
-
-    const skuX = px + qrSize + Math.round(w * 0.045);
-    ctx.fillStyle = '#334155';
-    ctx.font = `800 ${Math.max(9, Math.round(w * 0.046))}px Inter, sans-serif`;
-    ctx.fillText('ART. 103.735.89', skuX, qrY + qrSize * 0.42);
-    ctx.fillStyle = '#64748B';
-    ctx.font = `700 ${Math.max(8, Math.round(w * 0.040))}px Inter, "Noto Sans TC", sans-serif`;
-    ctx.fillText('SHAKU STUDIO HK', skuX, qrY + qrSize * 0.85);
-
-    // 6. Bottom IKEA Yellow Panel with Custom Shark Logo + "SHAKU CAM"
-    const inset = w * 0.052;
-    const yBoxX = inset;
-    const yBoxY = splitY + inset * 0.25;
-    const yBoxW = w - inset * 2;
-    const yBoxH = h - yBoxY - inset;
-
     ctx.fillStyle = '#FFDB00';
     ctx.beginPath();
-    ctx.roundRect(yBoxX, yBoxY, yBoxW, yBoxH, w * 0.028);
+    ctx.roundRect(x, y, w, h, Math.min(12, w * 0.08));
     ctx.fill();
+    ctx.strokeStyle = 'rgba(0, 88, 163, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-    // Custom IKEA-Blue Shark Logo centered in upper part of yellow block
-    drawIkeaBlueSharkLogo(ctx, w / 2, yBoxY + yBoxH * 0.38, Math.min(yBoxH * 0.52, yBoxW * 0.42));
+    // Custom IKEA-Blue Shark Logo centered in upper ~60% of yellow block
+    drawIkeaBlueSharkLogo(ctx, x + w / 2, y + h * 0.39, Math.min(h * 0.54, w * 0.44));
 
     // "SHAKU CAM" bold blue brand text right below the shark logo
     ctx.fillStyle = '#0058A3';
     ctx.textAlign = 'center';
-    ctx.font = `900 ${Math.round(w * 0.102)}px Inter, sans-serif`;
-    ctx.fillText('SHAKU CAM', w / 2, yBoxY + yBoxH * 0.86);
-
+    ctx.font = `900 ${Math.round(w * 0.145)}px Inter, sans-serif`;
+    ctx.fillText('SHAKU CAM', x + w / 2, y + h * 0.86);
     ctx.restore();
+}
+
+function drawIntegratedIkeaFooter(ctx, opts) {
+    const {
+        cardX, cardY, cardW, cardH, pad, footerH,
+        themeId, isDark, layoutMode,
+        title, subtitle, currency, price, showPriceTag
+    } = opts;
+
+    const yStart = cardY + cardH - footerH + 12;
+    const footerPadX = (themeId === 'vintage_black' && layoutMode !== 'single') ? (pad + 22) : pad;
+    const innerL = cardX + footerPadX;
+    const innerR = cardX + cardW - footerPadX;
+    const innerW = innerR - innerL;
+    const todayDot = new Date().toLocaleDateString('zh-HK').replace(/\//g, '.');
+
+    const accentColor = isDark ? '#FFDB00' : (themeId === 'sakura_pink' ? '#DB2777' : '#0058A3');
+    const mainInk = isDark ? '#FFFFFF' : '#111827';
+    const subInk = isDark ? 'rgba(255, 255, 255, 0.78)' : '#475569';
+    const qrInk = isDark ? '#FFFFFF' : '#111827';
+
+    // Top divider / ocean wave accent
+    if (themeId === 'deep_sea') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(innerL, yStart + 2);
+        for (let wx = 0; wx < innerW; wx += 48) {
+            ctx.quadraticCurveTo(innerL + wx + 12, yStart - 6, innerL + wx + 24, yStart + 2);
+            ctx.quadraticCurveTo(innerL + wx + 36, yStart + 10, innerL + Math.min(innerW, wx + 48), yStart + 2);
+        }
+        ctx.stroke();
+        ctx.restore();
+    } else {
+        ctx.fillStyle = isDark ? 'rgba(255, 219, 0, 0.55)' : 'rgba(0, 88, 163, 0.22)';
+        ctx.fillRect(innerL, yStart, innerW, 2.5);
+    }
+
+    const themeKickers = {
+        ikea_tag: '인생네컷  ×  IKEA SHAKU',
+        nordic_white: 'SHAKU SCRAPBOOK  ·  인생네컷',
+        deep_sea: 'SUBMARINE SHAKU  ·  인생네컷 🌊',
+        sakura_pink: '하트네컷  ×  HEART SHAKU 💖',
+        vintage_black: '35MM SHAKU 400  ·  COOL CUT ⚡'
+    };
+    const kicker = layoutMode === 'single' ? '🇸🇪 IKEA SHAKU STUDIO' : (themeKickers[themeId] || '인생네컷  ×  IKEA SHAKU');
+
+    if (layoutMode === '1x4') {
+        // COMPACT INTEGRATED 1x4 FOOTER (444px wide, ~206px tall): zero duplicate floating tag!
+        const badgeW = 128, badgeH = 98;
+        const badgeX = innerR - badgeW;
+        const badgeY = yStart + 14;
+        const textMaxW = showPriceTag ? (innerW - badgeW - 14) : (innerW - 110);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = accentColor;
+        ctx.font = '900 13px Inter, "Noto Sans TC", sans-serif';
+        ctx.fillText(kicker, innerL, yStart + 28);
+
+        let tSz = 28;
+        ctx.fillStyle = mainInk;
+        ctx.font = `900 ${tSz}px Inter, "Noto Sans TC", sans-serif`;
+        while (tSz > 16 && ctx.measureText(title).width > textMaxW) {
+            tSz -= 2;
+            ctx.font = `900 ${tSz}px Inter, "Noto Sans TC", sans-serif`;
+        }
+        ctx.fillText(title, innerL, yStart + 62);
+
+        let subStr = `• ${subtitle}`;
+        let sSz = 14;
+        ctx.fillStyle = subInk;
+        ctx.font = `700 ${sSz}px "Noto Sans TC", Inter, sans-serif`;
+        while (sSz > 11 && ctx.measureText(subStr).width > textMaxW) {
+            sSz -= 1;
+            ctx.font = `700 ${sSz}px "Noto Sans TC", Inter, sans-serif`;
+        }
+        ctx.fillText(subStr, innerL, yStart + 88);
+
+        if (showPriceTag) {
+            // Yellow IKEA Shark Logo Badge (top-right inside strip footer)
+            drawIkeaYellowSharkBadge(ctx, badgeX, badgeY, badgeW, badgeH);
+
+            // Bottom Row Left: Mini QR Code + ART. 103.735.89
+            const qrSz = 48;
+            const qrY = yStart + 124;
+            drawMiniQRCode(ctx, innerL, qrY, qrSz, qrInk);
+            ctx.fillStyle = subInk;
+            ctx.textAlign = 'left';
+            ctx.font = '800 11px Inter, sans-serif';
+            ctx.fillText('ART. 103.735.89', innerL + qrSz + 8, qrY + 18);
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.fillText(todayDot, innerL + qrSz + 8, qrY + 38);
+
+            // Bottom Row Right: Iconic Bold IKEA Price + Thick Underline Bar
+            const priceAreaL = innerL + qrSz + 114;
+            const priceAreaW = innerR - priceAreaL;
+            let pSz = price.length > 6 ? 28 : 38;
+            let cSz = Math.round(pSz * 0.44);
+            ctx.font = `900 ${cSz}px Inter, sans-serif`;
+            let cW = ctx.measureText(currency).width + 3;
+            ctx.font = `900 ${pSz}px Inter, "Noto Sans TC", sans-serif`;
+            while (pSz > 18 && cW + ctx.measureText(price).width > priceAreaW) {
+                pSz -= 2;
+                cSz = Math.max(11, Math.round(pSz * 0.44));
+                ctx.font = `900 ${cSz}px Inter, sans-serif`;
+                cW = ctx.measureText(currency).width + 3;
+                ctx.font = `900 ${pSz}px Inter, "Noto Sans TC", sans-serif`;
+            }
+            const totalPW = cW + ctx.measureText(price).width;
+            const px0 = innerR - totalPW;
+            const pBaseY = yStart + 162;
+
+            ctx.fillStyle = mainInk;
+            ctx.textAlign = 'left';
+            ctx.font = `900 ${cSz}px Inter, sans-serif`;
+            ctx.fillText(currency, px0, pBaseY - pSz * 0.42);
+            ctx.font = `900 ${pSz}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.fillText(price, px0 + cW, pBaseY);
+
+            // Signature IKEA thick underline bar + hairline
+            ctx.fillStyle = mainInk;
+            ctx.fillRect(px0, pBaseY + 7, totalPW, 5);
+            ctx.fillRect(px0, pBaseY + 15, totalPW, 1.5);
+        } else {
+            // Price tag toggled OFF: clean barcode + cute shark mascot
+            const qrSz = 44;
+            drawMiniQRCode(ctx, innerL, yStart + 122, qrSz, qrInk);
+            ctx.fillStyle = subInk;
+            ctx.font = '800 12px Inter, sans-serif';
+            ctx.fillText(`ART. 103.735.89 · ${todayDot}`, innerL + qrSz + 10, yStart + 150);
+            if (typeof drawPureCanvasShark === 'function') {
+                drawPureCanvasShark(ctx, innerR - 54, yStart + 96, 78, themeId === 'vintage_black' ? 'cool' : 'normal');
+            }
+        }
+    } else {
+        // WIDE INTEGRATED FOOTER FOR 2x2 (904px wide) & SINGLE (972px wide)
+        const badgeW = 178, badgeH = 152;
+        const badgeX = innerR - badgeW;
+        const badgeY = yStart + 26;
+
+        // Left Info Block (Title, Bullets, QR Code + Article Code + Mini Barcode)
+        const leftMaxW = showPriceTag ? Math.round(innerW * 0.42) : Math.round(innerW * 0.72);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = accentColor;
+        ctx.font = '900 18px Inter, "Noto Sans TC", sans-serif';
+        ctx.fillText(kicker, innerL, yStart + 30);
+
+        let tSz = 42;
+        ctx.fillStyle = mainInk;
+        ctx.font = `900 ${tSz}px Inter, "Noto Sans TC", sans-serif`;
+        while (tSz > 22 && ctx.measureText(title).width > leftMaxW) {
+            tSz -= 2;
+            ctx.font = `900 ${tSz}px Inter, "Noto Sans TC", sans-serif`;
+        }
+        ctx.fillText(title, innerL, yStart + 76);
+
+        let subStr = `• ${subtitle}  ·  ${todayDot}`;
+        let sSz = 18;
+        ctx.fillStyle = subInk;
+        ctx.font = `700 ${sSz}px "Noto Sans TC", Inter, sans-serif`;
+        while (sSz > 13 && ctx.measureText(subStr).width > leftMaxW) {
+            sSz -= 1;
+            ctx.font = `700 ${sSz}px "Noto Sans TC", Inter, sans-serif`;
+        }
+        ctx.fillText(subStr, innerL, yStart + 108);
+
+        // Mini QR Code + IKEA Article Number + Barcode
+        const qrSz = 56;
+        const qrY = yStart + 124;
+        drawMiniQRCode(ctx, innerL, qrY, qrSz, qrInk);
+
+        const metaX = innerL + qrSz + 14;
+        ctx.fillStyle = mainInk;
+        ctx.font = '800 14px Inter, sans-serif';
+        ctx.fillText('ART. 103.735.89', metaX, qrY + 16);
+
+        ctx.fillStyle = qrInk;
+        const bars = [2, 1, 3, 1, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 1, 3];
+        let bx = metaX;
+        bars.forEach((bw, idx) => {
+            if (idx % 2 === 0) ctx.fillRect(bx, qrY + 26, bw * 2, 26);
+            bx += bw * 2 + 2;
+        });
+
+        if (showPriceTag) {
+            // Center-Right Iconic IKEA Bold Price + Thick Underline Bar
+            const priceR = badgeX - 28;
+            const priceMaxW = Math.max(180, priceR - (innerL + leftMaxW + 18));
+            let pSz = price.length > 6 ? 44 : 62;
+            let cSz = Math.round(pSz * 0.42);
+            ctx.font = `900 ${cSz}px Inter, sans-serif`;
+            let cW = ctx.measureText(currency).width + 5;
+            ctx.font = `900 ${pSz}px Inter, "Noto Sans TC", sans-serif`;
+            while (pSz > 24 && cW + ctx.measureText(price).width > priceMaxW) {
+                pSz -= 2;
+                cSz = Math.max(14, Math.round(pSz * 0.42));
+                ctx.font = `900 ${cSz}px Inter, sans-serif`;
+                cW = ctx.measureText(currency).width + 5;
+                ctx.font = `900 ${pSz}px Inter, "Noto Sans TC", sans-serif`;
+            }
+            const totalPW = cW + ctx.measureText(price).width;
+            const px0 = priceR - totalPW;
+            const pBaseY = yStart + 126;
+
+            ctx.fillStyle = mainInk;
+            ctx.textAlign = 'left';
+            ctx.font = `900 ${cSz}px Inter, sans-serif`;
+            ctx.fillText(currency, px0, pBaseY - pSz * 0.42);
+            ctx.font = `900 ${pSz}px Inter, "Noto Sans TC", sans-serif`;
+            ctx.fillText(price, px0 + cW, pBaseY);
+
+            // Signature thick IKEA price underline bar + hairline
+            ctx.fillStyle = mainInk;
+            ctx.fillRect(px0, pBaseY + 12, totalPW, 7);
+            ctx.fillRect(px0, pBaseY + 24, totalPW, 2);
+
+            // Far-Right IKEA Yellow Square Shark Logo + "SHAKU CAM"
+            drawIkeaYellowSharkBadge(ctx, badgeX, badgeY, badgeW, badgeH);
+        } else if (typeof drawPureCanvasShark === 'function') {
+            // Price tag toggled OFF: cute shark mascot sits neatly on right of footer
+            const sx = innerR - 74;
+            const sy = yStart + 104;
+            if (themeId === 'sakura_pink' && typeof drawStickerVector === 'function') {
+                drawStickerVector(ctx, { type: 'heart_shark', x: sx / 1080, y: sy / 1920, scale: 0.78, rot: -6 }, 1080, 1920, false);
+            } else {
+                drawPureCanvasShark(ctx, sx, sy, 86, themeId === 'vintage_black' ? 'cool' : 'normal');
+            }
+        }
+    }
 }
 
 function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
@@ -1368,36 +1420,36 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
     canvas.height = H;
 
     let cardX = 0, cardY = 0, cardW = W, cardH = H;
-    let pad = 54, footerH = 240, slots = [];
+    let pad = 54, footerH = 246, slots = [];
 
     if (appMode === 'single') {
         const headerH = 88;
         const slotW = W - pad * 2;
-        const slotH = H - headerH - footerH - 30;
+        const slotH = H - headerH - footerH - 26;
         slots = [{ x: pad, y: headerH + 12, w: slotW, h: slotH, idx: 0 }];
     } else if (fourCutLayout === '1x4') {
-        // Authentic Korean Life4Cut (인생네컷) 1x4 strip: sharp paper margins + tall signature footer
-        pad = 24;
-        footerH = 224;
-        const gap = 14, headerH = 48;
-        const sw = 508, sh = 374;
+        // Centered Korean Life4Cut (인생네컷) 1x4 strip with integrated IKEA price tag footer
+        pad = 22;
+        footerH = 216;
+        const gap = 14, headerH = 44;
+        const sw = 444, sh = 333;
         cardW = sw + pad * 2;
         cardH = headerH + sh * 4 + gap * 3 + footerH;
-        cardX = 124;
-        cardY = Math.round((H - cardH) / 2);
+        cardX = Math.round((W - cardW) / 2);
+        cardY = 148;
         for (let i = 0; i < 4; i++) {
             slots.push({ x: cardX + pad, y: cardY + headerH + i * (sh + gap), w: sw, h: sh, idx: i });
         }
     } else {
-        // Authentic Korean Life4Cut 2x2 postcard card mounted on 9:16 IG Story poster
+        // Centered Korean Life4Cut 2x2 card with integrated IKEA price tag footer
         pad = 28;
-        footerH = 204;
+        footerH = 232;
         const gap = 16, headerH = 52;
-        const sw = 444, sh = 332;
+        const sw = 444, sh = 333;
         cardW = pad * 2 + sw * 2 + gap;
         cardH = headerH + sh * 2 + gap + footerH;
         cardX = Math.round((W - cardW) / 2);
-        cardY = 446;
+        cardY = 436;
         slots = [
             { x: cardX + pad, y: cardY + headerH, w: sw, h: sh, idx: 0 },
             { x: cardX + pad + sw + gap, y: cardY + headerH, w: sw, h: sh, idx: 1 },
@@ -1413,7 +1465,7 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         isDark = drawCardBackdrop(ctx, 0, 0, W, H, currentTheme, 0, false);
     } else {
         drawStoryOuterWallpaper(ctx, W, H, currentTheme);
-        drawEditorialPosterDecor(ctx, W, H, currentTheme, fourCutLayout, cardX, cardY, cardW, cardH, slots, document.getElementById('togglePriceTag').checked);
+        drawEditorialPosterDecor(ctx, W, H, currentTheme, fourCutLayout, cardX, cardY, cardW, cardH, slots);
         ctx.save();
         ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
         ctx.shadowBlur = 38;
@@ -1460,166 +1512,20 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         drawKoreanStripFrameDecor(ctx, slots, currentTheme, isDark, fourCutLayout);
     }
 
-    // Footer & Editable Price Tag
-    const yStart = cardY + cardH - footerH + 14;
-    const fScale = cardW / 560;
+    // Unified Integrated Footer (merges IKEA Price Tag elements directly into the photo card — zero duplicate tag!)
     const title = document.getElementById('inputTitle').value || 'Shaku 限量版';
     const subtitle = document.getElementById('inputSubtitle').value || '全場最可愛！';
     const currency = document.getElementById('inputCurrency').value || 'HK$';
     const price = document.getElementById('inputPrice').value || '149.90';
     const showPriceTag = document.getElementById('togglePriceTag').checked;
-    const todayDot = new Date().toLocaleDateString('zh-HK').replace(/\//g, '.');
 
-    if (isKoreanFourCut) {
-        // Iconic Korean Life4Cut tall editorial footer with illustrated IKEA Shaku Shark mascot
-        const accentColor = isDark ? '#FFDB00' : (currentTheme === 'sakura_pink' ? '#DB2777' : '#0058A3');
-        const mainTextColor = isDark ? '#FFFFFF' : '#111827';
-        const subTextColor = isDark ? 'rgba(255, 255, 255, 0.78)' : '#475569';
-
-        // Theme-specific divider / ocean wave accent at top of Korean footer
-        if (currentTheme === 'deep_sea') {
-            ctx.save();
-            ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            const waveW = cardW - pad * 2;
-            ctx.moveTo(cardX + pad, yStart + 2);
-            for (let wx = 0; wx < waveW; wx += 48) {
-                ctx.quadraticCurveTo(cardX + pad + wx + 12, yStart - 6, cardX + pad + wx + 24, yStart + 2);
-                ctx.quadraticCurveTo(cardX + pad + wx + 36, yStart + 10, cardX + pad + Math.min(waveW, wx + 48), yStart + 2);
-            }
-            ctx.stroke();
-            ctx.restore();
-        } else {
-            ctx.fillStyle = isDark ? 'rgba(255, 219, 0, 0.55)' : 'rgba(0, 88, 163, 0.22)';
-            ctx.fillRect(cardX + pad, yStart, cardW - pad * 2, 2);
-        }
-
-        // Theme-specific Korean Life4Cut kicker text
-        const themeKickers = {
-            ikea_tag: '인생네컷   ×   IKEA SHAKU',
-            nordic_white: 'SHAKU SCRAPBOOK   ·   인생네컷',
-            deep_sea: 'SUBMARINE SHAKU   ·   인생네컷 🌊',
-            sakura_pink: '하트네컷   ×   HEART SHAKU 💖',
-            vintage_black: '35MM SHAKU 400   ·   COOL CUT ⚡'
-        };
-        const footerPadX = currentTheme === 'vintage_black' ? (pad + 22) : pad;
-        ctx.textAlign = 'left';
-        ctx.fillStyle = accentColor;
-        ctx.font = `900 ${Math.round(Math.min(20, 15 * fScale))}px Inter, "Noto Sans TC", sans-serif`;
-        ctx.fillText(themeKickers[currentTheme] || '인생네컷   ×   IKEA SHAKU', cardX + footerPadX, yStart + 32);
-
-        // Bold Korean Life4Cut title (auto-fitted cleanly beside the footer shark mascot)
-        const maxFooterTextW = fourCutLayout === '1x4' ? (cardW - footerPadX * 2 - 135) : (cardW * 0.46);
-        ctx.fillStyle = mainTextColor;
-        let fTitleSz = Math.round(Math.min(40, 32 * fScale));
-        ctx.font = `900 ${fTitleSz}px Inter, "Noto Sans TC", sans-serif`;
-        while (fTitleSz > 18 && ctx.measureText(title).width > maxFooterTextW) {
-            fTitleSz -= 2;
-            ctx.font = `900 ${fTitleSz}px Inter, "Noto Sans TC", sans-serif`;
-        }
-        ctx.fillText(title, cardX + footerPadX, yStart + 76);
-
-        // Clean subtitle & date
-        ctx.fillStyle = subTextColor;
-        let subLine = `${subtitle}  ·  ${todayDot}`;
-        let fSubSz = Math.round(Math.min(20, 15 * fScale));
-        ctx.font = `700 ${fSubSz}px "Noto Sans TC", Inter, sans-serif`;
-        while (fSubSz > 12 && ctx.measureText(subLine).width > maxFooterTextW) {
-            fSubSz -= 1;
-            ctx.font = `700 ${fSubSz}px "Noto Sans TC", Inter, sans-serif`;
-        }
-        ctx.fillText(subLine, cardX + footerPadX, yStart + 110);
-
-        // Minimalist Korean photo-booth serial & thin barcode
-        ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.86)' : '#111827';
-        const bars = [2, 1, 3, 1, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 1, 3, 2, 1];
-        let bx = cardX + footerPadX;
-        const barY = yStart + 130;
-        const barH = 26;
-        bars.forEach((bw, idx) => {
-            if (idx % 2 === 0) ctx.fillRect(bx, barY, bw * 2, barH);
-            bx += bw * 2 + 2;
-        });
-        ctx.fillStyle = subTextColor;
-        ctx.font = '800 13px Inter, sans-serif';
-        ctx.fillText('NO. 103.735.89   SHAKU FOUR CUT', cardX + footerPadX, barY + barH + 18);
-
-        // Theme-specific illustrated Shaku Shark mascot in the footer!
-        if (typeof drawPureCanvasShark === 'function') {
-            const sharkX = fourCutLayout === '1x4'
-                ? cardX + cardW - footerPadX - 64
-                : cardX + cardW * 0.58;
-            const sharkY = yStart + (footerH - 24) * 0.54;
-            const sharkSz = fourCutLayout === '1x4' ? 84 : 80;
-            if (currentTheme === 'sakura_pink' && typeof drawStickerVector === 'function') {
-                drawStickerVector(ctx, { type: 'heart_shark', x: sharkX / W, y: sharkY / H, scale: 0.78, rot: -6 }, W, H, false);
-            } else {
-                ctx.save();
-                ctx.translate(sharkX, sharkY);
-                ctx.rotate(-0.08);
-                drawPureCanvasShark(ctx, 0, 0, sharkSz, currentTheme === 'vintage_black' ? 'cool' : 'normal');
-                ctx.restore();
-            }
-            drawSparkleStar(ctx, sharkX - 52, sharkY - 36, 10, accentColor);
-            drawSparkleStar(ctx, sharkX + 50, sharkY - 28, 8, '#FF79B7');
-        }
-    } else {
-        ctx.fillStyle = isDark ? '#FFDB00' : '#0058A3';
-        ctx.fillRect(cardX + pad, yStart, cardW - pad * 2, 5);
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
-        ctx.font = `900 ${Math.round(Math.min(38, 28 * fScale))}px Inter, "Noto Sans TC", sans-serif`;
-        ctx.fillText(title, cardX + pad, yStart + Math.round(44 * Math.min(1.3, fScale)));
-
-        ctx.fillStyle = isDark ? '#BAE6FD' : '#4B5563';
-        ctx.font = `700 ${Math.round(Math.min(22, 16 * fScale))}px "Noto Sans TC", sans-serif`;
-        ctx.fillText(`${subtitle} · ${new Date().toLocaleDateString('zh-HK')}`, cardX + pad, yStart + Math.round(76 * Math.min(1.3, fScale)));
-
-        // Vector Barcode
-        ctx.fillStyle = isDark ? '#FFFFFF' : '#111827';
-        const bars = [3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 4, 1, 2, 3];
-        let bx = cardX + pad;
-        const barY = yStart + Math.round(94 * Math.min(1.3, fScale));
-        const barH = Math.round(28 * Math.min(1.3, fScale));
-        bars.forEach((bw, idx) => {
-            if (idx % 2 === 0) ctx.fillRect(bx, barY, bw * 2, barH);
-            bx += bw * 2 + 2;
-        });
-    }
-
-    if (showPriceTag) {
-        let tagW, tagH, tagX, tagY, tiltDeg;
-        if (appMode === 'single') {
-            tagW = 248;
-            tagH = 412;
-            tagX = W - pad - tagW + 6;
-            tagY = H - tagH - 36;
-            tiltDeg = -3;
-        } else if (fourCutLayout === '1x4') {
-            // Showcase vertical IKEA price tag cleanly in the right editorial sidebar beside the 1x4 strip
-            tagW = 276;
-            tagH = 460;
-            tagX = cardX + cardW + 52;
-            tagY = cardY + cardH - tagH - 22;
-            tiltDeg = -3.5;
-        } else {
-            // Showcase vertical IKEA price tag at bottom-right of 2x2 card extending cleanly into bottom Story margin
-            tagW = 256;
-            tagH = 426;
-            tagX = cardX + cardW - tagW - 14;
-            tagY = cardY + cardH - 186;
-            tiltDeg = -3.5;
-        }
-        drawIkeaSharkPriceTag(ctx, tagX, tagY, tagW, tagH, {
-            title,
-            subtitle,
-            currency,
-            price,
-            tiltDeg
-        });
-    }
+    drawIntegratedIkeaFooter(ctx, {
+        cardX, cardY, cardW, cardH, pad, footerH,
+        themeId: currentTheme,
+        isDark,
+        layoutMode: appMode === 'single' ? 'single' : fourCutLayout,
+        title, subtitle, currency, price, showPriceTag
+    });
 
     editorStickers.forEach(st => drawStickerVector(ctx, st, W, H, showSelectionUI && st.id === selectedStickerId));
 }
