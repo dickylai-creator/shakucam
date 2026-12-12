@@ -367,7 +367,7 @@
                 <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-md border border-slate-200 flex flex-col items-center gap-2.5">
                     <!-- 4-Cut Layout Switcher -->
                     <div id="editorLayoutBar" class="hidden w-full flex items-center justify-between bg-blue-50 px-3 py-1.5 rounded-xl border border-ikeaBlue/20">
-                        <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版：</span>
+                        <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版（可上下滑動預覽）：</span>
                         <div class="flex gap-1.5">
                             <button onclick="setFourCutLayout('1x4')" id="edLay1x4" class="px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white">直條 1×4</button>
                             <button onclick="setFourCutLayout('2x2')" id="edLay2x2" class="px-2.5 py-1 rounded-lg text-xs font-black text-slate-600">方形 2×2</button>
@@ -375,8 +375,8 @@
                     </div>
 
                     <!-- Composite Canvas -->
-                    <div class="w-full max-h-[44dvh] lg:max-h-[68vh] overflow-auto bg-slate-100 rounded-2xl p-2 flex justify-center items-start border border-slate-200">
-                        <canvas id="editorCanvas" class="max-w-full h-auto rounded-xl shadow-lg"></canvas>
+                    <div class="w-full max-h-[50dvh] lg:max-h-[70vh] overflow-y-auto overscroll-contain bg-slate-100 rounded-2xl p-2 border border-slate-200" style="-webkit-overflow-scrolling: touch;">
+                        <canvas id="editorCanvas" class="block mx-auto max-w-full h-auto rounded-xl shadow-lg"></canvas>
                     </div>
 
                     <!-- Shark Witty Review -->
@@ -534,8 +534,8 @@
                 <p class="text-xs font-black text-ikeaBlue bg-blue-50 border border-ikeaBlue/20 rounded-xl px-3 py-2 text-center w-full">
                     📱 手機：長按下方圖片 →「儲存到相簿」<br>💻 電腦：右鍵點擊 →「另存圖片」
                 </p>
-                <div class="bg-slate-100 p-2 rounded-2xl max-h-[55dvh] overflow-auto w-full flex justify-center">
-                    <img id="savePreviewImg" src="" alt="Shaku 靚相" class="max-w-full h-auto rounded-xl shadow">
+                <div class="bg-slate-100 p-2 rounded-2xl max-h-[60dvh] overflow-y-auto overscroll-contain w-full" style="-webkit-overflow-scrolling: touch;">
+                    <img id="savePreviewImg" src="" alt="Shaku 靚相" class="block mx-auto max-w-full h-auto rounded-xl shadow">
                 </div>
                 <div class="flex gap-2 w-full">
                     <button onclick="downloadFinalPNG()" class="flex-1 py-2.5 rounded-xl bg-ikeaBlue text-white font-black text-xs sm:text-sm">⬇️ 再試直接下載</button>

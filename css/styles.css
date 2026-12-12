@@ -110,9 +110,9 @@ body.camera-locked {
     justify-content: center;
 }
 
-/* Prevent accidental scroll while dragging stickers */
+/* Allow vertical scroll on preview while supporting sticker drag */
 #editorCanvas {
-    touch-action: none;
+    touch-action: pan-y;
     cursor: grab;
 }
 #editorCanvas:active {

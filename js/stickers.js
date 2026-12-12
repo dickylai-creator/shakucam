@@ -252,7 +252,7 @@ function clearAllStickers() {
     renderEditorCanvas(true);
 }
 
-function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, setSelectedId, onSelectChange, onMissTap) {
+function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, setSelectedId, onSelectChange, onMissTap, restoreTouchAction = '') {
     let dragging = false;
     let dragOff = { x: 0, y: 0 };
 
@@ -260,28 +260,38 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
         const rect = canvas.getBoundingClientRect();
         const cx = e.touches ? e.touches[0].clientX : e.clientX;
         const cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { nx: (cx - rect.left) / rect.width, ny: (cy - rect.top) / rect.height };
+        return {
+            nx: (cx - rect.left) / rect.width,
+            ny: (cy - rect.top) / rect.height,
+            rect
+        };
     };
 
     const onDown = e => {
-        const { nx, ny } = getPos(e);
+        const hadSelection = Boolean(getSelectedId());
+        const { nx, ny, rect } = getPos(e);
+        const minDim = Math.min(rect.width, rect.height);
         const list = getList();
         let hit = null;
         for (let i = list.length - 1; i >= 0; i--) {
             const st = list[i];
-            if (Math.hypot(nx - st.x, ny - st.y) < 0.12 * st.scale) { hit = st; break; }
+            const distPx = Math.hypot((nx - st.x) * rect.width, (ny - st.y) * rect.height);
+            if (distPx < minDim * 0.14 * st.scale) { hit = st; break; }
         }
         if (hit) {
             e.preventDefault();
+            if (restoreTouchAction) canvas.style.touchAction = 'none';
             setSelectedId(hit.id);
             dragging = true;
             dragOff = { x: nx - hit.x, y: ny - hit.y };
             setList(list.filter(s => s.id !== hit.id).concat(hit));
+            onSelectChange();
         } else {
+            if (restoreTouchAction) canvas.style.touchAction = restoreTouchAction;
             setSelectedId(null);
             if (onMissTap) onMissTap();
+            if (hadSelection) onSelectChange();
         }
-        onSelectChange();
     };
 
     const onMove = e => {
@@ -297,7 +307,10 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
         }
     };
 
-    const onUp = () => { dragging = false; };
+    const onUp = () => {
+        dragging = false;
+        if (restoreTouchAction) canvas.style.touchAction = restoreTouchAction;
+    };
 
     canvas.addEventListener('mousedown', onDown);
     window.addEventListener('mousemove', onMove);
@@ -305,6 +318,7 @@ function setupCanvasStickerDragging(canvas, getList, setList, getSelectedId, set
     canvas.addEventListener('touchstart', onDown, { passive: false });
     window.addEventListener('touchmove', onMove, { passive: false });
     window.addEventListener('touchend', onUp);
+    window.addEventListener('touchcancel', onUp);
 }
 
 function setupEditorCanvasDragging() {
@@ -318,7 +332,8 @@ function setupEditorCanvasDragging() {
             document.getElementById('selectedStickerControls').classList.toggle('hidden', !selectedStickerId);
             renderEditorCanvas(true);
         },
-        null
+        null,
+        'pan-y'
     );
 }
 
