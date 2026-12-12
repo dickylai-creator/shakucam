@@ -24,8 +24,8 @@ function switchEditorTab(tab, forceOpen = false) {
     ['sticker', 'filter', 'theme', 'price'].forEach(t => {
         document.getElementById(`edPanel-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`edTab-${t}`).className = t === tab
-            ? 'py-2 rounded-xl text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm'
-            : 'py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100';
+            ? 'y2k-pink-pill py-2 rounded-full text-xs font-black text-white transition-all'
+            : 'py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all';
     });
 }
 
@@ -35,17 +35,19 @@ function closeEditorToolDrawer() {
     if (drawer) drawer.classList.add('hidden');
     ['sticker', 'filter', 'theme', 'price'].forEach(t => {
         const btn = document.getElementById(`edTab-${t}`);
-        if (btn) btn.className = 'py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100';
+        if (btn) btn.className = 'py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all';
     });
 }
 
 function renderEditorThemeButtons() {
     const el = document.getElementById('editorThemeGrid');
     el.innerHTML = THEMES.map(t => `
-        <button onclick="setTheme('${t.id}')" class="shrink-0 whitespace-nowrap p-2.5 rounded-xl border-2 text-left flex items-center gap-1.5 ${
-            currentTheme === t.id ? 'bg-ikeaBlue text-white border-ikeaBlue shadow-sm' : 'bg-slate-50 text-charcoal border-slate-200'
+        <button onclick="setTheme('${t.id}')" class="shrink-0 whitespace-nowrap px-3 py-2 rounded-2xl border text-left flex items-center gap-1.5 transition-all active:scale-95 ${
+            currentTheme === t.id
+                ? 'bg-gradient-to-r from-[#0058A3] to-[#0E74CE] text-ikeaYellow border-white shadow-md'
+                : 'bg-white/85 text-ikeaBlue border-ikeaBlue/15 hover:bg-white'
         }">
-            <span class="text-lg">${t.emoji}</span>
+            <span class="text-base">${t.emoji}</span>
             <span class="text-xs font-black">${t.name}</span>
         </button>
     `).join('');

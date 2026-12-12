@@ -217,9 +217,9 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected) {
 function renderStickerPicker() {
     const el = document.getElementById('stickerPickerGrid');
     el.innerHTML = STICKER_CATALOG.map(s => `
-        <button onclick="addSticker('${s.id}')" class="shrink-0 w-16 sm:w-auto p-1.5 rounded-xl bg-slate-50 hover:bg-yellow-50 border-2 border-slate-200 flex flex-col items-center gap-0.5 active:scale-95 transition-transform">
+        <button onclick="addSticker('${s.id}')" class="shrink-0 w-16 sm:w-auto p-1.5 rounded-2xl bg-white/85 hover:bg-pink-50 border border-ikeaBlue/15 shadow-sm flex flex-col items-center gap-0.5 active:scale-95 transition-transform">
             <span class="text-xl">${s.emoji}</span>
-            <span class="text-[10px] font-black truncate w-full text-center">${s.name}</span>
+            <span class="text-[10px] font-black text-ikeaBlue truncate w-full text-center">${s.name}</span>
         </button>
     `).join('');
 }

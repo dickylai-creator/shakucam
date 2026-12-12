@@ -304,8 +304,8 @@ function updateLayoutButtonsUI() {
     const b1 = document.getElementById('edLay1x4');
     const b2 = document.getElementById('edLay2x2');
     if (b1 && b2) {
-        b1.className = fourCutLayout === '1x4' ? 'px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white' : 'px-2.5 py-1 rounded-lg text-xs font-black text-slate-600';
-        b2.className = fourCutLayout === '2x2' ? 'px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white' : 'px-2.5 py-1 rounded-lg text-xs font-black text-slate-600';
+        b1.className = fourCutLayout === '1x4' ? 'px-3 py-1 rounded-full text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm' : 'px-3 py-1 rounded-full text-xs font-black text-ikeaBlue/75 bg-white/70';
+        b2.className = fourCutLayout === '2x2' ? 'px-3 py-1 rounded-full text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm' : 'px-3 py-1 rounded-full text-xs font-black text-ikeaBlue/75 bg-white/70';
     }
 }
 

@@ -15,8 +15,10 @@ function renderEditorFilterButtons() {
     const el = document.getElementById('editorFilterGrid');
     if (!el) return;
     el.innerHTML = FILTERS.map(f => `
-        <button onclick="setFilter('${f.id}')" class="shrink-0 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-black border-2 transition-all ${
-            currentFilter === f.id ? 'bg-ikeaBlue text-ikeaYellow border-ikeaBlue shadow' : 'bg-slate-50 text-charcoal border-slate-200'
+        <button onclick="setFilter('${f.id}')" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-black border transition-all active:scale-95 ${
+            currentFilter === f.id
+                ? 'bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white border-white shadow-md'
+                : 'bg-white/85 text-ikeaBlue border-ikeaBlue/15 hover:bg-white'
         }">${f.name}</button>
     `).join('');
 }

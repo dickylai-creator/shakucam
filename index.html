@@ -38,7 +38,7 @@
         };
     </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261212n">
+    <link rel="stylesheet" href="css/styles.css?v=20261212o">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -382,54 +382,67 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- SCREEN 3: IG-STORY STYLE PHOTO EDITOR      -->
+    <!-- SCREEN 3: Y2K PURIKURA IG-STORY EDITOR     -->
     <!-- ========================================== -->
-    <section id="editorScreen" class="hidden min-h-[100dvh] flex-col bg-ikeaBg">
-        <!-- Sticky Top Bar -->
-        <header class="sticky top-0 bg-ikeaBlue text-white z-30 px-3 pb-2.5 shadow-md flex items-center justify-between gap-2" style="padding-top: max(10px, env(safe-area-inset-top));">
+    <section id="editorScreen" class="y2k-ikea-bg hidden min-h-[100dvh] flex-col text-white">
+        <!-- Soft Y2K Background Halftones & Charms -->
+        <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+            <div class="y2k-halftone absolute -top-12 -left-12 w-52 h-52"></div>
+            <div class="y2k-halftone absolute -top-12 -right-12 w-52 h-52"></div>
+            <svg class="absolute top-24 left-3 w-7 h-4 opacity-75 -rotate-12" viewBox="0 0 40 24">
+                <path d="M8 2 H38 V22 H8 L2 12 Z" fill="#FFDB00"/>
+                <circle cx="9" cy="12" r="2.2" fill="#0058A3"/>
+            </svg>
+            <svg class="absolute top-28 right-4 w-6 h-6 opacity-80" viewBox="0 0 24 24">
+                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#FF8EC7" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+        </div>
+
+        <!-- Sticky Frosted Top Bar -->
+        <header class="sticky top-0 bg-[#004687]/75 backdrop-blur-md border-b border-white/20 text-white z-30 px-3 pb-2.5 shadow-lg flex items-center justify-between gap-2" style="padding-top: max(10px, env(safe-area-inset-top));">
             <div class="flex items-center gap-1.5">
-                <button onclick="returnToCamera()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-black flex items-center gap-1 active:scale-95">
+                <button onclick="returnToCamera()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-black flex items-center gap-1 active:scale-95 transition-transform">
                     <span>←</span><span>重影</span>
                 </button>
-                <button onclick="openModeScreen()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center justify-center active:scale-95" title="返去首頁">
+                <button onclick="openModeScreen()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold flex items-center justify-center active:scale-95 transition-transform" title="返去首頁">
                     🏠
                 </button>
             </div>
-            <div class="bg-white/15 text-white border border-white/20 px-3 py-1 rounded-full text-xs font-black flex items-center gap-1">
+            <div class="y2k-pink-pill px-3 py-1 rounded-full text-xs font-black text-white flex items-center gap-1">
                 <span>🦈 評分</span>
-                <span id="editorScoreNum" class="text-ikeaYellow">98</span><span class="text-white/75">/100</span>
+                <span id="editorScoreNum" class="text-ikeaYellow">98</span><span class="text-white/85">/100</span>
             </div>
-            <button onclick="openSavePreviewModal()" class="px-4 py-1.5 rounded-full bg-ikeaYellow hover:bg-yellow-300 text-ikeaBlue text-xs sm:text-sm font-black shadow flex items-center gap-1 active:scale-95">
+            <button onclick="openSavePreviewModal()" class="y2k-yellow-pill px-4 py-1.5 rounded-full text-ikeaBlue text-xs sm:text-sm font-black flex items-center gap-1 active:scale-95 transition-transform">
                 <span>完成</span><span>✓</span>
             </button>
         </header>
 
         <!-- Main Page-Scrollable Preview Stage (IG Story Canvas) -->
-        <div id="editorPreviewScroll" class="flex-1 px-3 py-3 pb-6">
-            <div class="max-w-xl mx-auto flex flex-col items-center gap-2.5">
-                <!-- 4-Cut Layout Switcher -->
-                <div id="editorLayoutBar" class="hidden w-full flex items-center justify-between bg-white px-3 py-1.5 rounded-2xl border border-ikeaBlue/20 shadow-sm">
-                    <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版（上下滑動睇晒 · 可加貼紙）：</span>
+        <div id="editorPreviewScroll" class="relative z-10 flex-1 px-3 py-3 pb-6">
+            <div class="max-w-xl mx-auto flex flex-col items-center gap-3">
+                <!-- 4-Cut Layout Switcher (Soft Fading Y2K Card) -->
+                <div id="editorLayoutBar" class="hidden y2k-fade-card y2k-fade-card-blue w-full flex items-center justify-between px-3.5 py-2 rounded-full">
+                    <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版（上下滑動 · 可加貼紙）</span>
                     <div class="flex gap-1.5 shrink-0">
-                        <button onclick="setFourCutLayout('1x4')" id="edLay1x4" class="px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white">直條 1×4</button>
-                        <button onclick="setFourCutLayout('2x2')" id="edLay2x2" class="px-2.5 py-1 rounded-lg text-xs font-black text-slate-600">方形 2×2</button>
+                        <button onclick="setFourCutLayout('1x4')" id="edLay1x4" class="px-3 py-1 rounded-full text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm">直條 1×4</button>
+                        <button onclick="setFourCutLayout('2x2')" id="edLay2x2" class="px-3 py-1 rounded-full text-xs font-black text-ikeaBlue/75 bg-white/70">方形 2×2</button>
                     </div>
                 </div>
 
                 <!-- Direct Interactive Preview Canvas (9:16 IG Story) -->
-                <canvas id="editorCanvas" class="block mx-auto max-w-full lg:max-w-[440px] h-auto rounded-2xl shadow-xl"></canvas>
+                <canvas id="editorCanvas" class="block mx-auto max-w-full lg:max-w-[440px] h-auto rounded-[24px] shadow-[0_14px_40px_rgba(0,24,60,0.45),0_0_24px_rgba(255,255,255,0.22)]"></canvas>
 
-                <!-- Shark Witty Review -->
-                <div id="editorReviewPill" class="text-xs font-black text-ikeaBlue bg-yellow-50 border border-ikeaYellow px-3 py-1 rounded-full text-center shadow-sm">
+                <!-- Shark Witty Review (Matching Landing Pastel Pill) -->
+                <div id="editorReviewPill" class="text-xs font-black text-ikeaBlue bg-gradient-to-r from-[#FFDB00] via-[#FFF3A1] to-[#FFD1E8] border border-white/85 px-4 py-1.5 rounded-full text-center shadow-md">
                     🦈 評語：北歐超模級 Pose · Shaku 拍爛魚鰭！
                 </div>
             </div>
         </div>
 
-        <!-- Sticky Bottom IG-Story Style Editing Dock -->
-        <div id="editorBottomDock" class="sticky bottom-0 bg-white border-t border-slate-200 shadow-[0_-6px_24px_rgba(0,0,0,0.08)] z-30">
+        <!-- Sticky Bottom Y2K Fading Frosted Editing Dock -->
+        <div id="editorBottomDock" class="y2k-editor-dock sticky bottom-0 rounded-t-[28px] text-charcoal z-30">
             <!-- Floating Selected Sticker Quick Controls (IG Story style) -->
-            <div id="selectedStickerControls" class="hidden absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap">
+            <div id="selectedStickerControls" class="hidden absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap">
                 <span class="text-[11px] font-black text-ikeaYellow pl-1">貼紙：</span>
                 <button onclick="modifySelectedSticker('scale', 0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
                 <button onclick="modifySelectedSticker('scale', -0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
@@ -439,12 +452,12 @@
             </div>
 
             <!-- Collapsible Tool Drawer -->
-            <div id="editorToolDrawer" class="hidden max-h-[32dvh] overflow-y-auto px-3 pt-2.5 pb-2 border-b border-slate-100 max-w-2xl mx-auto">
+            <div id="editorToolDrawer" class="hidden max-h-[32dvh] overflow-y-auto px-3.5 pt-3 pb-2 border-b border-ikeaBlue/10 max-w-2xl mx-auto">
                 <div class="flex items-center justify-between mb-2">
                     <span id="editorDrawerTitle" class="text-xs font-black text-ikeaBlue">🦈 點選貼紙加入預覽圖（可拖曳／雙指縮放）</span>
                     <div class="flex items-center gap-2">
-                        <button id="btnClearEditorStickers" onclick="clearAllStickers()" class="text-[11px] font-black text-slate-400 hover:text-coralAccent">清空貼紙</button>
-                        <button onclick="closeEditorToolDrawer()" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-black">▾ 收起</button>
+                        <button id="btnClearEditorStickers" onclick="clearAllStickers()" class="text-[11px] font-black text-pink-500 hover:text-coralAccent">清空貼紙</button>
+                        <button onclick="closeEditorToolDrawer()" class="px-2.5 py-0.5 rounded-full bg-white/80 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">▾ 收起</button>
                     </div>
                 </div>
 
@@ -466,9 +479,9 @@
                 <!-- Panel 4: Editable IKEA Price Tag -->
                 <div id="edPanel-price" class="hidden space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-500">顯示喺底部嘅價錢牌文字</span>
+                        <span class="text-xs font-bold text-slate-600">顯示喺底部嘅價錢牌文字</span>
                         <label class="flex items-center gap-1.5 text-xs font-black cursor-pointer text-ikeaBlue">
-                            <input type="checkbox" id="togglePriceTag" checked onchange="renderEditorCanvas(true)" class="w-4 h-4 accent-ikeaBlue">
+                            <input type="checkbox" id="togglePriceTag" checked onchange="renderEditorCanvas(true)" class="w-4 h-4 accent-pink-500">
                             <span>顯示價錢牌</span>
                         </label>
                     </div>
@@ -476,7 +489,7 @@
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">貨幣</label>
-                            <select id="inputCurrency" onchange="renderEditorCanvas(true)" class="w-full px-2 py-1.5 rounded-xl border-2 border-slate-200 font-black text-xs bg-slate-50">
+                            <select id="inputCurrency" onchange="renderEditorCanvas(true)" class="w-full px-2 py-1.5 rounded-xl border border-ikeaBlue/20 font-black text-xs bg-white/90 text-ikeaBlue">
                                 <option value="HK$">HK$</option>
                                 <option value="NT$">NT$</option>
                                 <option value="US$">US$</option>
@@ -486,36 +499,36 @@
                         </div>
                         <div class="col-span-2">
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">自訂價錢</label>
-                            <input type="text" id="inputPrice" value="149.90" maxlength="10" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-black text-sm">
+                            <input type="text" id="inputPrice" value="149.90" maxlength="10" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border border-ikeaBlue/20 focus:border-pink-400 outline-none font-black text-sm bg-white/90 text-ikeaBlue">
                         </div>
                     </div>
 
                     <div class="flex flex-wrap gap-1.5">
-                        <button onclick="setQuickPrice('149.90')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-ikeaBlue text-xs font-black">149.90</button>
-                        <button onclick="setQuickPrice('520')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-ikeaBlue text-xs font-black">520</button>
-                        <button onclick="setQuickPrice('9999')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-ikeaBlue text-xs font-black">9999</button>
-                        <button onclick="setQuickPrice('無價')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-ikeaBlue text-xs font-black">無價</button>
+                        <button onclick="setQuickPrice('149.90')" class="px-3 py-1 rounded-full bg-ikeaYellow text-ikeaBlue text-xs font-black shadow-sm">149.90</button>
+                        <button onclick="setQuickPrice('520')" class="px-3 py-1 rounded-full bg-ikeaYellow text-ikeaBlue text-xs font-black shadow-sm">520</button>
+                        <button onclick="setQuickPrice('9999')" class="px-3 py-1 rounded-full bg-ikeaYellow text-ikeaBlue text-xs font-black shadow-sm">9999</button>
+                        <button onclick="setQuickPrice('無價')" class="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF4D9D] to-[#FF7EB3] text-white text-xs font-black shadow-sm">無價</button>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">產品名稱</label>
-                            <input type="text" id="inputTitle" value="Shaku 限量版" maxlength="18" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-bold text-xs">
+                            <input type="text" id="inputTitle" value="Shaku 限量版" maxlength="18" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border border-ikeaBlue/20 focus:border-pink-400 outline-none font-bold text-xs bg-white/90 text-charcoal">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">搞笑副標題</label>
-                            <input type="text" id="inputSubtitle" value="全場最可愛 · 鯊魚認證!" maxlength="24" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border-2 border-slate-200 focus:border-ikeaBlue outline-none font-bold text-xs">
+                            <input type="text" id="inputSubtitle" value="全場最可愛 · 鯊魚認證!" maxlength="24" oninput="renderEditorCanvas(true)" class="w-full px-3 py-1.5 rounded-xl border border-ikeaBlue/20 focus:border-pink-400 outline-none font-bold text-xs bg-white/90 text-charcoal">
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- 4-Tab Bottom Dock -->
-            <div class="grid grid-cols-4 gap-1.5 max-w-2xl mx-auto px-3 pt-2" style="padding-bottom: max(10px, env(safe-area-inset-bottom));">
-                <button onclick="switchEditorTab('sticker')" id="edTab-sticker" class="py-2 rounded-xl text-xs font-black bg-ikeaBlue text-ikeaYellow shadow-sm">🦈 貼紙</button>
-                <button onclick="switchEditorTab('filter')" id="edTab-filter" class="py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100">🎨 濾鏡</button>
-                <button onclick="switchEditorTab('theme')" id="edTab-theme" class="py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100">🖼️ 主題</button>
-                <button onclick="switchEditorTab('price')" id="edTab-price" class="py-2 rounded-xl text-xs font-black text-slate-600 bg-slate-100">🏷️ 價錢牌</button>
+            <div class="grid grid-cols-4 gap-1.5 max-w-2xl mx-auto px-3 pt-2.5" style="padding-bottom: max(10px, env(safe-area-inset-bottom));">
+                <button onclick="switchEditorTab('sticker')" id="edTab-sticker" class="y2k-pink-pill py-2 rounded-full text-xs font-black text-white transition-all">🦈 貼紙</button>
+                <button onclick="switchEditorTab('filter')" id="edTab-filter" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🎨 濾鏡</button>
+                <button onclick="switchEditorTab('theme')" id="edTab-theme" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🖼️ 主題</button>
+                <button onclick="switchEditorTab('price')" id="edTab-price" class="py-2 rounded-full text-xs font-black text-ikeaBlue bg-white/75 border border-ikeaBlue/15 transition-all">🏷️ 價錢牌</button>
             </div>
         </div>
     </section>
@@ -552,30 +565,32 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 2: FINISH & EXPORT (IG STORY FINISH) -->
+    <!-- MODAL 2: Y2K FINISH & EXPORT MODAL         -->
     <!-- ========================================== -->
-    <div id="savePreviewModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border-4 border-ikeaYellow">
-            <div class="bg-ikeaBlue text-white px-5 py-3.5 flex items-center justify-between">
-                <h3 class="font-black text-base flex items-center gap-2"><span>🎉</span> 完成作品 · 下載靚相</h3>
-                <button onclick="closeSavePreviewModal()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+    <div id="savePreviewModal" class="fixed inset-0 bg-[#002855]/75 backdrop-blur-md z-[60] hidden items-center justify-center p-4">
+        <div class="y2k-modal-card rounded-[28px] max-w-lg w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-[#0058A3] via-[#0B6BC1] to-[#FF4D9D] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-black text-base flex items-center gap-2">
+                    <span>🎉</span><span>完成作品 ·</span><span class="font-swash tracking-wide text-ikeaYellow text-lg">Shaku-cam</span>
+                </h3>
+                <button onclick="closeSavePreviewModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
             </div>
             <div class="p-4 flex flex-col items-center gap-3">
-                <p class="text-xs font-black text-ikeaBlue bg-blue-50 border border-ikeaBlue/20 rounded-xl px-3 py-2 text-center w-full">
-                    📱 9:16 IG Story 比例！撳「直接 Po 上 IG」揀 Instagram 或長按圖片儲存
+                <p class="text-xs font-black text-ikeaBlue bg-gradient-to-r from-[#FFDB00]/45 via-white/80 to-[#FFD1E8]/60 border border-white rounded-full px-3.5 py-1.5 text-center w-full shadow-sm">
+                    📱 9:16 IG Story 比例！撳「直接 Po 上 IG」或長按儲存
                 </p>
-                <div class="bg-slate-100 p-2 rounded-2xl max-h-[50dvh] overflow-y-auto overscroll-contain w-full" style="-webkit-overflow-scrolling: touch;">
-                    <img id="savePreviewImg" src="" alt="Shaku 靚相" class="block mx-auto max-w-full h-auto rounded-xl shadow">
+                <div class="bg-ikeaBlue/10 p-2 rounded-2xl max-h-[50dvh] overflow-y-auto overscroll-contain w-full border border-white/80" style="-webkit-overflow-scrolling: touch;">
+                    <img id="savePreviewImg" src="" alt="Shaku 靚相" class="block mx-auto max-w-full h-auto rounded-xl shadow-lg">
                 </div>
                 <div class="grid grid-cols-2 gap-2 w-full">
-                    <button onclick="shareToInstagram()" class="col-span-2 py-3 rounded-2xl bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] hover:opacity-95 active:scale-95 text-white font-black text-sm shadow-lg flex items-center justify-center gap-1.5">
+                    <button onclick="shareToInstagram()" class="col-span-2 py-3 rounded-full bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] hover:opacity-95 active:scale-95 text-white font-black text-sm shadow-lg border-2 border-white/80 flex items-center justify-center gap-1.5">
                         <span>📸</span><span>直接 Po 上 IG / 分享 Story</span>
                     </button>
-                    <button onclick="downloadFinalPNG()" class="col-span-2 py-2.5 rounded-2xl bg-ikeaBlue hover:bg-blue-700 active:scale-95 text-white font-black text-xs sm:text-sm shadow flex items-center justify-center gap-1.5">
+                    <button onclick="downloadFinalPNG()" class="col-span-2 py-2.5 rounded-full bg-ikeaBlue hover:bg-blue-700 active:scale-95 text-white font-black text-xs sm:text-sm shadow border border-white/60 flex items-center justify-center gap-1.5">
                         <span>⬇️</span><span>下載靚相 PNG (1080×1920)</span>
                     </button>
-                    <button onclick="copyFinalImageToClipboard()" class="py-2.5 rounded-xl bg-ikeaYellow hover:bg-yellow-300 text-ikeaBlue border-2 border-ikeaBlue font-black text-xs sm:text-sm">📋 複製圖片</button>
-                    <button onclick="closeSavePreviewModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-charcoal font-bold text-xs sm:text-sm">← 繼續編輯</button>
+                    <button onclick="copyFinalImageToClipboard()" class="y2k-yellow-pill py-2 rounded-full text-ikeaBlue font-black text-xs sm:text-sm active:scale-95">📋 複製圖片</button>
+                    <button onclick="closeSavePreviewModal()" class="py-2 rounded-full bg-white/85 hover:bg-white text-ikeaBlue border border-ikeaBlue/20 font-black text-xs sm:text-sm active:scale-95">← 繼續編輯</button>
                 </div>
             </div>
         </div>
@@ -587,15 +602,15 @@
         <span id="toastText">提示</span>
     </div>
 
-    <script src="js/data.js?v=20261212n"></script>
-    <script src="js/state.js?v=20261212n"></script>
-    <script src="js/ui-nav.js?v=20261212n"></script>
-    <script src="js/pose-coach.js?v=20261212n"></script>
-    <script src="js/stickers.js?v=20261212n"></script>
-    <script src="js/ar-headgear.js?v=20261212n"></script>
-    <script src="js/filters-capture.js?v=20261212n"></script>
-    <script src="js/camera.js?v=20261212n"></script>
-    <script src="js/editor.js?v=20261212n"></script>
-    <script src="js/main.js?v=20261212n"></script>
+    <script src="js/data.js?v=20261212o"></script>
+    <script src="js/state.js?v=20261212o"></script>
+    <script src="js/ui-nav.js?v=20261212o"></script>
+    <script src="js/pose-coach.js?v=20261212o"></script>
+    <script src="js/stickers.js?v=20261212o"></script>
+    <script src="js/ar-headgear.js?v=20261212o"></script>
+    <script src="js/filters-capture.js?v=20261212o"></script>
+    <script src="js/camera.js?v=20261212o"></script>
+    <script src="js/editor.js?v=20261212o"></script>
+    <script src="js/main.js?v=20261212o"></script>
 </body>
 </html>
