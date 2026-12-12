@@ -1,0 +1,10 @@
+{
+  "name": "鯊魚影相館 Shaku-cam",
+  "short_name": "Shaku-cam",
+  "description": "IKEA 鯊魚全螢幕自拍館 · 人生四格 & AR 鯊魚頭套",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0058A3",
+  "theme_color": "#0058A3",
+  "orientation": "portrait"
+}

@@ -73,18 +73,22 @@ function openEditor() {
     renderStickerPicker();
     updateLayoutButtonsUI();
     renderEditorCanvas(true);
+    window.scrollTo(0, 0);
 }
 
-function toggleFullscreenMode() {
+async function toggleFullscreenMode() {
     try {
         if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen();
-        } else {
-            document.exitFullscreen();
+            if (document.documentElement.requestFullscreen) {
+                await document.documentElement.requestFullscreen();
+                return;
+            }
+        } else if (document.exitFullscreen) {
+            await document.exitFullscreen();
+            return;
         }
-    } catch (e) {
-        showToast('此瀏覽器唔支援系統全螢幕，已為你滿版顯示！', '📱');
-    }
+    } catch (e) {}
+    showToast('📱 iPhone 撳「分享 → 加入主畫面」即可全螢幕隱藏網址列！', '⛶');
 }
 
 // ==========================================

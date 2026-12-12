@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Shaku-cam">
+    <meta name="theme-color" content="#0058A3">
+    <link rel="manifest" href="manifest.json">
     <title>鯊魚影相館 Shaku-cam</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -31,7 +37,7 @@
         };
     </script>
 
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=20261212c">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -345,9 +351,9 @@
     <!-- ========================================== -->
     <!-- SCREEN 3: IG-STORY STYLE PHOTO EDITOR      -->
     <!-- ========================================== -->
-    <section id="editorScreen" class="hidden h-[100dvh] flex-col bg-ikeaBg overflow-hidden">
-        <!-- Top Bar -->
-        <header class="shrink-0 bg-ikeaBlue text-white z-30 px-3 py-2.5 shadow-md flex items-center justify-between gap-2">
+    <section id="editorScreen" class="hidden min-h-[100dvh] flex-col bg-ikeaBg">
+        <!-- Sticky Top Bar -->
+        <header class="sticky top-0 bg-ikeaBlue text-white z-30 px-3 py-2.5 shadow-md flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
                 <button onclick="returnToCamera()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-black flex items-center gap-1 active:scale-95">
                     <span>←</span><span>重影</span>
@@ -365,31 +371,32 @@
             </button>
         </header>
 
-        <!-- Main Scrollable Preview Stage (IG Story Canvas) -->
-        <div class="flex-1 min-h-0 relative flex flex-col overflow-hidden">
-            <div id="editorPreviewScroll" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3" style="-webkit-overflow-scrolling: touch;">
-                <div class="max-w-xl mx-auto flex flex-col items-center gap-2.5 pb-12">
-                    <!-- 4-Cut Layout Switcher -->
-                    <div id="editorLayoutBar" class="hidden w-full flex items-center justify-between bg-white px-3 py-1.5 rounded-2xl border border-ikeaBlue/20 shadow-sm">
-                        <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版（上下滑動睇晒 · 可加貼紙）：</span>
-                        <div class="flex gap-1.5 shrink-0">
-                            <button onclick="setFourCutLayout('1x4')" id="edLay1x4" class="px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white">直條 1×4</button>
-                            <button onclick="setFourCutLayout('2x2')" id="edLay2x2" class="px-2.5 py-1 rounded-lg text-xs font-black text-slate-600">方形 2×2</button>
-                        </div>
-                    </div>
-
-                    <!-- Direct Interactive Preview Canvas -->
-                    <canvas id="editorCanvas" class="block mx-auto max-w-full lg:max-w-[520px] h-auto rounded-2xl shadow-xl"></canvas>
-
-                    <!-- Shark Witty Review -->
-                    <div id="editorReviewPill" class="text-xs font-black text-ikeaBlue bg-yellow-50 border border-ikeaYellow px-3 py-1 rounded-full text-center shadow-sm">
-                        🦈 評語：北歐超模級 Pose · Shaku 拍爛魚鰭！
+        <!-- Main Page-Scrollable Preview Stage (IG Story Canvas) -->
+        <div id="editorPreviewScroll" class="flex-1 px-3 py-3 pb-6">
+            <div class="max-w-xl mx-auto flex flex-col items-center gap-2.5">
+                <!-- 4-Cut Layout Switcher -->
+                <div id="editorLayoutBar" class="hidden w-full flex items-center justify-between bg-white px-3 py-1.5 rounded-2xl border border-ikeaBlue/20 shadow-sm">
+                    <span class="text-xs font-black text-ikeaBlue">🎞️ 四格排版（上下滑動睇晒 · 可加貼紙）：</span>
+                    <div class="flex gap-1.5 shrink-0">
+                        <button onclick="setFourCutLayout('1x4')" id="edLay1x4" class="px-2.5 py-1 rounded-lg text-xs font-black bg-ikeaBlue text-white">直條 1×4</button>
+                        <button onclick="setFourCutLayout('2x2')" id="edLay2x2" class="px-2.5 py-1 rounded-lg text-xs font-black text-slate-600">方形 2×2</button>
                     </div>
                 </div>
-            </div>
 
+                <!-- Direct Interactive Preview Canvas -->
+                <canvas id="editorCanvas" class="block mx-auto max-w-full lg:max-w-[520px] h-auto rounded-2xl shadow-xl"></canvas>
+
+                <!-- Shark Witty Review -->
+                <div id="editorReviewPill" class="text-xs font-black text-ikeaBlue bg-yellow-50 border border-ikeaYellow px-3 py-1 rounded-full text-center shadow-sm">
+                    🦈 評語：北歐超模級 Pose · Shaku 拍爛魚鰭！
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Bottom IG-Story Style Editing Dock -->
+        <div id="editorBottomDock" class="sticky bottom-0 bg-white border-t border-slate-200 shadow-[0_-6px_24px_rgba(0,0,0,0.08)] z-30">
             <!-- Floating Selected Sticker Quick Controls (IG Story style) -->
-            <div id="selectedStickerControls" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap">
+            <div id="selectedStickerControls" class="hidden absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap">
                 <span class="text-[11px] font-black text-ikeaYellow pl-1">貼紙：</span>
                 <button onclick="modifySelectedSticker('scale', 0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
                 <button onclick="modifySelectedSticker('scale', -0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
@@ -397,12 +404,9 @@
                 <button onclick="deleteSelectedSticker()" class="px-2 py-1 rounded-full bg-coralAccent text-white font-black text-xs active:scale-90">🗑️</button>
                 <button onclick="deselectEditorSticker()" class="px-2 py-1 rounded-full bg-ikeaYellow text-ikeaBlue font-black text-xs active:scale-90">✓</button>
             </div>
-        </div>
 
-        <!-- Bottom IG-Story Style Editing Dock -->
-        <div class="shrink-0 bg-white border-t border-slate-200 shadow-[0_-6px_24px_rgba(0,0,0,0.08)] z-30">
             <!-- Collapsible Tool Drawer -->
-            <div id="editorToolDrawer" class="hidden max-h-[30dvh] overflow-y-auto px-3 pt-2.5 pb-2 border-b border-slate-100 max-w-2xl mx-auto">
+            <div id="editorToolDrawer" class="hidden max-h-[32dvh] overflow-y-auto px-3 pt-2.5 pb-2 border-b border-slate-100 max-w-2xl mx-auto">
                 <div class="flex items-center justify-between mb-2">
                     <span id="editorDrawerTitle" class="text-xs font-black text-ikeaBlue">🦈 點選貼紙加入預覽圖（可拖曳／雙指縮放）</span>
                     <div class="flex items-center gap-2">
@@ -547,15 +551,15 @@
         <span id="toastText">提示</span>
     </div>
 
-    <script src="js/data.js"></script>
-    <script src="js/state.js"></script>
-    <script src="js/ui-nav.js"></script>
-    <script src="js/pose-coach.js"></script>
-    <script src="js/stickers.js"></script>
-    <script src="js/ar-headgear.js"></script>
-    <script src="js/filters-capture.js"></script>
-    <script src="js/camera.js"></script>
-    <script src="js/editor.js"></script>
-    <script src="js/main.js"></script>
+    <script src="js/data.js?v=20261212c"></script>
+    <script src="js/state.js?v=20261212c"></script>
+    <script src="js/ui-nav.js?v=20261212c"></script>
+    <script src="js/pose-coach.js?v=20261212c"></script>
+    <script src="js/stickers.js?v=20261212c"></script>
+    <script src="js/ar-headgear.js?v=20261212c"></script>
+    <script src="js/filters-capture.js?v=20261212c"></script>
+    <script src="js/camera.js?v=20261212c"></script>
+    <script src="js/editor.js?v=20261212c"></script>
+    <script src="js/main.js?v=20261212c"></script>
 </body>
 </html>

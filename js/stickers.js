@@ -226,13 +226,14 @@ function addSticker(type) {
     const id = 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     // Drop sticker right into the currently visible vertical center of the preview
     let spawnY = 0.45;
-    const scroller = document.getElementById('editorPreviewScroll');
+    const dock = document.getElementById('editorBottomDock');
     const canvas = document.getElementById('editorCanvas');
-    if (scroller && canvas) {
-        const sRect = scroller.getBoundingClientRect();
+    if (canvas) {
         const cRect = canvas.getBoundingClientRect();
+        const dockTop = dock ? dock.getBoundingClientRect().top : window.innerHeight;
+        const headerBottom = 56;
         if (cRect.height > 0) {
-            const visibleMidY = sRect.top + sRect.height * 0.48;
+            const visibleMidY = (headerBottom + dockTop) / 2;
             const relY = (visibleMidY - cRect.top) / cRect.height;
             spawnY = Math.max(0.08, Math.min(0.92, relY + (Math.random() - 0.5) * 0.06));
         }
