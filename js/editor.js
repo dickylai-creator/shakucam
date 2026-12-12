@@ -66,6 +66,9 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
     const canvas = targetCanvas || document.getElementById('editorCanvas');
     const ctx = canvas.getContext('2d');
 
+    let W, H, slots = [];
+    const pad = 40, gap = 22, headerH = 56, footerH = 165;
+
     if (appMode === 'single') {
         const refCanvas = capturedCanvases.find(Boolean);
         const photoRatio = refCanvas ? (refCanvas.width / refCanvas.height) : (4 / 3);
