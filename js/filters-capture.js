@@ -221,21 +221,20 @@ function captureCurrentFrame() {
         drawStickerVector(cctx, st, cleanFrame.width, cleanFrame.height, false);
     });
 
-    // Capture crisp 4:3 frame centered from the unfiltered live frame
+    // Preserve full viewfinder aspect ratio (portrait stays portrait, landscape stays landscape)
+    const longSide = 960;
+    const scale = longSide / Math.max(cleanFrame.width, cleanFrame.height);
     const raw = document.createElement('canvas');
-    raw.width = 800;
-    raw.height = 600;
+    raw.width = Math.round(cleanFrame.width * scale);
+    raw.height = Math.round(cleanFrame.height * scale);
     const rctx = raw.getContext('2d');
-
-    const scale = Math.max(800 / cleanFrame.width, 600 / cleanFrame.height);
-    const dw = cleanFrame.width * scale, dh = cleanFrame.height * scale;
-    const dx = (800 - dw) / 2, dy = (600 - dh) / 2;
-    rctx.drawImage(cleanFrame, dx, dy, dw, dh);
+    rctx.drawImage(cleanFrame, 0, 0, raw.width, raw.height);
 
     if (keepSharkInPhoto) {
         rctx.save();
         rctx.globalAlpha = Math.max(0.88, overlayOpacity);
-        drawPureCanvasShark(rctx, 400, 300, 150 * overlayScale, currentPoseId === 'king' ? 'cool' : 'normal');
+        const sharkSize = Math.min(raw.width, raw.height) * 0.25 * overlayScale;
+        drawPureCanvasShark(rctx, raw.width / 2, raw.height * 0.46, sharkSize, currentPoseId === 'king' ? 'cool' : 'normal');
         rctx.restore();
     }
 

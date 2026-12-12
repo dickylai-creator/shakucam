@@ -56,8 +56,8 @@ flowchart LR
    - Draws `drawSharkHeadgear(...)` for each tracked face (`js/ar-headgear.js`).
    - Draws `liveStickers` via `drawStickerVector(...)` with selection outline when selected (`js/stickers.js`).
 2. **Shutter capture (`captureCurrentFrame` in `js/filters-capture.js`)**:
-   - Renders an **unfiltered** offscreen `cleanFrame` via `drawCameraSourceToCanvas(...)` + AR headgear + `liveStickers` (with `isSelected = false`) + optional `keepSharkInPhoto` overlay shark, then crops to `800×600` (`4:3`) into `capturedCanvases[idx]`.
-   - Keeping `capturedCanvases` unfiltered ensures filters are only baked once in `renderEditorCanvas()` (`js/editor.js`), allowing the user to switch filters or revert to `原圖` cleanly in the editor.
+   - Renders an **unfiltered** offscreen `cleanFrame` via `drawCameraSourceToCanvas(...)` + AR headgear + `liveStickers` (with `isSelected = false`) + optional `keepSharkInPhoto` overlay shark, preserving the viewfinder's native aspect ratio (scaled to `longSide = 960px`) into `capturedCanvases[idx]`.
+   - `renderEditorCanvas()` (`js/editor.js`) dynamically sizes single / `1×4` / `2×2` slots to match the captured portrait or landscape aspect ratio and contain-fits each slot so top/bottom subjects are never cropped, while applying the chosen pixel filter once.
 
 ---
 

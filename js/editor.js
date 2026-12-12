@@ -37,19 +37,35 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
     const canvas = targetCanvas || document.getElementById('editorCanvas');
     const ctx = canvas.getContext('2d');
 
+    const refCanvas = capturedCanvases.find(Boolean);
+    const photoRatio = refCanvas ? (refCanvas.width / refCanvas.height) : (4 / 3);
+
     let W, H, slots = [];
     const pad = 40, gap = 22, headerH = 56, footerH = 165;
 
     if (appMode === 'single') {
-        W = 880; H = 600 + pad + headerH + footerH;
-        slots = [{ x: pad, y: headerH + 10, w: 800, h: 600, idx: 0 }];
+        let sw, sh;
+        if (photoRatio >= 1) {
+            sw = 800;
+            sh = Math.round(sw / photoRatio);
+        } else {
+            sh = 860;
+            sw = Math.round(sh * photoRatio);
+        }
+        W = Math.max(600, sw + pad * 2);
+        H = sh + pad + headerH + footerH;
+        const sx = Math.round((W - sw) / 2);
+        slots = [{ x: sx, y: headerH + 10, w: sw, h: sh, idx: 0 }];
     } else if (fourCutLayout === '1x4') {
-        const sw = 480, sh = 360;
-        W = sw + pad * 2;
+        const sw = 440;
+        const sh = Math.min(840, Math.round(sw / photoRatio));
+        W = Math.max(560, sw + pad * 2);
         H = headerH + sh * 4 + gap * 3 + footerH + 20;
-        for (let i = 0; i < 4; i++) slots.push({ x: pad, y: headerH + 10 + i * (sh + gap), w: sw, h: sh, idx: i });
+        const sx = Math.round((W - sw) / 2);
+        for (let i = 0; i < 4; i++) slots.push({ x: sx, y: headerH + 10 + i * (sh + gap), w: sw, h: sh, idx: i });
     } else {
-        const sw = 420, sh = 315;
+        const sw = photoRatio < 1 ? 360 : 420;
+        const sh = Math.min(720, Math.round(sw / photoRatio));
         W = pad * 2 + sw * 2 + gap;
         H = headerH + sh * 2 + gap + footerH + 20;
         slots = [
@@ -99,7 +115,19 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         tmp.width = slot.w; tmp.height = slot.h;
         const tctx = tmp.getContext('2d');
         if (src) {
-            tctx.drawImage(src, 0, 0, slot.w, slot.h);
+            const srcRatio = src.width / src.height;
+            const slotRatio = slot.w / slot.h;
+            if (Math.abs(srcRatio - slotRatio) > 0.02) {
+                tctx.save();
+                tctx.filter = 'blur(14px) brightness(0.75)';
+                const coverScale = Math.max(slot.w / src.width, slot.h / src.height);
+                const cw = src.width * coverScale, ch = src.height * coverScale;
+                tctx.drawImage(src, (slot.w - cw) / 2, (slot.h - ch) / 2, cw, ch);
+                tctx.restore();
+            }
+            const containScale = Math.min(slot.w / src.width, slot.h / src.height);
+            const dw = src.width * containScale, dh = src.height * containScale;
+            tctx.drawImage(src, (slot.w - dw) / 2, (slot.h - dh) / 2, dw, dh);
             applyPixelFilter(tctx, slot.w, slot.h, currentFilter);
         } else {
             tctx.fillStyle = '#CBD5E1'; tctx.fillRect(0, 0, slot.w, slot.h);
