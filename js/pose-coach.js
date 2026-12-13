@@ -21,7 +21,12 @@ function selectPose(poseId, shouldSpeak = true) {
         unlockSpeechEngine();
         const spokenName = getPoseSpokenName(pose);
         const spokenTip = getPoseSpeech(pose);
-        speakCoach(voiceLang === 'en' ? `${spokenName}! ${spokenTip}` : `${spokenName}！${spokenTip}`);
+        speakCoach(
+            voiceLang === 'en' ? `${spokenName}! ${spokenTip}` : `${spokenName}！${spokenTip}`,
+            false,
+            null,
+            { clipKey: `pose_${pose.id}` }
+        );
     }
 }
 
@@ -50,7 +55,7 @@ function pickRandomPose() {
     const next = others[Math.floor(Math.random() * others.length)] || POSES[0];
     selectPose(next.id, false);
     if (voiceEnabled) {
-        speakCoachCommand('randomPose', { pose: getPoseSpokenName(next), speech: getPoseSpeech(next) });
+        speakCoachCommand('randomPose', { poseId: next.id, pose: getPoseSpokenName(next), speech: getPoseSpeech(next) });
     }
     showToast(t('toastRandomPose', { emoji: next.emoji, name: getPoseName(next) }), '🎲');
 }
@@ -262,7 +267,12 @@ function speakCurrentTip() {
     const pose = POSES.find(p => p.id === currentPoseId) || POSES[0];
     const spokenName = getPoseSpokenName(pose);
     const spokenTip = getPoseSpeech(pose);
-    speakCoach(voiceLang === 'en' ? `${spokenName}! ${spokenTip}` : `${spokenName}！${spokenTip}`, true);
+    speakCoach(
+        voiceLang === 'en' ? `${spokenName}! ${spokenTip}` : `${spokenName}！${spokenTip}`,
+        true,
+        null,
+        { clipKey: `pose_${pose.id}` }
+    );
 }
 
 // ==========================================

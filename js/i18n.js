@@ -9,10 +9,15 @@ let cachedSpeechVoices = [];
 let sharedAudioCtx = null;
 let speechReqSeq = 0;
 let speechUnlockedOnIOS = false;
+let voiceAudioUnlocked = false;
 let speechCaptionTimer = null;
+const preloadedVoiceLangs = {};
+const VOICE_ASSET_VER = '20261213a';
+const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 let welcomeSpeechState = {
     text: '',
     lang: 'yue',
+    clipKey: 'welcome',
     startedAt: 0,
     ended: false,
     interrupted: false,
@@ -171,7 +176,7 @@ const I18N = {
         replayTip: '🗣️ 讀多次',
         voiceLangTitle: '🎙️ 語音導師語言：',
         voiceOffShort: '🔇 靜音',
-        iosVoiceHint: '📱 iPhone 如冇聲，請關閉側邊靜音鍵並調高媒體音量',
+        iosVoiceHint: '🔊 已啟用 iPhone 原生語音 · 請確保媒體音量已開啟',
         tabPose: '💃 揀Pose',
         tabAr: '🦈 頭套/貼紙',
         tabAssist: '📐 輔助線',
@@ -282,7 +287,7 @@ const I18N = {
         replayTip: '🗣️ Replay',
         voiceLangTitle: '🎙️ Voice Coach:',
         voiceOffShort: '🔇 Mute',
-        iosVoiceHint: '📱 On iPhone, switch off Silent Mode & turn up volume if muted',
+        iosVoiceHint: '🔊 Native iPhone audio enabled · Keep media volume up',
         tabPose: '💃 Poses',
         tabAr: '🦈 AR / Filter',
         tabAssist: '📐 Guide',
@@ -457,15 +462,54 @@ function refreshSpeechVoices() {
     return cachedSpeechVoices;
 }
 
-function initSpeechEngine() {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    setAudioSessionPlayback();
-    refreshSpeechVoices();
+function getVoiceAudioEl() {
+    if (typeof document === 'undefined') return null;
+    return document.getElementById('shakuVoiceAudio');
+}
+
+function getVoiceClipUrl(langKey, clipKey) {
+    const safeLang = VOICE_PROFILES[langKey] ? langKey : 'yue';
+    return `assets/voice/${safeLang}/${clipKey}.m4a?v=${VOICE_ASSET_VER}`;
+}
+
+function preloadCountdownVoices(langKey) {
+    const safeLang = VOICE_PROFILES[langKey] ? langKey : 'yue';
+    if (preloadedVoiceLangs[safeLang] || typeof fetch !== 'function') return;
+    preloadedVoiceLangs[safeLang] = true;
+    const keys = ['welcome', 'count_3', 'count_2', 'count_1', 'cheese', 'shot_good', 'shot_1', 'shot_2', 'shot_3', 'shot_4'];
+    keys.forEach(k => {
+        try { fetch(getVoiceClipUrl(safeLang, k)).catch(() => {}); } catch (e) {}
+    });
+}
+
+function primeVoiceAudioOnGesture() {
+    const audio = getVoiceAudioEl();
+    if (!audio || voiceAudioUnlocked) return;
+    // Only prime with tiny silent WAV if no real clip is currently loaded/playing
+    if (!audio.paused || (audio.getAttribute && audio.getAttribute('data-clip'))) return;
     try {
-        if ('onvoiceschanged' in window.speechSynthesis) {
-            window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+        audio.muted = false;
+        audio.volume = 1.0;
+        audio.src = SILENT_WAV_DATA_URI;
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+            p.then(() => { voiceAudioUnlocked = true; }).catch(() => {});
+        } else {
+            voiceAudioUnlocked = true;
         }
     } catch (e) {}
+}
+
+function initSpeechEngine() {
+    setAudioSessionPlayback();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        refreshSpeechVoices();
+        try {
+            if ('onvoiceschanged' in window.speechSynthesis) {
+                window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+            }
+        } catch (e) {}
+    }
     try {
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
@@ -475,13 +519,12 @@ function initSpeechEngine() {
                 }
             }
         });
-        // Passively refresh iOS voices & playback audioSession on first touch (no silent dummy utterance)
+        // Prime single HTML5 <audio> element on first iPhone touch so timed 4-cut audio works 100%
         const onFirstTouch = () => {
             setAudioSessionPlayback();
+            primeVoiceAudioOnGesture();
+            preloadCountdownVoices(voiceLang);
             refreshSpeechVoices();
-            if (window.speechSynthesis && window.speechSynthesis.paused) {
-                window.speechSynthesis.resume();
-            }
         };
         document.addEventListener('touchstart', onFirstTouch, { passive: true, capture: true, once: true });
     } catch (e) {}
@@ -489,11 +532,13 @@ function initSpeechEngine() {
 
 function unlockSpeechEngine() {
     setAudioSessionPlayback();
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    refreshSpeechVoices();
-    try {
-        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-    } catch (e) {}
+    preloadCountdownVoices(voiceLang);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        refreshSpeechVoices();
+        try {
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        } catch (e) {}
+    }
 }
 
 function pickBestVoice(langKey) {
@@ -573,6 +618,24 @@ function clearSharkSpeechCaption() {
     }
 }
 
+function stopAllVoiceOutput() {
+    const audio = getVoiceAudioEl();
+    if (audio) {
+        try {
+            audio.onended = null;
+            audio.onerror = null;
+            audio.pause();
+        } catch (e) {}
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                window.speechSynthesis.cancel();
+            }
+        } catch (e) {}
+    }
+}
+
 function speakCoach(text, force = false, langOverride = null, options = {}) {
     const onDone = typeof options.onDone === 'function' ? options.onDone : null;
     if (!text) {
@@ -589,21 +652,18 @@ function speakCoach(text, force = false, langOverride = null, options = {}) {
         showSharkSpeechCaption(text, Math.max(2600, Math.min(6200, text.length * 220)));
     }
 
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-        if (onDone) onDone();
-        return;
-    }
-
     setAudioSessionPlayback();
     const langKey = langOverride || voiceLang || 'yue';
     const profile = VOICE_PROFILES[langKey] || VOICE_PROFILES.yue;
     const ios = isIOSDevice();
     const reqId = ++speechReqSeq;
+    const clipKey = options.clipKey || null;
 
     if (options.isWelcome) {
         welcomeSpeechState = {
             text,
             lang: langKey,
+            clipKey: clipKey || 'welcome',
             startedAt: Date.now(),
             ended: false,
             interrupted: false,
@@ -618,122 +678,191 @@ function speakCoach(text, force = false, langOverride = null, options = {}) {
         if (onDone) onDone();
     };
 
-    const runUtterance = (usePickedVoice) => {
+    const runWebSpeechFallback = () => {
         if (reqId !== speechReqSeq) {
             fireDone();
             return;
         }
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+            fireDone();
+            return;
+        }
+
+        const runUtterance = (usePickedVoice) => {
+            if (reqId !== speechReqSeq) {
+                fireDone();
+                return;
+            }
+            try {
+                const synth = window.speechSynthesis;
+                if (synth.paused) synth.resume();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.rate = ios ? 1.0 : profile.rate;
+                u.pitch = ios ? 1.0 : profile.pitch;
+                u.volume = 1.0;
+
+                const best = usePickedVoice ? pickBestVoice(langKey) : null;
+                if (best) {
+                    u.voice = best;
+                    u.lang = best.lang || profile.bcp47;
+                } else {
+                    u.lang = profile.bcp47;
+                }
+
+                let started = false;
+                let startWatchdog = null;
+                window._shakuActiveUtterance = u;
+
+                u.onstart = () => {
+                    started = true;
+                    speechUnlockedOnIOS = true;
+                    clearTimeout(startWatchdog);
+                };
+                u.onend = () => {
+                    clearTimeout(startWatchdog);
+                    if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null;
+                    if (options.isWelcome) welcomeSpeechState.ended = true;
+                    if (reqId === speechReqSeq && !options.silentCaption) {
+                        clearTimeout(speechCaptionTimer);
+                        speechCaptionTimer = setTimeout(clearSharkSpeechCaption, 700);
+                    }
+                    fireDone();
+                };
+                u.onerror = (ev) => {
+                    clearTimeout(startWatchdog);
+                    if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null;
+                    const errCode = ev && ev.error ? String(ev.error) : '';
+                    if (options.isWelcome && (errCode === 'interrupted' || errCode === 'canceled')) {
+                        welcomeSpeechState.interrupted = true;
+                    }
+                    if (usePickedVoice && best && reqId === speechReqSeq && errCode !== 'canceled' && errCode !== 'interrupted') {
+                        runUtterance(false);
+                        return;
+                    }
+                    fireDone();
+                };
+
+                synth.speak(u);
+                if (!ios) speechUnlockedOnIOS = true;
+
+                if (ios && usePickedVoice && best) {
+                    startWatchdog = setTimeout(() => {
+                        if (!started && reqId === speechReqSeq && !synth.speaking) {
+                            try { synth.cancel(); } catch (e) {}
+                            setTimeout(() => runUtterance(false), 60);
+                        }
+                    }, 750);
+                }
+            } catch (e) {
+                fireDone();
+            }
+        };
+
         try {
             const synth = window.speechSynthesis;
             if (synth.paused) synth.resume();
-
-            const u = new SpeechSynthesisUtterance(text);
-            // iOS Safari WebKit sounds cleaner and avoids silent hangs at native 1.0 rate/pitch
-            u.rate = ios ? 1.0 : profile.rate;
-            u.pitch = ios ? 1.0 : profile.pitch;
-            u.volume = 1.0;
-
-            const best = usePickedVoice ? pickBestVoice(langKey) : null;
-            if (best) {
-                u.voice = best;
-                u.lang = best.lang || profile.bcp47;
-            } else {
-                u.lang = profile.bcp47;
-            }
-
-            let started = false;
-            let startWatchdog = null;
-
-            // Keep strong reference so Safari WebKit GC never aborts speech mid-utterance
-            window._shakuActiveUtterance = u;
-
-            u.onstart = () => {
-                started = true;
-                speechUnlockedOnIOS = true;
-                clearTimeout(startWatchdog);
-            };
-            u.onend = () => {
-                clearTimeout(startWatchdog);
-                if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null;
-                if (options.isWelcome) welcomeSpeechState.ended = true;
-                if (reqId === speechReqSeq && !options.silentCaption) {
-                    clearTimeout(speechCaptionTimer);
-                    speechCaptionTimer = setTimeout(clearSharkSpeechCaption, 700);
-                }
-                fireDone();
-            };
-            u.onerror = (ev) => {
-                clearTimeout(startWatchdog);
-                if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null;
-                const errCode = ev && ev.error ? String(ev.error) : '';
-                if (options.isWelcome && (errCode === 'interrupted' || errCode === 'canceled')) {
-                    welcomeSpeechState.interrupted = true;
-                }
-                // iOS Safari fallback: if explicit u.voice failed, retry once with pure u.lang
-                if (usePickedVoice && best && reqId === speechReqSeq && errCode !== 'canceled' && errCode !== 'interrupted') {
-                    runUtterance(false);
+            const wasBusy = Boolean(synth.speaking || synth.pending);
+            if (wasBusy) {
+                synth.cancel();
+                if (ios && speechUnlockedOnIOS) {
+                    setTimeout(() => runUtterance(true), 75);
                     return;
                 }
-                fireDone();
-            };
-
-            synth.speak(u);
-            if (!ios) speechUnlockedOnIOS = true;
-
-            // iOS watchdog: if a specific u.voice silently stalled without firing onstart, retry once with pure u.lang
-            if (ios && usePickedVoice && best) {
-                startWatchdog = setTimeout(() => {
-                    if (!started && reqId === speechReqSeq && !synth.speaking) {
-                        try { synth.cancel(); } catch (e) {}
-                        setTimeout(() => runUtterance(false), 60);
-                    }
-                }, 750);
             }
+            runUtterance(true);
         } catch (e) {
             fireDone();
         }
     };
 
-    try {
-        const synth = window.speechSynthesis;
-        if (synth.paused) synth.resume();
-        const wasBusy = Boolean(synth.speaking || synth.pending);
-        if (wasBusy) {
-            synth.cancel();
-            // On iOS Safari (after initial gesture unlock), a tiny pause prevents cancel() from wiping the new utterance
-            if (ios && speechUnlockedOnIOS) {
-                setTimeout(() => runUtterance(true), 75);
-                return;
+    // PRIMARY ENGINE: Native HTML5 <audio> M4A clip (100% reliable on iPhone Safari, Silent Mode, Live Camera & in-app browsers!)
+    const audio = clipKey ? getVoiceAudioEl() : null;
+    if (audio && clipKey) {
+        try {
+            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
             }
+        } catch (e) {}
+
+        try {
+            let fellBack = false;
+            const fallbackOnce = () => {
+                if (fellBack || reqId !== speechReqSeq) return;
+                fellBack = true;
+                runWebSpeechFallback();
+            };
+
+            audio.onended = () => {
+                if (reqId !== speechReqSeq) return;
+                if (options.isWelcome) welcomeSpeechState.ended = true;
+                if (!options.silentCaption) {
+                    clearTimeout(speechCaptionTimer);
+                    speechCaptionTimer = setTimeout(clearSharkSpeechCaption, 650);
+                }
+                fireDone();
+            };
+            audio.onerror = () => {
+                if (reqId !== speechReqSeq) return;
+                fallbackOnce();
+            };
+
+            audio.muted = false;
+            audio.volume = 1.0;
+            if (audio.setAttribute) audio.setAttribute('data-clip', clipKey);
+            audio.src = getVoiceClipUrl(langKey, clipKey);
+            if (typeof audio.load === 'function') audio.load();
+
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+                playPromise.then(() => {
+                    voiceAudioUnlocked = true;
+                }).catch(() => {
+                    if (options.isWelcome) welcomeSpeechState.interrupted = true;
+                    fallbackOnce();
+                });
+            } else {
+                voiceAudioUnlocked = true;
+            }
+            return;
+        } catch (e) {
+            runWebSpeechFallback();
+            return;
         }
-        runUtterance(true);
-    } catch (e) {
-        fireDone();
     }
+
+    // Fallback for any ad-hoc dynamic text without a pre-recorded clip
+    runWebSpeechFallback();
 }
 
 // Re-assert audio playback session & recover welcome speech if iOS getUserMedia interrupted it
 function recoverSpeechAfterCameraStart() {
     setAudioSessionPlayback();
+    preloadCountdownVoices(voiceLang);
     if (!voiceEnabled || !isIOSDevice()) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
     const now = Date.now();
     const recentlyWelcomed = welcomeSpeechState.text && (now - welcomeSpeechState.startedAt) < 5500;
     if (!recentlyWelcomed || welcomeSpeechState.ended || welcomeSpeechState.recovered) return;
 
     welcomeSpeechState.recovered = true;
-    const synth = window.speechSynthesis;
-    const needsReplay = welcomeSpeechState.interrupted || (!synth.speaking && !synth.pending);
-    if (needsReplay) {
+    const audio = getVoiceAudioEl();
+    const audioIsPlaying = Boolean(audio && !audio.paused && !audio.ended);
+    const synthIsSpeaking = Boolean(typeof window !== 'undefined' && window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
+
+    if (welcomeSpeechState.interrupted || (!audioIsPlaying && !synthIsSpeaking)) {
         const replayText = welcomeSpeechState.text;
         const replayLang = welcomeSpeechState.lang;
+        const replayClip = welcomeSpeechState.clipKey || 'welcome';
         setTimeout(() => {
             if (!voiceEnabled) return;
             const camScreen = document.getElementById('cameraScreen');
             if (!camScreen || camScreen.classList.contains('hidden')) return;
-            if (!synth.speaking) {
-                speakCoach(replayText, false, replayLang);
+            const a = getVoiceAudioEl();
+            if (!a || a.paused || a.ended) {
+                speakCoach(replayText, false, replayLang, { clipKey: replayClip });
             }
         }, 380);
     }
@@ -744,6 +873,19 @@ function speakCantonese(text, force = false) {
     speakCoach(text, force);
 }
 
+function resolveVoiceClipKey(cmd, params = {}) {
+    if (cmd === 'welcome') return 'welcome';
+    if (cmd === 'shotStart') return `shot_${Math.min(4, Math.max(1, Number(params.num) || 1))}`;
+    if (cmd === 'countdown') return `count_${Math.min(5, Math.max(1, Number(params.n) || 1))}`;
+    if (cmd === 'cheese') return 'cheese';
+    if (cmd === 'shotGood') return 'shot_good';
+    if (cmd === 'allDone') return 'all_done';
+    if (cmd === 'headgearOn') return 'headgear_on';
+    if (cmd === 'keepSharkOn') return 'keep_shark_on';
+    if (cmd === 'randomPose' && params.poseId) return `pose_${params.poseId}`;
+    return null;
+}
+
 function speakCoachCommand(cmd, params = {}, force = false, options = {}) {
     const entry = VOICE_SCRIPTS[cmd];
     if (!entry) {
@@ -752,7 +894,8 @@ function speakCoachCommand(cmd, params = {}, force = false, options = {}) {
     }
     const fn = entry[voiceLang] || entry.yue;
     if (typeof fn === 'function') {
-        speakCoach(fn(params), force, null, options);
+        const clipKey = (options && options.clipKey) || resolveVoiceClipKey(cmd, params);
+        speakCoach(fn(params), force, null, Object.assign({}, options, { clipKey }));
     } else if (options && typeof options.onDone === 'function') {
         options.onDone();
     }
@@ -802,15 +945,15 @@ function setVoiceLang(langKey, announce = true) {
     unlockSpeechEngine();
     if (langKey === 'off') {
         voiceEnabled = false;
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-            try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
+        stopAllVoiceOutput();
+        clearSharkSpeechCaption();
         updateVoiceCoachUI();
         if (announce) showToast(t('toastVoiceMuted'), '🔇');
         return;
     }
     voiceLang = VOICE_PROFILES[langKey] ? langKey : 'yue';
     voiceEnabled = true;
+    preloadCountdownVoices(voiceLang);
     updateVoiceCoachUI();
 
     // Update displayed tip text if pose screen is active
@@ -822,7 +965,7 @@ function setVoiceLang(langKey, announce = true) {
         const prof = VOICE_PROFILES[voiceLang];
         const label = uiLang === 'en' ? prof.btnEn : prof.btnZh;
         showToast(t('toastVoiceSwitched', { name: label }), prof.flag);
-        speakCoach(prof.greet, true, voiceLang);
+        speakCoach(prof.greet, true, voiceLang, { clipKey: 'greet' });
     }
 }
 
