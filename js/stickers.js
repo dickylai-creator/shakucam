@@ -10,8 +10,12 @@ function getStickerPreviewDataURL(type) {
     c.width = size;
     c.height = size;
     const ctx = c.getContext('2d');
-    const wideTypes = ['washi_tape', 'shark_stamp', 'heart_shark', 'santa_shark', 'reindeer_shark', 'xmas_tree', 'snow_sparkle'];
-    const scale = wideTypes.includes(type) ? 3.05 : 3.65;
+    const wideTypes = [
+        'washi_tape', 'shark_stamp', 'heart_shark', 'santa_shark', 'reindeer_shark',
+        'xmas_tree', 'snow_sparkle', 'snowman_shark', 'gingerbread_shark', 'stocking_shark',
+        'wreath_shark', 'snowglobe_shark', 'bauble_shark', 'xmas_ho_shark', 'cocoa_shark'
+    ];
+    const scale = wideTypes.includes(type) ? 3.0 : 3.65;
     drawStickerVector(ctx, { type, x: 0.5, y: 0.5, scale, rot: 0 }, size, size, false, 0.72);
     const url = c.toDataURL('image/png');
     stickerPreviewCache[type] = url;
@@ -19,7 +23,10 @@ function getStickerPreviewDataURL(type) {
 }
 
 function isAnimatedStickerType(type) {
-    return type === 'santa_shark' || type === 'reindeer_shark' || type === 'xmas_tree' || type === 'snow_sparkle' || type === 'sparkles';
+    return [
+        'santa_shark', 'reindeer_shark', 'xmas_tree', 'snow_sparkle', 'sparkles',
+        'snowman_shark', 'wreath_shark', 'snowglobe_shark', 'bauble_shark', 'xmas_ho_shark'
+    ].includes(type);
 }
 
 function drawGlitterStar(ctx, x, y, r, fill, glowColor, phaseOffset = 0, animPhase = 0.72) {
@@ -425,6 +432,333 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected, animPhase
         drawGlitterStar(ctx, base * 0.36, -base * 0.32, base * 0.15, '#FEF08A', 'rgba(250, 204, 21, 0.95)', 0.5, animPhase);
         drawGlitterStar(ctx, -base * 0.36, base * 0.30, base * 0.13, '#FFFFFF', 'rgba(125, 211, 252, 0.95)', 2.4, animPhase);
         drawGlitterStar(ctx, base * 0.04, -base * 0.46, base * 0.10, '#FFDB00', 'rgba(255, 219, 0, 0.9)', 4.1, animPhase);
+    } else if (t === 'snowman_shark') {
+        // Fluffy hand-drawn Snowman Shaku with snowy dorsal fin, scarf & falling glitter snow!
+        const bob = Math.sin(animPhase * 2.8) * (base * 0.02);
+        ctx.save();
+        ctx.translate(0, bob);
+
+        // Chubby snowman belly (soft chalk-white + icy outline)
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = Math.max(2, base * 0.024);
+        ctx.beginPath(); ctx.ellipse(0, base * 0.24, base * 0.33, base * 0.28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Two stick-branch flippers + buttons
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = Math.max(2.2, base * 0.025);
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-base * 0.30, base * 0.16); ctx.lineTo(-base * 0.48, base * 0.04); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(base * 0.30, base * 0.16); ctx.lineTo(base * 0.48, base * 0.04); ctx.stroke();
+        ctx.fillStyle = '#1E293B';
+        ctx.beginPath(); ctx.arc(0, base * 0.20, base * 0.032, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, base * 0.32, base * 0.032, 0, Math.PI * 2); ctx.fill();
+
+        // Snow-white dorsal fin on top of head!
+        ctx.fillStyle = '#F8FAFC';
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = Math.max(2, base * 0.024);
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.09, -base * 0.30);
+        ctx.quadraticCurveTo(base * 0.02, -base * 0.56, base * 0.14, -base * 0.28);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Snowman Shaku Head
+        ctx.beginPath(); ctx.ellipse(0, -base * 0.12, base * 0.27, base * 0.24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Cute coral cheeks, eyes & tiny carrot nose + shark smile
+        ctx.fillStyle = '#1E293B';
+        ctx.beginPath(); ctx.arc(-base * 0.10, -base * 0.17, base * 0.035, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(base * 0.10, -base * 0.17, base * 0.035, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FB923C';
+        ctx.beginPath(); ctx.moveTo(0, -base * 0.14); ctx.lineTo(base * 0.12, -base * 0.11); ctx.lineTo(0, -base * 0.09); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = Math.max(1.8, base * 0.02);
+        ctx.beginPath(); ctx.arc(0, -base * 0.07, base * 0.09, 0.15, Math.PI - 0.15); ctx.stroke();
+
+        // Cozy red knit scarf around neck
+        ctx.fillStyle = '#EF4444';
+        ctx.strokeStyle = '#B91C1C';
+        ctx.lineWidth = Math.max(1.8, base * 0.02);
+        ctx.beginPath(); ctx.roundRect(-base * 0.24, base * 0.04, base * 0.48, base * 0.10, base * 0.05); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(base * 0.08, base * 0.10, base * 0.12, base * 0.20, base * 0.04); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        drawGlitterStar(ctx, -base * 0.42, -base * 0.34, base * 0.11, '#E0F2FE', 'rgba(125, 211, 252, 0.9)', 0.4, animPhase);
+        drawGlitterStar(ctx, base * 0.42, -base * 0.30, base * 0.10, '#FFFFFF', 'rgba(250, 204, 21, 0.9)', 2.5, animPhase);
+    } else if (t === 'gingerbread_shark') {
+        // Warm spiced Gingerbread Cookie shaped like chubby Shaku with royal icing teeth & dorsal fin!
+        ctx.save();
+        ctx.fillStyle = '#B47245';
+        ctx.strokeStyle = '#7C4A26';
+        ctx.lineWidth = Math.max(2.4, base * 0.028);
+
+        // Cookie dorsal fin + chubby tail + body + side cookie flippers
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.08, -base * 0.28);
+        ctx.quadraticCurveTo(base * 0.03, -base * 0.54, base * 0.15, -base * 0.26);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(-base * 0.34, base * 0.05, base * 0.15, base * 0.09, -0.45, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(base * 0.34, base * 0.05, base * 0.15, base * 0.09, 0.45, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath(); ctx.ellipse(0, base * 0.04, base * 0.33, base * 0.38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // White royal-icing squiggly trim around belly & flippers
+        ctx.strokeStyle = '#FFFDF9';
+        ctx.lineWidth = Math.max(2, base * 0.026);
+        ctx.setLineDash([base * 0.06, base * 0.04]);
+        ctx.beginPath(); ctx.arc(0, base * 0.04, base * 0.26, 0.35, Math.PI - 0.35); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Icing eyes, rosy frosting cheeks & iconic shark-tooth cookie grin!
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(-base * 0.12, -base * 0.12, base * 0.042, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(base * 0.12, -base * 0.12, base * 0.042, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#F472B6';
+        ctx.beginPath(); ctx.arc(-base * 0.19, -base * 0.04, base * 0.042, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(base * 0.19, -base * 0.04, base * 0.042, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.13, 0);
+        ctx.quadraticCurveTo(0, base * 0.13, base * 0.13, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cute pink & mint sugar-drop buttons
+        ['#F472B6', '#34D399', '#FACC15'].forEach((col, bi) => {
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(0, base * (0.17 + bi * 0.095), base * 0.042, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+    } else if (t === 'stocking_shark') {
+        // Cozy Fluffy Red Christmas Stocking with a cute Shaku peeking out of the top!
+        ctx.save();
+        // Cute mini Shaku peeking out above stocking cuff
+        drawPureCanvasShark(ctx, 0, -base * 0.20, base * 0.38, 'normal');
+
+        // Stocking hanging loop
+        ctx.strokeStyle = '#DC2626';
+        ctx.lineWidth = Math.max(2.5, base * 0.032);
+        ctx.beginPath(); ctx.arc(base * 0.18, -base * 0.10, base * 0.09, Math.PI, 0); ctx.stroke();
+
+        // Cozy red stocking sock shape
+        ctx.fillStyle = '#DC2626';
+        ctx.strokeStyle = '#991B1B';
+        ctx.lineWidth = Math.max(2.2, base * 0.025);
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.20, -base * 0.02);
+        ctx.lineTo(base * 0.22, -base * 0.02);
+        ctx.lineTo(base * 0.22, base * 0.26);
+        ctx.quadraticCurveTo(base * 0.24, base * 0.44, base * 0.04, base * 0.45);
+        ctx.lineTo(-base * 0.24, base * 0.45);
+        ctx.quadraticCurveTo(-base * 0.38, base * 0.45, -base * 0.36, base * 0.31);
+        ctx.quadraticCurveTo(-base * 0.34, base * 0.20, -base * 0.20, base * 0.18);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Gold shark-fin emblem patch on the sock!
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.06, base * 0.28);
+        ctx.quadraticCurveTo(base * 0.02, base * 0.14, base * 0.10, base * 0.28);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fluffy white wool cuff
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = Math.max(2, base * 0.022);
+        ctx.beginPath();
+        ctx.roundRect(-base * 0.25, -base * 0.10, base * 0.52, base * 0.14, base * 0.07);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+    } else if (t === 'wreath_shark') {
+        // Evergreen Christmas Wreath with coral bow, twinkling berries & Shaku peeking through center!
+        ctx.save();
+        // Green wreath ring
+        ctx.strokeStyle = '#15803D';
+        ctx.lineWidth = base * 0.20;
+        ctx.beginPath(); ctx.arc(0, base * 0.04, base * 0.32, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#22C55E';
+        ctx.lineWidth = base * 0.10;
+        ctx.setLineDash([base * 0.08, base * 0.09]);
+        ctx.beginPath(); ctx.arc(0, base * 0.04, base * 0.33, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Shaku head happily peeking right out of the wreath center!
+        drawPureCanvasShark(ctx, 0, base * 0.06, base * 0.38, 'normal');
+
+        // Festive red bow at top of wreath
+        ctx.fillStyle = '#EF4444';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(1.8, base * 0.02);
+        ctx.beginPath(); ctx.ellipse(-base * 0.11, -base * 0.30, base * 0.11, base * 0.065, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(base * 0.11, -base * 0.30, base * 0.11, base * 0.065, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -base * 0.29, base * 0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Twinkling berries around the wreath
+        [[-0.31, -0.06, 0.0], [0.31, -0.06, 1.8], [-0.24, 0.26, 3.2], [0.24, 0.26, 4.7]].forEach(([bx, by, ph]) => {
+            const p = 0.5 + 0.5 * Math.sin(animPhase * 4.5 + ph);
+            ctx.fillStyle = p > 0.5 ? '#EF4444' : '#FACC15';
+            ctx.beginPath(); ctx.arc(bx * base, by * base, base * 0.048, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+    } else if (t === 'snowglobe_shark') {
+        // Glass Christmas Snowglobe with swimming Shaku + mini pine tree + animated swirling snow!
+        ctx.save();
+        // Warm wooden base
+        ctx.fillStyle = '#92400E';
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = Math.max(2, base * 0.024);
+        ctx.beginPath();
+        ctx.roundRect(-base * 0.30, base * 0.30, base * 0.60, base * 0.15, base * 0.06);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath(); ctx.roundRect(-base * 0.14, base * 0.35, base * 0.28, base * 0.05, 3); ctx.fill();
+
+        // Glass dome interior (night teal sky)
+        const domeR = base * 0.40;
+        const domeY = -base * 0.02;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, domeY, domeR, 0, Math.PI * 2); ctx.clip();
+        const sg = ctx.createLinearGradient(0, domeY - domeR, 0, domeY + domeR);
+        sg.addColorStop(0, '#0F172A');
+        sg.addColorStop(1, '#1E3A8A');
+        ctx.fillStyle = sg;
+        ctx.fillRect(-domeR, domeY - domeR, domeR * 2, domeR * 2);
+
+        // Snowy floor inside dome
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath(); ctx.ellipse(0, domeY + domeR * 0.84, domeR * 0.95, domeR * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Mini Christmas tree + cute Shaku inside dome!
+        ctx.fillStyle = '#16A34A';
+        ctx.beginPath();
+        ctx.moveTo(base * 0.15, domeY - base * 0.20);
+        ctx.lineTo(base * 0.30, domeY + base * 0.20);
+        ctx.lineTo(0, domeY + base * 0.20);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath(); ctx.arc(base * 0.15, domeY - base * 0.21, base * 0.04, 0, Math.PI * 2); ctx.fill();
+
+        drawPureCanvasShark(ctx, -base * 0.11, domeY + base * 0.05, base * 0.28, 'normal');
+
+        // Animated falling snowflakes inside the globe!
+        [[-0.24, -0.22, 0.0], [0.02, -0.28, 1.3], [0.24, -0.18, 2.6], [-0.18, 0.06, 3.8], [0.22, 0.08, 5.0]].forEach(([sx, sy, ph]) => {
+            const fy = sy * base + ((animPhase * base * 0.14 + ph * 12) % (base * 0.22));
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.beginPath(); ctx.arc(sx * base, domeY + fy * 0.6, base * 0.022, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+
+        // Crisp frosted glass dome rim & curved specular highlight
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.95)';
+        ctx.lineWidth = Math.max(2.4, base * 0.028);
+        ctx.beginPath(); ctx.arc(0, domeY, domeR, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = Math.max(2, base * 0.024);
+        ctx.beginPath(); ctx.arc(0, domeY, domeR * 0.84, Math.PI * 1.12, Math.PI * 1.44); ctx.stroke();
+        ctx.restore();
+    } else if (t === 'bauble_shark') {
+        // Teal-Blue Ornament Bauble stamped with cute white Shaku + animated twinkling star!
+        ctx.save();
+        // Hanging loop + gold cap
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = Math.max(2, base * 0.024);
+        ctx.beginPath(); ctx.arc(0, -base * 0.42, base * 0.08, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath(); ctx.roundRect(-base * 0.09, -base * 0.35, base * 0.18, base * 0.09, 3); ctx.fill();
+
+        // Teal glass bauble sphere
+        const r = base * 0.36;
+        const rg = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, base * 0.08, r);
+        rg.addColorStop(0, '#5EEAD4');
+        rg.addColorStop(0.45, '#0F766E');
+        rg.addColorStop(1, '#134E4A');
+        ctx.fillStyle = rg;
+        ctx.strokeStyle = '#99F6E4';
+        ctx.lineWidth = Math.max(2, base * 0.024);
+        ctx.beginPath(); ctx.arc(0, base * 0.08, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // White Scandinavian Shark icon stamped on center + twinkling star!
+        drawGlitterStar(ctx, 0, base * 0.04, base * 0.24, '#FFFFFF', 'rgba(255, 255, 255, 0.8)', 0.5, animPhase);
+        ctx.fillStyle = '#0F766E';
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.05, base * 0.08);
+        ctx.quadraticCurveTo(base * 0.01, -base * 0.05, base * 0.06, base * 0.08);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+    } else if (t === 'xmas_ho_shark') {
+        // Playful hand-lettered "HO! HO! SHAKU!" holiday sticker with Santa-hat shark fin!
+        const pulse = Math.sin(animPhase * 4.2) * 0.04;
+        ctx.save();
+        ctx.rotate(-0.08 + pulse);
+        // Subtle dark pill/outline glow so lettering pops on light AND dark photos
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(4, base * 0.065);
+
+        ctx.font = `900 ${Math.round(base * 0.26)}px Inter, "Noto Sans TC", sans-serif`;
+        ctx.strokeText('HO! HO!', -base * 0.06, -base * 0.14);
+        ctx.fillStyle = '#EA580C';
+        ctx.fillText('HO! HO!', -base * 0.06, -base * 0.14);
+
+        ctx.font = `900 ${Math.round(base * 0.27)}px Inter, "Noto Sans TC", sans-serif`;
+        ctx.strokeText('SHAKU!', base * 0.04, base * 0.18);
+        ctx.fillStyle = '#15803D';
+        ctx.fillText('SHAKU!', base * 0.04, base * 0.18);
+
+        // Cute tiny shark-fin in Santa hat next to text
+        drawPureCanvasShark(ctx, base * 0.34, -base * 0.24, base * 0.22, 'normal');
+        drawGlitterStar(ctx, -base * 0.38, base * 0.16, base * 0.11, '#FACC15', 'rgba(250, 204, 21, 0.9)', 1.2, animPhase);
+        ctx.restore();
+    } else if (t === 'cocoa_shark') {
+        // Cozy Holiday Red Cocoa Mug with striped candy cane & marshmallow Shaku relaxing inside!
+        ctx.save();
+        // Mug handle
+        ctx.strokeStyle = '#B91C1C';
+        ctx.lineWidth = Math.max(4, base * 0.06);
+        ctx.beginPath(); ctx.arc(base * 0.28, base * 0.14, base * 0.14, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+
+        // Red striped mug body
+        ctx.fillStyle = '#DC2626';
+        ctx.strokeStyle = '#991B1B';
+        ctx.lineWidth = Math.max(2, base * 0.025);
+        ctx.beginPath();
+        ctx.roundRect(-base * 0.28, -base * 0.02, base * 0.56, base * 0.42, [4, 4, base * 0.14, base * 0.14]);
+        ctx.fill(); ctx.stroke();
+
+        // Rich hot cocoa + marshmallow Shaku peeking out!
+        ctx.fillStyle = '#78350F';
+        ctx.beginPath(); ctx.ellipse(0, -base * 0.02, base * 0.26, base * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Candy cane sticking out on left
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(3.5, base * 0.055);
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-base * 0.14, -base * 0.02); ctx.lineTo(-base * 0.22, -base * 0.30); ctx.arc(-base * 0.15, -base * 0.30, base * 0.07, Math.PI, 0); ctx.stroke();
+        ctx.strokeStyle = '#EF4444';
+        ctx.lineWidth = Math.max(2.5, base * 0.04);
+        ctx.setLineDash([4, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Marshmallow Shaku floating in cocoa!
+        drawPureCanvasShark(ctx, base * 0.06, -base * 0.14, base * 0.28, 'normal');
+
+        // Whipped cream swirl puff
+        ctx.fillStyle = '#FFFDF9';
+        ctx.beginPath(); ctx.arc(-base * 0.12, -base * 0.06, base * 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(base * 0.16, -base * 0.05, base * 0.07, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
     } else if (t === 'bubbles') {
         [[-0.24, 0.16, 0.24], [0.22, -0.14, 0.20], [-0.04, -0.34, 0.13], [0.30, 0.24, 0.11]].forEach(([bx, by, br]) => {
             const x = bx * base, y = by * base, r = br * base;

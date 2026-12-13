@@ -1,5 +1,5 @@
 // ==========================================
-// 1. STATIC DATA (7 POSES, 8 FILTERS, 8 THEMES, 16 STICKERS, 7 HEADGEARS)
+// 1. STATIC DATA (7 POSES, 8 FILTERS, 8 THEMES, 24 STICKERS, 7 HEADGEARS)
 // Bilingual UI (zh / en) + Trilingual Voice Coach (yue / cmn / en)
 // ==========================================
 const POSES = [
@@ -154,6 +154,14 @@ const STICKER_CATALOG = [
     { id: 'reindeer_shark', name: '麋鹿紅鼻鯊', nameEn: 'Reindeer Shaku', emoji: '🦌', animated: true },
     { id: 'xmas_tree', name: '閃閃聖誕樹', nameEn: 'Twinkle Tree', emoji: '🎄', animated: true },
     { id: 'snow_sparkle', name: '閃耀雪花', nameEn: 'Glitter Snow', emoji: '❄️', animated: true },
+    { id: 'snowman_shark', name: '雪人鯊魚', nameEn: 'Snowman Shaku', emoji: '⛄', animated: true },
+    { id: 'gingerbread_shark', name: '薑餅鯊魚', nameEn: 'Ginger Shaku', emoji: '🍪', animated: false },
+    { id: 'stocking_shark', name: '聖誕襪鯊', nameEn: 'Stocking Shaku', emoji: '🧦', animated: false },
+    { id: 'wreath_shark', name: '花環鯊魚', nameEn: 'Wreath Shaku', emoji: '🌿', animated: true },
+    { id: 'snowglobe_shark', name: '水晶球鯊', nameEn: 'Snowglobe Shaku', emoji: '🔮', animated: true },
+    { id: 'bauble_shark', name: '吊飾球鯊', nameEn: 'Bauble Shaku', emoji: '🪩', animated: true },
+    { id: 'xmas_ho_shark', name: 'HOHO 鯊', nameEn: 'HO! HO! Shaku', emoji: '🎀', animated: true },
+    { id: 'cocoa_shark', name: '熱可可鯊', nameEn: 'Cocoa Shaku', emoji: '☕', animated: false },
     { id: 'bubbles', name: '深海泡泡', nameEn: 'Bubbles', emoji: '🫧' },
     { id: 'frakta_bag', name: '藍色購物袋', nameEn: 'FRAKTA Bag', emoji: '🛍️' },
     { id: 'meatballs', name: '瑞典肉丸', nameEn: 'Meatballs', emoji: '🧆' },
