@@ -14,7 +14,9 @@ function getStickerPreviewDataURL(type) {
         'washi_tape', 'shark_stamp', 'heart_shark', 'santa_shark', 'reindeer_shark',
         'xmas_tree', 'snow_sparkle', 'snowman_shark', 'gingerbread_shark', 'stocking_shark',
         'wreath_shark', 'snowglobe_shark', 'bauble_shark', 'xmas_ho_shark', 'cocoa_shark',
-        'frakta_bag', 'price_bolt', 'cute_crown', 'sparkles', 'meatballs', 'pink_heart'
+        'frakta_bag', 'price_bolt', 'cute_crown', 'sparkles', 'meatballs', 'pink_heart',
+        'shaku_peace', 'shaku_camera', 'shaku_shy', 'shaku_starry', 'shaku_kiss',
+        'shaku_love', 'shaku_party', 'shaku_coffee', 'shaku_sleepy', 'shaku_shock'
     ];
     const scale = wideTypes.includes(type) ? 2.95 : 3.65;
     drawStickerVector(ctx, { type, x: 0.5, y: 0.5, scale, rot: 0 }, size, size, false, 0.72);
@@ -27,7 +29,9 @@ function isAnimatedStickerType(type) {
     return [
         'santa_shark', 'reindeer_shark', 'xmas_tree', 'snow_sparkle', 'sparkles',
         'snowman_shark', 'wreath_shark', 'snowglobe_shark', 'bauble_shark', 'xmas_ho_shark',
-        'frakta_bag', 'shark_stamp', 'price_bolt', 'cute_crown', 'washi_tape', 'meatballs', 'pink_heart'
+        'frakta_bag', 'shark_stamp', 'price_bolt', 'cute_crown', 'washi_tape', 'meatballs', 'pink_heart',
+        'shaku_peace', 'shaku_camera', 'shaku_shy', 'shaku_starry', 'shaku_kiss',
+        'shaku_love', 'shaku_party', 'shaku_coffee', 'shaku_sleepy', 'shaku_shock'
     ].includes(type);
 }
 
@@ -168,6 +172,261 @@ function deselectLiveSticker() {
     updateLiveStickerControlsUI();
 }
 
+function drawMiniHeartShape(ctx, cx, cy, r, fill, stroke = '#FFFFFF', lw = 2.4) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.78);
+    ctx.bezierCurveTo(-r * 1.35, -r * 0.08, -r * 0.82, -r * 1.15, 0, -r * 0.34);
+    ctx.bezierCurveTo(r * 0.82, -r * 1.15, r * 1.35, -r * 0.08, 0, r * 0.78);
+    ctx.closePath();
+    ctx.fill();
+    if (stroke && lw > 0) ctx.stroke();
+    ctx.restore();
+}
+
+function drawDieCutShakuBody(ctx, cx, cy, size, opts = {}) {
+    // Expressive glossy Kawaii die-cut Shaku shark with crisp white vinyl sticker border!
+    const {
+        finMode = 'normal',
+        eyeMode = 'normal',
+        mouthMode = 'smile',
+        blushColor = 'rgba(255, 130, 165, 0.72)',
+        bodyColor = '#4A7C9B',
+        bellyColor = '#F8FAFC',
+        animPhase = 0.72
+    } = opts;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    const s = size / 100;
+    ctx.scale(s, s);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const traceSilhouette = () => {
+        // Tail
+        ctx.beginPath();
+        ctx.moveTo(0, 60); ctx.quadraticCurveTo(38, 82, 62, 60); ctx.quadraticCurveTo(44, 44, 20, 46); ctx.closePath();
+        ctx.stroke();
+        // Top dorsal fin
+        ctx.beginPath();
+        ctx.moveTo(-12, -52); ctx.quadraticCurveTo(2, -88, 18, -52); ctx.closePath();
+        ctx.stroke();
+        // Main chubby body
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 56, 63, 0, 0, Math.PI * 2);
+        ctx.stroke();
+    };
+
+    // Glossy white vinyl die-cut sticker halo
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 13;
+    traceSilhouette();
+    ctx.restore();
+
+    // Tail fill
+    ctx.fillStyle = '#2F556D';
+    ctx.beginPath();
+    ctx.moveTo(0, 60); ctx.quadraticCurveTo(38, 82, 62, 60); ctx.quadraticCurveTo(44, 44, 20, 46); ctx.closePath();
+    ctx.fill();
+
+    // Dorsal fin fill
+    ctx.fillStyle = bodyColor;
+    ctx.strokeStyle = '#2F556D';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(-12, -52); ctx.quadraticCurveTo(2, -88, 18, -52); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Chubby body with subtle top glossy sheen
+    const bg = ctx.createRadialGradient(-16, -24, 6, 0, 0, 68);
+    bg.addColorStop(0, '#6BA3C4');
+    bg.addColorStop(0.65, bodyColor);
+    bg.addColorStop(1, '#36617C');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 56, 63, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Cream-white plush belly
+    ctx.fillStyle = bellyColor;
+    ctx.beginPath();
+    ctx.ellipse(0, 22, 37, 39, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Side Fins (drawn according to pose!)
+    const finBob = Math.sin(animPhase * 6.0) * 5;
+    ctx.fillStyle = bodyColor;
+    ctx.strokeStyle = '#2F556D';
+    ctx.lineWidth = 3;
+    if (finMode === 'up') {
+        // Both fins raised cheerfully!
+        ctx.save(); ctx.translate(-50, -6 + finBob * 0.5); ctx.rotate(-0.95);
+        ctx.beginPath(); ctx.ellipse(0, 0, 24, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(50, -6 - finBob * 0.5); ctx.rotate(0.95);
+        ctx.beginPath(); ctx.ellipse(0, 0, 24, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    } else if (finMode === 'cheek') {
+        // Cute V-face cheek rest pose!
+        ctx.save(); ctx.translate(-34, 4); ctx.rotate(0.62);
+        ctx.beginPath(); ctx.ellipse(0, 0, 21, 10.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(34, 4); ctx.rotate(-0.62);
+        ctx.beginPath(); ctx.ellipse(0, 0, 21, 10.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    } else if (finMode === 'shock') {
+        // Both fins pressed to cheeks in "OMG!" pose
+        ctx.save(); ctx.translate(-42, -6); ctx.rotate(1.15);
+        ctx.beginPath(); ctx.ellipse(0, 0, 22, 10.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(42, -6); ctx.rotate(-1.15);
+        ctx.beginPath(); ctx.ellipse(0, 0, 22, 10.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    } else if (finMode === 'kiss') {
+        // Left fin relaxed, right fin raised blowing a kiss!
+        ctx.save(); ctx.translate(-52, 16); ctx.rotate(-0.4);
+        ctx.beginPath(); ctx.ellipse(0, 0, 20, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(44, -2 + finBob * 0.4); ctx.rotate(-0.45);
+        ctx.beginPath(); ctx.ellipse(0, 0, 22, 10.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    } else if (finMode === 'hug') {
+        // Both fins hugging inward toward belly
+        ctx.save(); ctx.translate(-38, 22); ctx.rotate(0.35);
+        ctx.beginPath(); ctx.ellipse(0, 0, 21, 10.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(38, 22); ctx.rotate(-0.35);
+        ctx.beginPath(); ctx.ellipse(0, 0, 21, 10.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    } else {
+        ctx.beginPath(); ctx.ellipse(-54, 12, 21, 10.5, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(54, 12, 21, 10.5, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Rosy glowing cheeks
+    ctx.fillStyle = blushColor;
+    ctx.beginPath(); ctx.ellipse(-34, -4, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(34, -4, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Expressive Eyes
+    if (eyeMode === 'wink') {
+        // Left big sparkling eye, right playful > wink!
+        ctx.fillStyle = '#111827';
+        ctx.beginPath(); ctx.arc(-22, -21, 7.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(-24.2, -23.5, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-19.5, -19, 1.2, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.moveTo(15, -26); ctx.lineTo(27, -20); ctx.lineTo(15, -14); ctx.stroke();
+    } else if (eyeMode === 'happy') {
+        // Joyful ^ ^ curved smiling eyes
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = 4.4;
+        ctx.beginPath(); ctx.arc(-22, -16, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(22, -16, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    } else if (eyeMode === 'starry') {
+        // Giant pulsing golden 4-point star eyes!
+        const sp = 1 + 0.14 * Math.sin(animPhase * 6.5);
+        [-22, 22].forEach((ex, i) => {
+            ctx.save();
+            ctx.translate(ex, -21);
+            ctx.scale(sp, sp);
+            ctx.rotate(Math.sin(animPhase * 3.5 + i) * 0.15);
+            ctx.fillStyle = '#111827';
+            ctx.beginPath(); ctx.arc(0, 0, 10.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#FFDB00';
+            ctx.beginPath();
+            ctx.moveTo(0, -11); ctx.quadraticCurveTo(0, 0, 9.5, 0);
+            ctx.quadraticCurveTo(0, 0, 0, 11); ctx.quadraticCurveTo(0, 0, -9.5, 0);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath(); ctx.arc(-3, -3, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        });
+    } else if (eyeMode === 'heart') {
+        // Beating bright crimson-pink heart eyes!
+        const hp = 1 + 0.15 * Math.sin(animPhase * 7.2);
+        [-22, 22].forEach(ex => {
+            ctx.save();
+            ctx.translate(ex, -20);
+            ctx.scale(hp, hp);
+            drawMiniHeartShape(ctx, 0, 0, 11, '#FF3B7F', '#FFFFFF', 2);
+            ctx.restore();
+        });
+    } else if (eyeMode === 'sleepy') {
+        // Relaxed u u closed eyes
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(-22, -23, 8, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+        ctx.beginPath(); ctx.arc(22, -23, 8, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+    } else if (eyeMode === 'shock') {
+        // Huge wide OMG comic eyes!
+        [-22, 22].forEach(ex => {
+            ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 3.2;
+            ctx.beginPath(); ctx.arc(ex, -21, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#111827';
+            ctx.beginPath(); ctx.arc(ex, -21, 4.2, 0, Math.PI * 2); ctx.fill();
+        });
+    } else if (eyeMode === 'chill') {
+        // Contented soft curved eyes behind stylish gold wire glasses!
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.arc(-22, -18, 7.5, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(22, -18, 7.5, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2.8;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.beginPath(); ctx.arc(-22, -20, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(22, -20, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-8, -20); ctx.lineTo(8, -20); ctx.stroke();
+    } else {
+        ctx.fillStyle = '#111827';
+        ctx.beginPath(); ctx.arc(-22, -21, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(22, -21, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(-24.2, -23.5, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(19.8, -23.5, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Expressive Mouth
+    if (mouthMode === 'shy') {
+        // Cute cat-like ω smile
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(-5.5, -5, 5.5, 0, Math.PI);
+        ctx.arc(5.5, -5, 5.5, 0, Math.PI);
+        ctx.stroke();
+    } else if (mouthMode === 'kiss') {
+        // Flirty kissy '3' mouth
+        ctx.strokeStyle = '#E11D48'; ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.arc(0, -8, 5, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.arc(0, 1, 5, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.stroke();
+    } else if (mouthMode === 'o') {
+        // Big shocked O mouth with tiny shark teeth!
+        ctx.fillStyle = '#FF6B8B'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 1, 13, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.moveTo(-6, -13); ctx.lineTo(-2, -7); ctx.lineTo(2, -13); ctx.lineTo(6, -7); ctx.lineTo(9, -12); ctx.closePath(); ctx.fill();
+    } else if (mouthMode === 'sleepy') {
+        ctx.fillStyle = '#FF8FA3'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, -4, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (mouthMode === 'big') {
+        // Super happy wide shark grin with cute white zigzag teeth
+        ctx.fillStyle = '#FF7597'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(0, -7, 19, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(-14, -7); ctx.lineTo(-9, -1); ctx.lineTo(-4, -7); ctx.lineTo(0, -1); ctx.lineTo(4, -7); ctx.lineTo(9, -1); ctx.lineTo(14, -7);
+        ctx.closePath(); ctx.fill();
+    } else {
+        ctx.fillStyle = '#FF8FA3'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, -5, 15, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(-10, -5); ctx.lineTo(-5, 0); ctx.lineTo(0, -5); ctx.lineTo(5, 0); ctx.lineTo(10, -5);
+        ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+}
+
 function drawPureCanvasShark(ctx, cx, cy, size, variant = 'normal') {
     ctx.save();
     ctx.translate(cx, cy);
@@ -235,6 +494,274 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected, animPhase
         ctx.bezierCurveTo(-hr * 1.4, -hr * 0.1, -hr * 0.8, -hr * 1.2, 0, -hr * 0.35);
         ctx.bezierCurveTo(hr * 0.8, -hr * 1.2, hr * 1.4, -hr * 0.1, 0, hr * 0.8);
         ctx.fill(); ctx.stroke();
+        ctx.restore();
+    } else if (t === 'shaku_peace') {
+        // 1. Peace Wink Shaku: Bouncing tilt + playful wink + floating golden V peace signs & sparkles!
+        const sway = Math.sin(animPhase * 4.2) * 0.08;
+        const hop = Math.abs(Math.sin(animPhase * 4.2)) * (-base * 0.045);
+        ctx.save();
+        ctx.translate(0, hop);
+        ctx.rotate(sway);
+        drawDieCutShakuBody(ctx, 0, base * 0.08, base * 0.58, { finMode: 'up', eyeMode: 'wink', mouthMode: 'big', animPhase });
+        // Cute yellow/pink V peace badges bobbing above raised fins
+        const drawVSign = (vx, vy, tilt) => {
+            ctx.save();
+            ctx.translate(vx, vy);
+            ctx.rotate(tilt);
+            ctx.fillStyle = '#FFDB00'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(2.5, base * 0.032);
+            ctx.beginPath(); ctx.arc(0, 0, base * 0.145, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#0058A3'; ctx.lineWidth = Math.max(2, base * 0.025);
+            ctx.stroke();
+            ctx.fillStyle = '#0058A3';
+            ctx.font = `900 ${Math.round(base * 0.18)}px Inter, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('V', 0, base * 0.01);
+            ctx.restore();
+        };
+        drawVSign(-base * 0.42, -base * 0.24 + Math.sin(animPhase * 6) * base * 0.03, -0.22);
+        drawVSign(base * 0.42, -base * 0.24 - Math.sin(animPhase * 6) * base * 0.03, 0.22);
+        ctx.restore();
+        drawGlitterStar(ctx, -base * 0.48, -base * 0.44, base * 0.12, '#FF4D9D', 'rgba(255, 77, 157, 0.85)', 0.4, animPhase);
+        drawGlitterStar(ctx, base * 0.48, base * 0.24, base * 0.11, '#FFDB00', 'rgba(255, 219, 0, 0.9)', 2.4, animPhase);
+    } else if (t === 'shaku_camera') {
+        // 2. Camera Shaku: Holding retro IKEA mini digicam + pulsing flash burst!
+        const flashPulse = Math.pow(0.5 + 0.5 * Math.sin(animPhase * 4.8), 3);
+        const clickDip = flashPulse * base * 0.028;
+        ctx.save();
+        ctx.translate(0, clickDip);
+        drawDieCutShakuBody(ctx, 0, base * 0.04, base * 0.56, { finMode: 'hug', eyeMode: 'wink', mouthMode: 'smile', animPhase });
+
+        // Cute retro IKEA blue & yellow mini camera held in front!
+        ctx.save();
+        ctx.translate(0, base * 0.24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.roundRect(-base * 0.30, -base * 0.18, base * 0.60, base * 0.36, base * 0.09); ctx.fill();
+        ctx.fillStyle = '#0058A3'; ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = Math.max(2, base * 0.022);
+        ctx.beginPath(); ctx.roundRect(-base * 0.26, -base * 0.14, base * 0.52, base * 0.28, base * 0.06); ctx.fill(); ctx.stroke();
+        // Yellow shutter button & top stripe
+        ctx.fillStyle = '#FFDB00';
+        ctx.fillRect(-base * 0.26, -base * 0.03, base * 0.52, base * 0.06);
+        ctx.beginPath(); ctx.roundRect(-base * 0.18, -base * 0.21, base * 0.12, base * 0.07, base * 0.02); ctx.fill(); ctx.stroke();
+        // Glossy lens
+        ctx.fillStyle = '#111827'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(2.2, base * 0.026);
+        ctx.beginPath(); ctx.arc(0, 0, base * 0.105, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath(); ctx.arc(-base * 0.03, -base * 0.03, base * 0.034, 0, Math.PI * 2); ctx.fill();
+        // Flash window
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath(); ctx.roundRect(base * 0.12, -base * 0.10, base * 0.09, base * 0.06, base * 0.02); ctx.fill();
+        ctx.restore();
+        ctx.restore();
+
+        // Pulsing camera flash star burst!
+        drawGlitterStar(ctx, base * 0.22, base * 0.09, base * (0.14 + 0.13 * flashPulse), '#FFFFFF', 'rgba(254, 240, 138, 0.98)', 0, animPhase);
+        drawGlitterStar(ctx, -base * 0.44, -base * 0.30, base * 0.10, '#FFDB00', 'rgba(255, 219, 0, 0.85)', 1.8, animPhase);
+    } else if (t === 'shaku_shy') {
+        // 3. Shy Cheek-Rest Shaku: Kawaii V-face pose + glowing pulsing blush + bobbing pastel heart!
+        const rock = Math.sin(animPhase * 3.0) * 0.075;
+        const blushA = 0.60 + 0.32 * Math.sin(animPhase * 4.5);
+        ctx.save();
+        ctx.rotate(rock);
+        drawDieCutShakuBody(ctx, 0, base * 0.08, base * 0.58, {
+            finMode: 'cheek',
+            eyeMode: 'happy',
+            mouthMode: 'shy',
+            blushColor: `rgba(255, 105, 165, ${blushA.toFixed(2)})`,
+            animPhase
+        });
+        ctx.restore();
+        const floatY = Math.sin(animPhase * 4.2) * base * 0.04;
+        drawMiniHeartShape(ctx, base * 0.36, -base * 0.36 + floatY, base * 0.13, '#FF69B4', '#FFFFFF', Math.max(2, base * 0.026));
+        drawMiniHeartShape(ctx, -base * 0.38, -base * 0.28 - floatY * 0.8, base * 0.09, '#FFB3D9', '#FFFFFF', Math.max(1.8, base * 0.022));
+        drawGlitterStar(ctx, base * 0.46, base * 0.18, base * 0.09, '#FFFFFF', 'rgba(255, 130, 198, 0.9)', 1.2, animPhase);
+    } else if (t === 'shaku_starry') {
+        // 4. Starry-Eyed Shaku: Hyped giant golden star eyes + fins raised + orbiting Y2K sparkles!
+        const bounce = Math.abs(Math.sin(animPhase * 5.2)) * (-base * 0.055);
+        ctx.save();
+        ctx.translate(0, bounce);
+        drawDieCutShakuBody(ctx, 0, base * 0.08, base * 0.58, { finMode: 'up', eyeMode: 'starry', mouthMode: 'big', animPhase });
+        ctx.restore();
+        drawGlitterStar(ctx, -base * 0.46, -base * 0.32, base * 0.15, '#FFDB00', 'rgba(255, 219, 0, 0.95)', 0.0, animPhase);
+        drawGlitterStar(ctx, base * 0.46, -base * 0.30, base * 0.14, '#FFFFFF', 'rgba(56, 189, 248, 0.92)', 1.7, animPhase);
+        drawGlitterStar(ctx, base * 0.44, base * 0.24, base * 0.10, '#FF4D9D', 'rgba(255, 77, 157, 0.85)', 3.4, animPhase);
+    } else if (t === 'shaku_kiss') {
+        // 5. Blow-Kiss Shaku: Flirty wink + kissy mouth + heart drifting outward from fin!
+        const sway = Math.sin(animPhase * 3.2) * 0.05;
+        ctx.save();
+        ctx.rotate(sway);
+        drawDieCutShakuBody(ctx, -base * 0.06, base * 0.08, base * 0.56, { finMode: 'kiss', eyeMode: 'wink', mouthMode: 'kiss', animPhase });
+        ctx.restore();
+        const drift = (animPhase * 0.65) % 1;
+        const hx = base * (0.26 + drift * 0.24);
+        const hy = -base * (0.06 + drift * 0.26);
+        const hr = base * (0.09 + Math.sin(drift * Math.PI) * 0.09);
+        ctx.save();
+        ctx.globalAlpha = Math.sin(drift * Math.PI);
+        drawMiniHeartShape(ctx, hx, hy, hr, '#FF3B7F', '#FFFFFF', Math.max(2, base * 0.026));
+        ctx.restore();
+        drawMiniHeartShape(ctx, base * 0.34, -base * 0.18 + Math.sin(animPhase * 5) * base * 0.03, base * 0.13, '#FF4D9D', '#FFFFFF', Math.max(2, base * 0.026));
+        drawGlitterStar(ctx, base * 0.48, -base * 0.36, base * 0.10, '#FFFFFF', 'rgba(255, 77, 157, 0.9)', 0.9, animPhase);
+    } else if (t === 'shaku_love') {
+        // 6. Heart-Eyes Shaku: Pumping crimson heart eyes + hugging a giant glossy plush heart!
+        const pulse = 1 + 0.06 * Math.sin(animPhase * 6.5);
+        ctx.save();
+        ctx.scale(pulse, 2 - pulse);
+        drawDieCutShakuBody(ctx, 0, base * 0.04, base * 0.58, { finMode: 'hug', eyeMode: 'heart', mouthMode: 'big', animPhase });
+        // Hugged glossy plush heart on belly
+        drawMiniHeartShape(ctx, 0, base * 0.24, base * 0.21, '#FF3B7F', '#FFFFFF', Math.max(2.6, base * 0.034));
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.beginPath(); ctx.ellipse(-base * 0.07, base * 0.17, base * 0.045, base * 0.022, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawGlitterStar(ctx, -base * 0.44, -base * 0.34, base * 0.12, '#FF85C0', 'rgba(255, 77, 157, 0.9)', 0.6, animPhase);
+        drawGlitterStar(ctx, base * 0.46, -base * 0.26, base * 0.11, '#FEF08A', 'rgba(250, 204, 21, 0.9)', 2.8, animPhase);
+    } else if (t === 'shaku_party') {
+        // 7. Party Pop Shaku: Striped IKEA cone hat + celebratory hop + fluttering confetti!
+        const hop = Math.abs(Math.sin(animPhase * 5.6)) * (-base * 0.06);
+        const tilt = Math.sin(animPhase * 5.6) * 0.07;
+        ctx.save();
+        ctx.translate(0, hop);
+        ctx.rotate(tilt);
+        drawDieCutShakuBody(ctx, 0, base * 0.14, base * 0.54, { finMode: 'up', eyeMode: 'happy', mouthMode: 'big', animPhase });
+
+        // Festive striped party cone hat
+        ctx.save();
+        ctx.translate(0, -base * 0.20);
+        ctx.rotate(-0.12);
+        ctx.fillStyle = '#FF4D9D'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(2.5, base * 0.03);
+        ctx.beginPath(); ctx.moveTo(-base * 0.22, 0); ctx.lineTo(0, -base * 0.38); ctx.lineTo(base * 0.22, 0); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Diagonal IKEA yellow party stripes
+        ctx.strokeStyle = '#FFDB00'; ctx.lineWidth = Math.max(3, base * 0.04);
+        ctx.beginPath(); ctx.moveTo(-base * 0.13, -base * 0.12); ctx.lineTo(base * 0.15, -base * 0.07); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-base * 0.06, -base * 0.24); ctx.lineTo(base * 0.09, -base * 0.20); ctx.stroke();
+        // Pom-pom topper
+        ctx.fillStyle = '#FFDB00'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1.8, base * 0.022);
+        ctx.beginPath(); ctx.arc(0, -base * 0.40, base * 0.075, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+
+        // Fluttering colorful confetti pieces
+        const conf = [
+            [-0.46, -0.34, '#FFDB00', 0.4], [0.46, -0.36, '#38BDF8', -0.5],
+            [-0.48, 0.10, '#FF4D9D', 0.8], [0.48, 0.08, '#4ADE80', -0.7],
+            [-0.30, -0.48, '#A78BFA', 0.2], [0.32, -0.46, '#FB923C', -0.3]
+        ];
+        conf.forEach(([cx, cy, col, rot], idx) => {
+            const dy = Math.sin(animPhase * 4.5 + idx * 1.3) * base * 0.04;
+            ctx.save();
+            ctx.translate(cx * base, cy * base + dy);
+            ctx.rotate(rot + animPhase * (idx % 2 === 0 ? 1.8 : -1.8));
+            ctx.fillStyle = col;
+            ctx.fillRect(-base * 0.05, -base * 0.026, base * 0.10, base * 0.052);
+            ctx.restore();
+        });
+        drawGlitterStar(ctx, 0.42 * base, 0.30 * base, base * 0.10, '#FFDB00', 'rgba(255, 219, 0, 0.9)', 1.5, animPhase);
+    } else if (t === 'shaku_coffee') {
+        // 8. Café Chill Shaku: Gold wire glasses + iced boba latte cup + cozy sway & sparkles!
+        const sway = Math.sin(animPhase * 2.4) * 0.045;
+        ctx.save();
+        ctx.rotate(sway);
+        drawDieCutShakuBody(ctx, -base * 0.04, base * 0.06, base * 0.56, { finMode: 'hug', eyeMode: 'chill', mouthMode: 'shy', animPhase });
+
+        // Cute iced boba milk-tea / latte cup on right fin!
+        ctx.save();
+        ctx.translate(base * 0.28, base * 0.18);
+        ctx.rotate(0.12);
+        // Straw
+        ctx.strokeStyle = '#FF4D9D'; ctx.lineWidth = Math.max(3, base * 0.036); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(base * 0.02, -base * 0.16); ctx.lineTo(base * 0.07, -base * 0.34); ctx.stroke();
+        // Clear cup body + caramel milk tea
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.15, -base * 0.16); ctx.lineTo(base * 0.15, -base * 0.16);
+        ctx.lineTo(base * 0.11, base * 0.18); ctx.lineTo(-base * 0.11, base * 0.18); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#D99B66'; ctx.strokeStyle = '#78350F'; ctx.lineWidth = Math.max(1.8, base * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.13, -base * 0.12); ctx.lineTo(base * 0.13, -base * 0.12);
+        ctx.lineTo(base * 0.095, base * 0.16); ctx.lineTo(-base * 0.095, base * 0.16); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Cream foam lid
+        ctx.fillStyle = '#FFFBEB';
+        ctx.beginPath(); ctx.ellipse(0, -base * 0.13, base * 0.145, base * 0.045, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Tapioca boba pearls at bottom
+        ctx.fillStyle = '#3B1D0A';
+        [[-0.05, 0.11], [0, 0.12], [0.05, 0.11], [-0.025, 0.07], [0.03, 0.07]].forEach(([bx, by]) => {
+            ctx.beginPath(); ctx.arc(bx * base, by * base, base * 0.023, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+        ctx.restore();
+        drawGlitterStar(ctx, -base * 0.44, -base * 0.30, base * 0.11, '#FEF08A', 'rgba(250, 204, 21, 0.85)', 0.5, animPhase);
+        drawGlitterStar(ctx, base * 0.44, -base * 0.28, base * 0.10, '#FFFFFF', 'rgba(147, 197, 253, 0.9)', 2.7, animPhase);
+    } else if (t === 'shaku_sleepy') {
+        // 9. Sleepy Zzz Shaku: Relaxed eyes + inflating/deflating dream bubble + floating staggered Z z z!
+        const breath = 0.85 + 0.30 * (0.5 + 0.5 * Math.sin(animPhase * 2.8));
+        ctx.save();
+        ctx.rotate(-0.10 + Math.sin(animPhase * 2.2) * 0.03);
+        drawDieCutShakuBody(ctx, -base * 0.04, base * 0.08, base * 0.56, { finMode: 'normal', eyeMode: 'sleepy', mouthMode: 'sleepy', animPhase });
+        // Translucent inflating sleep bubble by mouth!
+        const br = base * 0.11 * breath;
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.72)'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(2, base * 0.024);
+        ctx.beginPath(); ctx.arc(base * 0.07, base * 0.07, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath(); ctx.arc(base * 0.07 - br * 0.3, base * 0.07 - br * 0.3, br * 0.26, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Floating animated Z z z letters
+        const zs = [
+            { x: 0.24, y: -0.22, sz: 0.15, ph: 0.0 },
+            { x: 0.36, y: -0.34, sz: 0.19, ph: 1.4 },
+            { x: 0.46, y: -0.46, sz: 0.23, ph: 2.8 }
+        ];
+        zs.forEach(z => {
+            const dy = Math.sin(animPhase * 3.2 + z.ph) * base * 0.035;
+            ctx.save();
+            ctx.translate(z.x * base, z.y * base + dy);
+            ctx.font = `900 ${Math.round(base * z.sz)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(3, base * 0.045);
+            ctx.strokeText('Z', 0, 0);
+            ctx.fillStyle = '#0058A3';
+            ctx.fillText('Z', 0, 0);
+            ctx.restore();
+        });
+    } else if (t === 'shaku_shock') {
+        // 10. OMG Shocked Shaku: Wide comic eyes + big O mouth + jittering shake + bouncing !? & sweat drop!
+        const jitterX = Math.sin(animPhase * 22) * base * 0.016;
+        const jitterY = Math.cos(animPhase * 18) * base * 0.012;
+        ctx.save();
+        ctx.translate(jitterX, jitterY);
+        drawDieCutShakuBody(ctx, 0, base * 0.08, base * 0.58, { finMode: 'shock', eyeMode: 'shock', mouthMode: 'o', animPhase });
+        // Comic blue sweat drop on forehead
+        ctx.fillStyle = '#38BDF8'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1.8, base * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(base * 0.20, -base * 0.28);
+        ctx.quadraticCurveTo(base * 0.28, -base * 0.14, base * 0.20, -base * 0.12);
+        ctx.quadraticCurveTo(base * 0.12, -base * 0.14, base * 0.20, -base * 0.28);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        // Bouncing yellow/red comic "!?" mark
+        const pop = 1 + 0.14 * Math.sin(animPhase * 7.5);
+        ctx.save();
+        ctx.translate(base * 0.40, -base * 0.34);
+        ctx.rotate(0.18);
+        ctx.scale(pop, pop);
+        ctx.font = `900 ${Math.round(base * 0.28)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(4, base * 0.055);
+        ctx.strokeText('!?', 0, 0);
+        ctx.fillStyle = '#EF4444';
+        ctx.fillText('!?', 0, 0);
+        ctx.restore();
+
+        // Comic shock lines on top-left
+        ctx.save();
+        ctx.strokeStyle = '#FFDB00'; ctx.lineWidth = Math.max(2.6, base * 0.036); ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.34, -base * 0.34); ctx.lineTo(-base * 0.46, -base * 0.44);
+        ctx.moveTo(-base * 0.40, -base * 0.22); ctx.lineTo(-base * 0.52, -base * 0.26);
+        ctx.stroke();
         ctx.restore();
     } else if (t === 'santa_shark') {
         // Festive Santa Shark with plush bouncing pom-pom hat, winter scarf & twinkling golden stars!
