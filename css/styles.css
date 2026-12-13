@@ -221,3 +221,19 @@ body.camera-locked {
 #editorCanvas:active {
     cursor: grabbing;
 }
+
+/* Sparkling Christmas Sticker Picker Micro-Animations */
+@keyframes xmasSparklePulse {
+    0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.78; }
+    50% { transform: scale(1.25) rotate(12deg); opacity: 1; }
+}
+.xmas-sparkle-badge {
+    animation: xmasSparklePulse 1.6s ease-in-out infinite;
+}
+@keyframes xmasStickerFloat {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-2.5px) rotate(2deg); }
+}
+.xmas-sticker-float {
+    animation: xmasStickerFloat 2.4s ease-in-out infinite;
+}

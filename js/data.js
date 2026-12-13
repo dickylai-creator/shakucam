@@ -1,5 +1,5 @@
 // ==========================================
-// 1. STATIC DATA (7 POSES, 7 FILTERS, 5 THEMES, 12 STICKERS, 7 HEADGEARS)
+// 1. STATIC DATA (7 POSES, 7 FILTERS, 6 THEMES, 16 STICKERS, 7 HEADGEARS)
 // Bilingual UI (zh / en) + Trilingual Voice Coach (yue / cmn / en)
 // ==========================================
 const POSES = [
@@ -139,13 +139,18 @@ const THEMES = [
     { id: 'nordic_white', name: '拍立得手帳 · 膠紙框', nameEn: 'Polaroid Scrapbook', shortZh: '拍立得手帳', shortEn: 'Polaroid', emoji: '🤍' },
     { id: 'deep_sea', name: '深海潛艇 · 圓窗泡泡', nameEn: 'Ocean Submarine', shortZh: '深海潛艇', shortEn: 'Submarine', emoji: '🌊' },
     { id: 'sakura_pink', name: '心心甜美 · 愛心四格', nameEn: 'Heart Cut Pink', shortZh: '心心甜美', shortEn: 'Heart Cut', emoji: '💖' },
-    { id: 'vintage_black', name: '型格菲林 · 35mm 黑框', nameEn: '35mm Cool Film', shortZh: '型格菲林', shortEn: '35mm Film', emoji: '🎞️' }
+    { id: 'vintage_black', name: '型格菲林 · 35mm 黑框', nameEn: '35mm Cool Film', shortZh: '型格菲林', shortEn: '35mm Film', emoji: '🎞️' },
+    { id: 'christmas_xmas', name: '聖誕派對 · 閃閃雪花', nameEn: 'Nordic Christmas', shortZh: '聖誕派對', shortEn: 'Christmas', emoji: '🎄' }
 ];
 
 const STICKER_CATALOG = [
     { id: 'peek_shark', name: '偷望鯊魚', nameEn: 'Peek Shaku', emoji: '🦈' },
     { id: 'cool_shark', name: '黑超海王', nameEn: 'Cool Shaku', emoji: '😎' },
     { id: 'heart_shark', name: '心心鯊', nameEn: 'Heart Shaku', emoji: '🫶' },
+    { id: 'santa_shark', name: '聖誕老人鯊', nameEn: 'Santa Shaku', emoji: '🎅', animated: true },
+    { id: 'reindeer_shark', name: '麋鹿紅鼻鯊', nameEn: 'Reindeer Shaku', emoji: '🦌', animated: true },
+    { id: 'xmas_tree', name: '閃閃聖誕樹', nameEn: 'Twinkle Tree', emoji: '🎄', animated: true },
+    { id: 'snow_sparkle', name: '閃耀雪花', nameEn: 'Glitter Snow', emoji: '❄️', animated: true },
     { id: 'bubbles', name: '深海泡泡', nameEn: 'Bubbles', emoji: '🫧' },
     { id: 'frakta_bag', name: '藍色購物袋', nameEn: 'FRAKTA Bag', emoji: '🛍️' },
     { id: 'meatballs', name: '瑞典肉丸', nameEn: 'Meatballs', emoji: '🧆' },
@@ -154,7 +159,7 @@ const STICKER_CATALOG = [
     { id: 'price_bolt', name: '價錢閃電', nameEn: 'Bolt', emoji: '⚡' },
     { id: 'cute_crown', name: '可愛皇冠', nameEn: 'Crown', emoji: '👑' },
     { id: 'washi_tape', name: '北歐膠紙', nameEn: 'Washi Tape', emoji: '🩹' },
-    { id: 'sparkles', name: '閃亮星星', nameEn: 'Sparkles', emoji: '✨' }
+    { id: 'sparkles', name: '閃亮星星', nameEn: 'Sparkles', emoji: '✨', animated: true }
 ];
 
 const HEADGEAR_STYLES = [

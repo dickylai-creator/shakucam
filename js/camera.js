@@ -333,8 +333,9 @@ function startRenderLoop() {
             }
 
             // Live On-Screen Shark Stickers
+            const stickerAnimPhase = (typeof performance !== 'undefined' && performance.now) ? (performance.now() / 1000) : 0.72;
             liveStickers.forEach(st => {
-                drawStickerVector(ctx, st, cw, ch, st.id === selectedLiveStickerId);
+                drawStickerVector(ctx, st, cw, ch, st.id === selectedLiveStickerId, stickerAnimPhase);
             });
 
             // Show exact 4:3 landscape crop frame in 人生四格 mode

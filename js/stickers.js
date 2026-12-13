@@ -10,12 +10,85 @@ function getStickerPreviewDataURL(type) {
     c.width = size;
     c.height = size;
     const ctx = c.getContext('2d');
-    const wideTypes = ['washi_tape', 'shark_stamp', 'heart_shark'];
-    const scale = wideTypes.includes(type) ? 3.2 : 3.65;
-    drawStickerVector(ctx, { type, x: 0.5, y: 0.5, scale, rot: 0 }, size, size, false);
+    const wideTypes = ['washi_tape', 'shark_stamp', 'heart_shark', 'santa_shark', 'reindeer_shark', 'xmas_tree', 'snow_sparkle'];
+    const scale = wideTypes.includes(type) ? 3.05 : 3.65;
+    drawStickerVector(ctx, { type, x: 0.5, y: 0.5, scale, rot: 0 }, size, size, false, 0.72);
     const url = c.toDataURL('image/png');
     stickerPreviewCache[type] = url;
     return url;
+}
+
+function isAnimatedStickerType(type) {
+    return type === 'santa_shark' || type === 'reindeer_shark' || type === 'xmas_tree' || type === 'snow_sparkle' || type === 'sparkles';
+}
+
+function drawGlitterStar(ctx, x, y, r, fill, glowColor, phaseOffset = 0, animPhase = 0.72) {
+    const pulse = 0.68 + 0.32 * Math.sin(animPhase * 4.8 + phaseOffset);
+    const rr = r * (0.78 + 0.34 * pulse);
+    ctx.save();
+    ctx.translate(x, y);
+    // Soft glowing halo
+    const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, rr * 1.9);
+    rg.addColorStop(0, glowColor);
+    rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.globalAlpha = 0.45 + 0.50 * pulse;
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(0, 0, rr * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp 4-point star
+    ctx.globalAlpha = 0.72 + 0.28 * pulse;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(0, -rr);
+    ctx.quadraticCurveTo(0, 0, rr * 0.85, 0);
+    ctx.quadraticCurveTo(0, 0, 0, rr);
+    ctx.quadraticCurveTo(0, 0, -rr * 0.85, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -rr);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawSnowflakeCrystal(ctx, x, y, r, color = '#FFFFFF', outline = '#38BDF8', lineW = 2.2) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const drawBranches = () => {
+        for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const cos = Math.cos(a), sin = Math.sin(a);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(cos * r, sin * r);
+            // Side chevrons at 62% out
+            const bx = cos * r * 0.62, by = sin * r * 0.62;
+            const cLen = r * 0.30;
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(a + 0.85) * cLen, by + Math.sin(a + 0.85) * cLen);
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(a - 0.85) * cLen, by + Math.sin(a - 0.85) * cLen);
+            ctx.stroke();
+        }
+    };
+
+    if (outline) {
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = lineW + 2.4;
+        drawBranches();
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineW;
+    drawBranches();
+
+    ctx.fillStyle = '#FEF08A';
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(1.8, r * 0.14), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 }
 
 function renderDrawerLiveStickerStrip() {
@@ -129,7 +202,7 @@ function drawPureCanvasShark(ctx, cx, cy, size, variant = 'normal') {
     ctx.restore();
 }
 
-function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected) {
+function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected, animPhase = 0.72) {
     const px = sticker.x * canvasW;
     const py = sticker.y * canvasH;
     const base = Math.min(canvasW, canvasH) * 0.18 * sticker.scale;
@@ -154,6 +227,204 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected) {
         ctx.bezierCurveTo(hr * 0.8, -hr * 1.2, hr * 1.4, -hr * 0.1, 0, hr * 0.8);
         ctx.fill(); ctx.stroke();
         ctx.restore();
+    } else if (t === 'santa_shark') {
+        // Festive Santa Shark with plush bouncing pom-pom hat, winter scarf & twinkling golden stars!
+        const sway = Math.sin(animPhase * 3.1) * 0.045;
+        const pomBob = Math.sin(animPhase * 5.2) * (base * 0.028);
+        ctx.save();
+        ctx.rotate(sway);
+        drawPureCanvasShark(ctx, 0, base * 0.12, base * 0.56, 'normal');
+
+        // Festive red-and-gold knit scarf around neck
+        ctx.save();
+        ctx.fillStyle = '#DC2626';
+        ctx.strokeStyle = '#991B1B';
+        ctx.lineWidth = Math.max(1.8, base * 0.022);
+        ctx.beginPath();
+        ctx.roundRect(-base * 0.28, base * 0.22, base * 0.56, base * 0.12, base * 0.06);
+        ctx.fill(); ctx.stroke();
+        // Scarf dangling tail with gold trim
+        ctx.beginPath();
+        ctx.roundRect(base * 0.10, base * 0.28, base * 0.14, base * 0.22, base * 0.05);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(base * 0.10, base * 0.42, base * 0.14, base * 0.035);
+        ctx.restore();
+
+        // Plush tilted Santa Hat
+        ctx.save();
+        ctx.translate(-base * 0.02, -base * 0.22);
+        ctx.rotate(-0.14);
+        ctx.fillStyle = '#DC2626';
+        ctx.strokeStyle = '#991B1B';
+        ctx.lineWidth = Math.max(2, base * 0.024);
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.30, 0);
+        ctx.quadraticCurveTo(-base * 0.04, -base * 0.54, base * 0.34, -base * 0.14 + pomBob);
+        ctx.quadraticCurveTo(base * 0.18, -base * 0.10, base * 0.28, 0);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Fluffy white brim
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = Math.max(1.8, base * 0.02);
+        ctx.beginPath();
+        ctx.roundRect(-base * 0.34, -base * 0.06, base * 0.66, base * 0.14, base * 0.07);
+        ctx.fill(); ctx.stroke();
+        // Bouncing pom-pom
+        ctx.beginPath();
+        ctx.arc(base * 0.35, -base * 0.12 + pomBob, base * 0.095, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+
+        // Twinkling golden holiday sparkles
+        drawGlitterStar(ctx, -base * 0.46, -base * 0.34, base * 0.13, '#FEF08A', 'rgba(250, 204, 21, 0.9)', 0.0, animPhase);
+        drawGlitterStar(ctx, base * 0.46, -base * 0.04, base * 0.11, '#FFFFFF', 'rgba(250, 204, 21, 0.85)', 2.1, animPhase);
+        drawGlitterStar(ctx, -base * 0.38, base * 0.34, base * 0.09, '#FACC15', 'rgba(254, 240, 138, 0.85)', 4.2, animPhase);
+    } else if (t === 'reindeer_shark') {
+        // Reindeer Shark with warm antlers, holly berries & GLOWING pulsing Rudolph red nose!
+        const nosePulse = 0.65 + 0.35 * Math.sin(animPhase * 5.6);
+        const bob = Math.sin(animPhase * 2.8) * (base * 0.02);
+        ctx.save();
+        ctx.translate(0, bob);
+
+        // Branched reindeer antlers behind head
+        ctx.save();
+        ctx.strokeStyle = '#92400E';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = Math.max(3.5, base * 0.062);
+        [-1, 1].forEach(dir => {
+            ctx.beginPath();
+            ctx.moveTo(dir * base * 0.16, -base * 0.18);
+            ctx.quadraticCurveTo(dir * base * 0.28, -base * 0.44, dir * base * 0.42, -base * 0.52);
+            ctx.moveTo(dir * base * 0.26, -base * 0.36);
+            ctx.lineTo(dir * base * 0.18, -base * 0.52);
+            ctx.moveTo(dir * base * 0.33, -base * 0.42);
+            ctx.lineTo(dir * base * 0.46, -base * 0.36);
+            ctx.stroke();
+        });
+        ctx.restore();
+
+        drawPureCanvasShark(ctx, 0, base * 0.12, base * 0.56, 'normal');
+
+        // Cute green holly leaves + red berries on forehead
+        ctx.fillStyle = '#16A34A';
+        ctx.beginPath(); ctx.ellipse(-base * 0.09, -base * 0.21, base * 0.09, base * 0.045, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(base * 0.09, -base * 0.21, base * 0.09, base * 0.045, 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath(); ctx.arc(0, -base * 0.20, base * 0.045, 0, Math.PI * 2); ctx.fill();
+
+        // Glowing Pulsing Rudolph Red Nose!
+        const nx = 0, ny = base * 0.015;
+        const nr = base * 0.085;
+        const glow = ctx.createRadialGradient(nx, ny, 0, nx, ny, nr * (2.6 + nosePulse * 1.1));
+        glow.addColorStop(0, `rgba(255, 70, 70, ${0.55 + 0.35 * nosePulse})`);
+        glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(nx, ny, nr * (2.6 + nosePulse * 1.1), 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#EF4444';
+        ctx.strokeStyle = '#991B1B';
+        ctx.lineWidth = Math.max(1.5, base * 0.018);
+        ctx.beginPath(); ctx.arc(nx, ny, nr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(nx - nr * 0.3, ny - nr * 0.3, nr * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        drawGlitterStar(ctx, -base * 0.48, -base * 0.28, base * 0.12, '#FEF08A', 'rgba(250, 204, 21, 0.9)', 0.8, animPhase);
+        drawGlitterStar(ctx, base * 0.48, -base * 0.26, base * 0.11, '#FFFFFF', 'rgba(252, 165, 165, 0.9)', 3.1, animPhase);
+    } else if (t === 'xmas_tree') {
+        // Twinkling Nordic Christmas Tree with glowing star topper & alternating fairy light bulbs!
+        // Wood trunk
+        ctx.fillStyle = '#92400E';
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = Math.max(2, base * 0.02);
+        ctx.beginPath();
+        ctx.roundRect(-base * 0.10, base * 0.34, base * 0.20, base * 0.18, base * 0.04);
+        ctx.fill(); ctx.stroke();
+
+        // 3 lush layered pine tiers
+        const tiers = [
+            { yTop: -base * 0.12, yBot: base * 0.38, halfW: base * 0.46, fill: '#15803D' },
+            { yTop: -base * 0.30, yBot: base * 0.16, halfW: base * 0.38, fill: '#16A34A' },
+            { yTop: -base * 0.44, yBot: -base * 0.06, halfW: base * 0.27, fill: '#22C55E' }
+        ];
+        tiers.forEach(tr => {
+            ctx.fillStyle = tr.fill;
+            ctx.strokeStyle = '#14532D';
+            ctx.lineWidth = Math.max(2, base * 0.024);
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, tr.yTop);
+            ctx.lineTo(tr.halfW, tr.yBot);
+            ctx.quadraticCurveTo(0, tr.yBot + base * 0.07, -tr.halfW, tr.yBot);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+        });
+
+        // Subtle golden garland swags
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
+        ctx.lineWidth = Math.max(2, base * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.20, -base * 0.06); ctx.quadraticCurveTo(0, base * 0.05, base * 0.22, -base * 0.04);
+        ctx.moveTo(-base * 0.32, base * 0.17); ctx.quadraticCurveTo(0, base * 0.28, base * 0.34, base * 0.19);
+        ctx.stroke();
+
+        // Animated alternating twinkling fairy light ornaments!
+        const bulbs = [
+            [-0.10, -0.14, '#EF4444', 0.0],
+            [0.12, -0.08, '#FACC15', 1.4],
+            [-0.20, 0.09, '#38BDF8', 2.8],
+            [0.02, 0.06, '#FF4D9D', 4.1],
+            [0.24, 0.12, '#EF4444', 5.2],
+            [-0.26, 0.29, '#FACC15', 0.9],
+            [0.0, 0.26, '#38BDF8', 2.2],
+            [0.26, 0.29, '#FF4D9D', 3.7]
+        ];
+        bulbs.forEach(([bx, by, col, ph]) => {
+            const p = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(animPhase * 5.5 + ph));
+            const x = bx * base, y = by * base, br = base * 0.055;
+            const g = ctx.createRadialGradient(x, y, 0, x, y, br * 2.8);
+            g.addColorStop(0, col);
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.save();
+            ctx.globalAlpha = p;
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(x, y, br * 2.8, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 0.7 + 0.3 * p;
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(x, y, br, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath(); ctx.arc(x - br * 0.28, y - br * 0.28, br * 0.32, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        });
+
+        // Glowing golden star topper
+        drawGlitterStar(ctx, 0, -base * 0.48, base * 0.19, '#FFDB00', 'rgba(255, 219, 0, 0.95)', 0.4, animPhase);
+    } else if (t === 'snow_sparkle') {
+        // Rotating icy-crystalline snowflakes + twinkling holiday glitter stars!
+        ctx.save();
+        ctx.rotate(animPhase * 0.38);
+        drawSnowflakeCrystal(ctx, 0, 0, base * 0.38, '#FFFFFF', '#38BDF8', Math.max(2.2, base * 0.032));
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(-base * 0.36, -base * 0.28);
+        ctx.rotate(-animPhase * 0.52);
+        drawSnowflakeCrystal(ctx, 0, 0, base * 0.18, '#E0F2FE', '#0284C7', Math.max(1.6, base * 0.022));
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(base * 0.36, base * 0.26);
+        ctx.rotate(animPhase * 0.45);
+        drawSnowflakeCrystal(ctx, 0, 0, base * 0.16, '#FFFFFF', '#60A5FA', Math.max(1.5, base * 0.02));
+        ctx.restore();
+
+        drawGlitterStar(ctx, base * 0.36, -base * 0.32, base * 0.15, '#FEF08A', 'rgba(250, 204, 21, 0.95)', 0.5, animPhase);
+        drawGlitterStar(ctx, -base * 0.36, base * 0.30, base * 0.13, '#FFFFFF', 'rgba(125, 211, 252, 0.95)', 2.4, animPhase);
+        drawGlitterStar(ctx, base * 0.04, -base * 0.46, base * 0.10, '#FFDB00', 'rgba(255, 219, 0, 0.9)', 4.1, animPhase);
     } else if (t === 'bubbles') {
         [[-0.24, 0.16, 0.24], [0.22, -0.14, 0.20], [-0.04, -0.34, 0.13], [0.30, 0.24, 0.11]].forEach(([bx, by, br]) => {
             const x = bx * base, y = by * base, r = br * base;
@@ -215,14 +486,10 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected) {
         ctx.fillRect(-w / 2, -h / 2, w, h); ctx.strokeRect(-w / 2, -h / 2, w, h);
         ctx.fillStyle = '#0058A3'; ctx.font = `900 ${Math.round(base * 0.16)}px Inter, sans-serif`;
         ctx.textAlign = 'center'; ctx.fillText('SHAKU TAPE', 0, base * 0.05);
-    } else { // sparkles
-        ctx.fillStyle = '#FFDB00'; ctx.strokeStyle = '#0058A3'; ctx.lineWidth = 2;
-        [[-26, -16, 16], [22, -22, 12], [6, 20, 18]].forEach(([sx, sy, sr]) => {
+    } else { // sparkles (with gentle animated glitter pulse!)
+        [[-26, -16, 17, 0.0], [22, -22, 13, 1.9], [6, 20, 19, 3.6]].forEach(([sx, sy, sr, ph]) => {
             const x = sx * (base / 90), y = sy * (base / 90), r = sr * (base / 90);
-            ctx.beginPath();
-            ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y);
-            ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y);
-            ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); ctx.stroke();
+            drawGlitterStar(ctx, x, y, r, '#FFDB00', 'rgba(255, 219, 0, 0.85)', ph, animPhase);
         });
     }
 
@@ -240,9 +507,15 @@ function renderStickerPicker() {
     if (!el) return;
     el.innerHTML = STICKER_CATALOG.map(s => {
         const sname = getStickerName(s);
+        const isAnim = Boolean(s.animated);
         return `
-            <button onclick="addSticker('${s.id}')" title="${sname}" class="p-1.5 rounded-2xl bg-sky-100/55 hover:bg-white/95 border border-ikeaBlue/10 shadow-sm flex flex-col items-center justify-center gap-0.5 active:scale-90 transition-transform">
-                <img src="${getStickerPreviewDataURL(s.id)}" alt="${sname}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-[0_2px_4px_rgba(0,88,163,0.22)] pointer-events-none">
+            <button onclick="addSticker('${s.id}')" title="${sname}" class="relative p-1.5 rounded-2xl ${
+                isAnim
+                    ? 'bg-gradient-to-b from-amber-50/90 via-rose-50/70 to-sky-50/80 border border-amber-300/60 shadow-sm'
+                    : 'bg-sky-100/55 border border-ikeaBlue/10 shadow-sm'
+            } hover:bg-white/95 flex flex-col items-center justify-center gap-0.5 active:scale-90 transition-transform">
+                ${isAnim ? '<span class="absolute top-1 right-1 text-[9px] leading-none xmas-sparkle-badge">✨</span>' : ''}
+                <img src="${getStickerPreviewDataURL(s.id)}" alt="${sname}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-[0_2px_4px_rgba(0,88,163,0.22)] pointer-events-none ${isAnim ? 'xmas-sticker-float' : ''}">
                 <span class="text-[10px] font-black text-ikeaBlue/90 truncate w-full text-center leading-tight">${sname}</span>
             </button>
         `;
