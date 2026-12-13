@@ -170,14 +170,14 @@ function closeEditorToolDrawer() {
 }
 
 function buildHeartPath(ctx, x, y, w, h) {
-    // Plump, symmetrical Korean Purikura heart path that keeps faces centered and flattering
+    // Wide, plump, shallow-cleft Korean Purikura heart path that preserves >82% of the photo & avoids cutting heads/faces
     const cx = x + w / 2;
     ctx.beginPath();
-    ctx.moveTo(cx, y + h * 0.24);
-    ctx.bezierCurveTo(x + w * 0.40, y - h * 0.04, x + w * 0.02, y - h * 0.02, x + w * 0.02, y + h * 0.34);
-    ctx.bezierCurveTo(x + w * 0.02, y + h * 0.66, x + w * 0.26, y + h * 0.86, cx, y + h * 0.98);
-    ctx.bezierCurveTo(x + w * 0.74, y + h * 0.86, x + w * 0.98, y + h * 0.66, x + w * 0.98, y + h * 0.34);
-    ctx.bezierCurveTo(x + w * 0.98, y - h * 0.02, x + w * 0.60, y - h * 0.04, cx, y + h * 0.24);
+    ctx.moveTo(cx, y + h * 0.085);
+    ctx.bezierCurveTo(x + w * 0.36, y - h * 0.03, x + w * 0.005, y + h * 0.01, x + w * 0.005, y + h * 0.34);
+    ctx.bezierCurveTo(x + w * 0.005, y + h * 0.70, x + w * 0.16, y + h * 0.90, cx, y + h * 0.99);
+    ctx.bezierCurveTo(x + w * 0.84, y + h * 0.90, x + w * 0.995, y + h * 0.70, x + w * 0.995, y + h * 0.34);
+    ctx.bezierCurveTo(x + w * 0.995, y + h * 0.01, x + w * 0.64, y - h * 0.03, cx, y + h * 0.085);
     ctx.closePath();
 }
 
@@ -694,9 +694,9 @@ function drawThemePhotoSlot(ctx, tmp, slot, themeId, isKoreanFourCut) {
     ctx.save();
 
     if (themeId === 'sakura_pink') {
-        // HEART-SHAPED PHOTO WINDOWS (하트네컷!)
+        // WIDE HEART-SHAPED PHOTO WINDOWS (하트네컷!) — minimal crop, preserves full faces & shoulders!
         const hw = slot.w;
-        const hh = isKoreanFourCut ? slot.h : Math.min(slot.h, slot.w * 1.12);
+        const hh = isKoreanFourCut ? slot.h : Math.min(slot.h, slot.w * 1.42);
         const hx = slot.x;
         const hy = slot.y + (slot.h - hh) / 2;
 
@@ -710,21 +710,21 @@ function drawThemePhotoSlot(ctx, tmp, slot, themeId, isKoreanFourCut) {
         ctx.fill();
         ctx.restore();
 
-        // Clip photo inside heart
+        // Clip photo inside generous heart window
         ctx.save();
         buildHeartPath(ctx, hx, hy, hw, hh);
         ctx.clip();
-        ctx.drawImage(tmp, slot.x, slot.y, slot.w, slot.h);
+        ctx.drawImage(tmp, hx, hy, hw, hh);
         ctx.restore();
 
-        // Double white + hot-pink outline around heart window
+        // Crisp double white + hot-pink outline around heart window
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 8;
+        ctx.lineWidth = 7;
         buildHeartPath(ctx, hx, hy, hw, hh);
         ctx.stroke();
 
         ctx.strokeStyle = '#FF69B4';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.5;
         buildHeartPath(ctx, hx, hy, hw, hh);
         ctx.stroke();
     } else if (themeId === 'nordic_white') {
@@ -1001,18 +1001,20 @@ function getThemePreviewDataURL(themeId, isSingleMode = (typeof appMode !== 'und
         const sx = 64, sy = 128, sw = 952, sh = 1480;
 
         if (themeId === 'sakura_pink') {
+            const hh = Math.min(sh, sw * 1.42);
+            const hy = sy + (sh - hh) / 2;
             ctx.fillStyle = '#FFFFFF';
-            buildHeartPath(ctx, sx + 20, sy + 140, sw - 40, sw - 40);
+            buildHeartPath(ctx, sx + 10, hy, sw - 20, hh);
             ctx.fill();
             ctx.fillStyle = 'rgba(251, 207, 232, 0.72)';
-            buildHeartPath(ctx, sx + 54, sy + 174, sw - 108, sw - 108);
+            buildHeartPath(ctx, sx + 34, hy + 24, sw - 68, hh - 48);
             ctx.fill();
             ctx.strokeStyle = '#FF4D9D';
-            ctx.lineWidth = 14;
-            buildHeartPath(ctx, sx + 20, sy + 140, sw - 40, sw - 40);
+            ctx.lineWidth = 12;
+            buildHeartPath(ctx, sx + 10, hy, sw - 20, hh);
             ctx.stroke();
-            drawWatercolorBlossomSprig(ctx, 900, 210, 2.2, 0.25);
-            drawWatercolorBlossomSprig(ctx, 180, 1460, 2.1, -2.7);
+            drawWatercolorBlossomSprig(ctx, 920, 195, 1.9, 0.25);
+            drawWatercolorBlossomSprig(ctx, 160, 1485, 1.85, -2.7);
         } else if (themeId === 'nordic_white') {
             ctx.save();
             ctx.translate(540, 860);
@@ -1458,11 +1460,12 @@ function drawSingleModeFrameDecor(ctx, slot, themeId) {
     if (!slot) return;
     ctx.save();
     if (themeId === 'sakura_pink') {
-        drawWatercolorBlossomSprig(ctx, slot.x + slot.w - 40, slot.y + 42, 1.55, 0.22);
-        drawWatercolorBlossomSprig(ctx, slot.x + 56, slot.y + slot.h - 46, 1.48, -2.7);
-        drawCuteBow(ctx, slot.x + 76, slot.y + 84, 58, '#FF4D9D', '#FFFFFF');
+        // Place sakura blossoms, bow & Heart-Shaku tucked into the OUTER triangular pockets outside the heart contour (zero photo obstruction!)
+        drawWatercolorBlossomSprig(ctx, slot.x + slot.w - 18, slot.y + 34, 1.25, 0.22);
+        drawWatercolorBlossomSprig(ctx, slot.x + 34, slot.y + slot.h - 32, 1.22, -2.7);
+        drawCuteBow(ctx, slot.x + 42, slot.y + 42, 48, '#FF4D9D', '#FFFFFF');
         if (typeof drawStickerVector === 'function') {
-            drawStickerVector(ctx, { type: 'heart_shark', x: (slot.x + slot.w - 72) / 1080, y: (slot.y + slot.h - 76) / 1920, scale: 0.78, rot: -10 }, 1080, 1920, false);
+            drawStickerVector(ctx, { type: 'heart_shark', x: (slot.x + slot.w - 48) / 1080, y: (slot.y + slot.h - 48) / 1920, scale: 0.62, rot: -10 }, 1080, 1920, false);
         }
     } else if (themeId === 'nordic_white') {
         if (typeof drawStickerVector === 'function') {
@@ -1517,22 +1520,22 @@ function drawKoreanStripFrameDecor(ctx, slots, themeId, isDark, layout) {
 
     ctx.save();
     if (themeId === 'sakura_pink') {
-        // SAKURA WATERCOLOR HEART THEME: Cherry blossom sprigs, pink brush, Heart-Shaku & ribbon bows!
+        // SAKURA WATERCOLOR HEART THEME: Decor tucked neatly in outer corner pockets so photo inside heart stays clear!
         if (slots[0] && typeof drawStickerVector === 'function') {
-            drawWatercolorBlossomSprig(ctx, slots[0].x + slots[0].w - 14, slots[0].y + 18, is1x4 ? 0.85 : 0.76, 0.25);
-            drawStickerVector(ctx, { type: 'heart_shark', x: (slots[0].x + slots[0].w - 22) / 1080, y: (slots[0].y + 34) / 1920, scale: is1x4 ? 0.46 : 0.42, rot: 14 }, 1080, 1920, false);
-            drawCuteBow(ctx, slots[0].x + 28, slots[0].y + 22, 34, '#FF4D9D', '#FFFFFF');
+            drawWatercolorBlossomSprig(ctx, slots[0].x + slots[0].w - 8, slots[0].y + 12, is1x4 ? 0.68 : 0.62, 0.25);
+            drawStickerVector(ctx, { type: 'heart_shark', x: (slots[0].x + slots[0].w - 14) / 1080, y: (slots[0].y + slots[0].h - 16) / 1920, scale: is1x4 ? 0.36 : 0.32, rot: 12 }, 1080, 1920, false);
+            drawCuteBow(ctx, slots[0].x + 16, slots[0].y + 14, 26, '#FF4D9D', '#FFFFFF');
         }
         if (slots[1]) {
-            drawCuteBow(ctx, slots[1].x + slots[1].w - 28, slots[1].y + 22, 32, '#FF85C0', '#FFFFFF');
-            drawSparkleStar(ctx, slots[1].x + 20, slots[1].y + slots[1].h - 22, 12, '#FFFFFF', '#FF4D9D');
+            drawCuteBow(ctx, slots[1].x + slots[1].w - 16, slots[1].y + 14, 26, '#FF85C0', '#FFFFFF');
+            drawSparkleStar(ctx, slots[1].x + 14, slots[1].y + slots[1].h - 14, 10, '#FFFFFF', '#FF4D9D');
         }
         if (slots[2] && typeof drawStickerVector === 'function') {
-            drawStickerVector(ctx, { type: 'pink_heart', x: (slots[2].x + 26) / 1080, y: (slots[2].y + 24) / 1920, scale: 0.34, rot: -16 }, 1080, 1920, false);
-            drawWatercolorBlossomSprig(ctx, slots[2].x + 22, slots[2].y + slots[2].h - 14, is1x4 ? 0.8 : 0.7, -2.6);
+            drawStickerVector(ctx, { type: 'pink_heart', x: (slots[2].x + 16) / 1080, y: (slots[2].y + 16) / 1920, scale: 0.28, rot: -16 }, 1080, 1920, false);
+            drawWatercolorBlossomSprig(ctx, slots[2].x + 12, slots[2].y + slots[2].h - 10, is1x4 ? 0.65 : 0.58, -2.6);
         }
         if (slots[3]) {
-            drawCuteBow(ctx, slots[3].x + 28, slots[3].y + slots[3].h - 22, 30, '#FF4D9D', '#FFFFFF');
+            drawCuteBow(ctx, slots[3].x + 16, slots[3].y + slots[3].h - 14, 26, '#FF4D9D', '#FFFFFF');
         }
     } else if (themeId === 'nordic_white') {
         // GRID SCRAPBOOK THEME: Swedish Meatballs, Crown, peeking Shaku & hand-drawn stars!
