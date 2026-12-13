@@ -1,8 +1,9 @@
 // ==========================================
-// 9. PIXEL-LEVEL IMAGEDATA FILTERS (7 FILTERS)
+// 9. PIXEL-LEVEL IMAGEDATA FILTERS (8 FILTERS)
 // ==========================================
 let filterThumbCacheSrc = null;
 let filterThumbCache = {};
+let _softLightBlurCanvas = null;
 
 function getFilterPreviewDataURL(filterId) {
     const src = capturedCanvases[0] || capturedCanvases.find(Boolean) || null;
@@ -42,6 +43,7 @@ function getFilterPreviewDataURL(filterId) {
 
 const FILTER_SWATCHES = {
     original: 'linear-gradient(135deg,#93C5FD,#FDE68A,#F9A8D4)',
+    soft_light: 'linear-gradient(135deg,#FFFBEB,#FDE68A,#FBCFE8)',
     nordic: 'linear-gradient(135deg,#E0F2FE,#BAE6FD,#F0F9FF)',
     vintage: 'linear-gradient(135deg,#FDE68A,#D97706,#78350F)',
     pink: 'linear-gradient(135deg,#FCE7F3,#F472B6,#FBCFE8)',
@@ -102,7 +104,13 @@ function applyPixelFilter(ctx, width, height, filterId) {
 
     for (let i = 0; i < d.length; i += 4) {
         let r = d[i], g = d[i + 1], b = d[i + 2];
-        if (filterId === 'nordic') {
+        if (filterId === 'soft_light') {
+            // IG Soft Light Step 1: Lifted dreamy shadows + warm creamy portrait highlight glow
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = (lum + (r - lum) * 0.92) * 1.03 + 12;
+            g = (lum + (g - lum) * 0.92) * 1.02 + 9;
+            b = (lum + (b - lum) * 0.92) * 0.99 + 7;
+        } else if (filterId === 'nordic') {
             r = (r - 128) * 1.06 + 136;
             g = (g - 128) * 1.06 + 140;
             b = (b - 128) * 1.08 + 150;
@@ -134,6 +142,40 @@ function applyPixelFilter(ctx, width, height, filterId) {
         d[i + 2] = clamp(b);
     }
     ctx.putImageData(imgData, 0, 0);
+
+    if (filterId === 'soft_light' && ctx.canvas) {
+        // IG Soft Light Step 2: Optical soft-focus halation blended via Soft Light + delicate Screen bloom
+        try {
+            if (!_softLightBlurCanvas) _softLightBlurCanvas = document.createElement('canvas');
+            const blurW = Math.max(48, Math.min(260, Math.round(width * 0.24)));
+            const blurH = Math.max(48, Math.min(260, Math.round(height * 0.24)));
+            if (_softLightBlurCanvas.width !== blurW || _softLightBlurCanvas.height !== blurH) {
+                _softLightBlurCanvas.width = blurW;
+                _softLightBlurCanvas.height = blurH;
+            }
+            const bctx = _softLightBlurCanvas.getContext('2d');
+            if (bctx) {
+                bctx.clearRect(0, 0, blurW, blurH);
+                bctx.save();
+                if ('filter' in bctx) bctx.filter = 'blur(3px) brightness(1.06)';
+                bctx.drawImage(ctx.canvas, 0, 0, width, height, 0, 0, blurW, blurH);
+                bctx.restore();
+
+                ctx.save();
+                ctx.imageSmoothingEnabled = true;
+                // True Soft Light pass gives creamy luminous depth
+                ctx.globalCompositeOperation = 'soft-light';
+                ctx.globalAlpha = 0.46;
+                ctx.drawImage(_softLightBlurCanvas, 0, 0, blurW, blurH, 0, 0, width, height);
+
+                // Subtle Screen bloom pass adds IG dreamy airbrushed highlight glow
+                ctx.globalCompositeOperation = 'screen';
+                ctx.globalAlpha = 0.16;
+                ctx.drawImage(_softLightBlurCanvas, 0, 0, blurW, blurH, 0, 0, width, height);
+                ctx.restore();
+            }
+        } catch (e) {}
+    }
 }
 
 // ==========================================

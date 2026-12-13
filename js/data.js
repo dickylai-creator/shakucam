@@ -1,5 +1,5 @@
 // ==========================================
-// 1. STATIC DATA (7 POSES, 7 FILTERS, 6 THEMES, 16 STICKERS, 7 HEADGEARS)
+// 1. STATIC DATA (7 POSES, 8 FILTERS, 6 THEMES, 16 STICKERS, 7 HEADGEARS)
 // Bilingual UI (zh / en) + Trilingual Voice Coach (yue / cmn / en)
 // ==========================================
 const POSES = [
@@ -126,6 +126,7 @@ const POSES = [
 
 const FILTERS = [
     { id: 'original', name: '原圖', nameEn: 'Original' },
+    { id: 'soft_light', name: 'IG 柔光', nameEn: 'Soft Light' },
     { id: 'nordic', name: '北歐清新', nameEn: 'Nordic' },
     { id: 'vintage', name: '復古菲林', nameEn: 'Vintage' },
     { id: 'pink', name: '粉嫩櫻花', nameEn: 'Sakura' },
