@@ -61,10 +61,11 @@ function pickRandomPose() {
 }
 
 function getHeroY2KSharkSVG(poseId) {
-    // Adorable Chubby Horizontal Plush BLÅHAJ Baby Shark matching the Y2K Purikura Hero Reference — WITH animated multi-poses!
+    // Adorable Chubby Horizontal Plush BLÅHAJ Baby Shark matching the Y2K Purikura Hero Reference — WITH clean, non-overlapping animated multi-poses!
     let bodyTransform = '';
-    let frontFin = 'M98 124 Q82 146 96 154 Q112 152 118 134 Z';
-    let backFin = 'M172 134 Q188 158 202 152 Q204 134 186 124 Z';
+    // Left (far-side) flipper is drawn BEHIND the body on the lower-left edge; Right (near-side) flipper attaches below the gills on the lower-right torso.
+    let leftFarFin = 'M90 124 Q64 134 68 147 Q84 148 100 134 Z';
+    let rightNearFin = 'M152 126 Q178 148 192 140 Q192 124 168 118 Z';
     let eyes = `
         <circle cx="94" cy="96" r="7.5" fill="#1E293B"/>
         <circle cx="91.5" cy="93.2" r="2.7" fill="#FFFFFF"/>
@@ -80,61 +81,61 @@ function getHeroY2KSharkSVG(poseId) {
     let poseProps = '';
 
     if (poseId === 'cheek') {
-        // Cute tilted cheek-rest pose with rosy glowing blush!
-        bodyTransform = 'rotate(7 148 106)';
-        frontFin = 'M96 124 Q74 114 84 102 Q98 104 106 122 Z';
-        backFin = 'M162 126 Q146 112 158 102 Q172 106 176 126 Z';
+        // Cute tilted cheek-rest pose — both little fins tucked below cheeks, zero overlap with eyes!
+        bodyTransform = 'rotate(6 148 106)';
+        leftFarFin = 'M86 128 Q64 120 70 110 Q82 112 94 126 Z';
+        rightNearFin = 'M156 128 Q174 116 168 108 Q154 110 148 126 Z';
         eyes = `
             <path d="M86 96 Q94 87 102 96" stroke="#1E293B" stroke-width="4.2" fill="none" stroke-linecap="round"/>
             <path d="M142 98 Q150 89 158 98" stroke="#1E293B" stroke-width="4.2" fill="none" stroke-linecap="round"/>
         `;
         poseProps = `
-            <path d="M56 76 C50 67 39 74 56 87 C73 74 62 67 56 76 Z" fill="#FF69B4" stroke="#FFFFFF" stroke-width="2"/>
+            <path d="M52 76 C46 67 35 74 52 87 C69 74 58 67 52 76 Z" fill="#FF69B4" stroke="#FFFFFF" stroke-width="2"/>
             <path d="M236 68 C231 61 223 66 236 76 C249 66 241 61 236 68 Z" fill="#FF9ECE" stroke="#FFFFFF" stroke-width="1.8"/>
         `;
     } else if (poseId === 'peace') {
-        // Playful Wink + Dual Y2K Yellow Peace-Sign Badges!
+        // Playful Wink + Dual Y2K Peace-Sign Badges waving cleanly outside both sides of the face!
         bodyTransform = 'rotate(-4 148 106)';
-        frontFin = 'M94 118 Q64 96 74 82 Q88 86 106 108 Z';
-        backFin = 'M176 118 Q200 94 192 80 Q176 86 164 110 Z';
+        leftFarFin = 'M84 116 Q52 96 58 82 Q72 84 88 108 Z';
+        rightNearFin = 'M162 122 Q196 106 198 90 Q182 90 164 110 Z';
         eyes = `
             <circle cx="94" cy="96" r="7.5" fill="#1E293B"/>
             <circle cx="91.5" cy="93.2" r="2.7" fill="#FFFFFF"/>
             <path d="M142 92 L156 98 L142 104" stroke="#1E293B" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         `;
         poseProps = `
-            <g transform="translate(64, 72) rotate(-14)">
+            <g transform="translate(50, 68) rotate(-14)">
                 <circle cx="0" cy="0" r="14" fill="#FFE44D" stroke="#FFFFFF" stroke-width="2.5"/>
                 <text x="0" y="6" text-anchor="middle" font-size="16">✌️</text>
             </g>
-            <g transform="translate(200, 66) rotate(14)">
+            <g transform="translate(206, 74) rotate(14)">
                 <circle cx="0" cy="0" r="14" fill="#FF85C0" stroke="#FFFFFF" stroke-width="2.5"/>
                 <text x="0" y="6" text-anchor="middle" font-size="16">✌️</text>
             </g>
         `;
     } else if (poseId === 'heart') {
-        // Overhead Big Heart Pose!
-        frontFin = 'M96 110 Q74 58 118 46 Q116 74 108 108 Z';
-        backFin = 'M166 110 Q188 58 144 46 Q146 74 156 108 Z';
+        // Overhead Big Heart Pose — fins arch gracefully outside the head up to the heart!
+        leftFarFin = 'M82 108 Q48 64 96 44 Q94 60 86 98 Z';
+        rightNearFin = 'M166 114 Q202 66 154 44 Q156 60 162 100 Z';
         poseProps = `
-            <path d="M131 38 C117 20 94 38 131 66 C168 38 145 20 131 38 Z" fill="#FF4D9D" stroke="#FFFFFF" stroke-width="3"/>
-            <ellipse cx="121" cy="40" rx="5" ry="2.6" transform="rotate(-28 121 40)" fill="#FFFFFF" opacity="0.72"/>
+            <path d="M125 38 C111 20 88 38 125 66 C162 38 139 20 125 38 Z" fill="#FF4D9D" stroke="#FFFFFF" stroke-width="3"/>
+            <ellipse cx="115" cy="40" rx="5" ry="2.6" transform="rotate(-28 115 40)" fill="#FFFFFF" opacity="0.72"/>
         `;
     } else if (poseId === 'party') {
-        // Celebratory Party Hat + Confetti!
+        // Celebratory Party Hat + Both Fins Raised Cleanly Outside the Head + Confetti!
         bodyTransform = 'rotate(-5 148 106)';
-        frontFin = 'M94 114 Q62 84 74 72 Q90 80 106 104 Z';
-        backFin = 'M176 116 Q204 86 196 72 Q178 82 164 106 Z';
+        leftFarFin = 'M84 114 Q48 88 58 74 Q74 80 88 106 Z';
+        rightNearFin = 'M162 120 Q200 98 202 82 Q184 84 164 108 Z';
         poseProps = `
             <g transform="translate(122, 54) rotate(-16)">
                 <polygon points="-18,8 0,-30 18,8" fill="#FF4D9D" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
                 <line x1="-11" y1="-4" x2="12" y2="-1" stroke="#FFE44D" stroke-width="4"/>
                 <circle cx="0" cy="-32" r="6" fill="#FFE44D" stroke="#FFFFFF" stroke-width="1.8"/>
             </g>
-            <rect x="48" y="56" width="10" height="5" rx="2" transform="rotate(28 48 56)" fill="#FFE44D"/>
+            <rect x="44" y="54" width="10" height="5" rx="2" transform="rotate(28 44 54)" fill="#FFE44D"/>
             <rect x="234" y="54" width="10" height="5" rx="2" transform="rotate(-32 234 54)" fill="#7DD3FC"/>
             <circle cx="244" cy="118" r="4.5" fill="#FF79B7"/>
-            <circle cx="44" cy="122" r="4.5" fill="#4ADE80"/>
+            <circle cx="42" cy="122" r="4.5" fill="#4ADE80"/>
         `;
     } else {
         // Default / 'glance': Iconic Reference Swimming Smile Pose with Golden Sparkles!
@@ -168,8 +169,8 @@ function getHeroY2KSharkSVG(poseId) {
             <g transform="${bodyTransform}">
                 <!-- Tail Fin (curving playfully up-right) -->
                 <path d="M204 106 Q234 94 252 68 Q258 64 255 76 Q248 100 238 112 Q248 124 252 138 Q252 146 242 142 Q222 132 204 124 Z" fill="url(#heroShakuBody)" stroke="#2C5175" stroke-width="3.6" stroke-linejoin="round"/>
-                <!-- Back Side Fin -->
-                <path d="${backFin}" fill="#5A92BA" stroke="#2C5175" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Far-Side Left Flipper (ALWAYS drawn BEHIND body so it never blocks the left eye!) -->
+                <path d="${leftFarFin}" fill="#5A92BA" stroke="#2C5175" stroke-width="3.5" stroke-linejoin="round"/>
                 <!-- Cute Curved Dorsal Fin on Top -->
                 <path d="M148 56 Q168 30 186 28 Q192 28 190 38 Q186 54 188 68 Z" fill="url(#heroShakuBody)" stroke="#2C5175" stroke-width="3.6" stroke-linejoin="round"/>
                 <!-- Chubby Horizontal Plush Shark Body -->
@@ -182,8 +183,6 @@ function getHeroY2KSharkSVG(poseId) {
                 <ellipse cx="120" cy="68" rx="28" ry="8" transform="rotate(-12 120 68)" fill="#FFFFFF" opacity="0.34"/>
                 <!-- 3 Cute Curved Gill Slits -->
                 <path d="M174 96 Q178 106 174 116 M183 98 Q187 107 183 116 M192 100 Q195 108 192 115" stroke="#2C5175" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-                <!-- Front Flipper -->
-                <path d="${frontFin}" fill="url(#heroShakuBody)" stroke="#2C5175" stroke-width="3.5" stroke-linejoin="round"/>
                 <!-- Airbrushed Rosy Cheeks + Kawaii /// Blush Lines -->
                 <ellipse cx="84" cy="110" rx="13" ry="8.5" fill="url(#heroBlush)"/>
                 <ellipse cx="158" cy="112" rx="14" ry="9" fill="url(#heroBlush)"/>
@@ -191,6 +190,8 @@ function getHeroY2KSharkSVG(poseId) {
                 <!-- Cute Glossy Eyes & Happy Smile -->
                 ${eyes}
                 ${mouth}
+                <!-- Near-Side Right Flipper (attached below the right cheek/gills, waving cleanly outward!) -->
+                <path d="${rightNearFin}" fill="url(#heroShakuBody)" stroke="#2C5175" stroke-width="3.5" stroke-linejoin="round"/>
                 ${poseProps}
             </g>
         </svg>
