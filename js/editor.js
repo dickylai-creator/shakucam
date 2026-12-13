@@ -3411,9 +3411,13 @@ function getCleanExportCanvas() {
 
 const PAYME_MEATBALL_URL = 'https://payme.hsbc/2c643b4dba994864af1d7eb6d42c0237';
 let meatballTipTimerId = null;
+let pendingTipOnReturn = false;
+let meatballReturnBound = false;
+let previewImgTipBound = false;
 
 function openMeatballTipModal() {
     clearTimeout(meatballTipTimerId);
+    pendingTipOnReturn = false;
     const m = document.getElementById('meatballTipModal');
     if (!m) return;
     m.classList.remove('hidden');
@@ -3422,17 +3426,38 @@ function openMeatballTipModal() {
 
 function closeMeatballTipModal() {
     clearTimeout(meatballTipTimerId);
+    pendingTipOnReturn = false;
     const m = document.getElementById('meatballTipModal');
     if (!m) return;
     m.classList.add('hidden');
     m.classList.remove('flex');
 }
 
-function scheduleMeatballTipModal(delayMs = 680) {
+function scheduleMeatballTipModal(delayMs = 620) {
     clearTimeout(meatballTipTimerId);
     meatballTipTimerId = setTimeout(() => {
         openMeatballTipModal();
     }, delayMs);
+}
+
+function setupMeatballReturnListeners() {
+    if (meatballReturnBound || typeof window === 'undefined') return;
+    meatballReturnBound = true;
+    const flushPendingTip = () => {
+        if (!pendingTipOnReturn) return;
+        scheduleMeatballTipModal(260);
+    };
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') flushPendingTip();
+    });
+    window.addEventListener('focus', flushPendingTip);
+    window.addEventListener('pageshow', flushPendingTip);
+}
+
+function armMeatballTipAfterAction(delayMs = 620) {
+    setupMeatballReturnListeners();
+    pendingTipOnReturn = true;
+    scheduleMeatballTipModal(delayMs);
 }
 
 function onPayMeTipClick() {
@@ -3452,11 +3477,17 @@ function downloadFinalPNG() {
             a.style.display = 'none';
             a.href = url;
             a.download = filename;
+            // Open in new tab if iOS Safari user taps "檢視" (View), keeping Shaku-cam + PayMe modal intact!
+            a.target = '_blank';
+            a.rel = 'noopener';
             document.body.appendChild(a);
             a.click();
-            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 8000);
+            setTimeout(() => {
+                if (a.parentNode) document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 60000);
             showToast('已下載靚相！iPhone 用戶亦可用「預覽原圖」長按存！', '⬇️');
-            scheduleMeatballTipModal(680);
+            armMeatballTipAfterAction(620);
         }, 'image/png');
     } catch (e) {
         openSavePreviewModal();
@@ -3465,8 +3496,29 @@ function downloadFinalPNG() {
 
 function openSavePreviewModal() {
     if (typeof deselectEditorSticker === 'function') deselectEditorSticker();
+    setupMeatballReturnListeners();
     const clean = getCleanExportCanvas();
-    document.getElementById('savePreviewImg').src = clean.toDataURL('image/png');
+    const imgEl = document.getElementById('savePreviewImg');
+    imgEl.src = clean.toDataURL('image/png');
+
+    // Also pop PayMe modal after user long-presses / right-clicks preview image to save or view!
+    if (!previewImgTipBound && imgEl) {
+        previewImgTipBound = true;
+        let lpTimer = null;
+        imgEl.addEventListener('contextmenu', () => {
+            armMeatballTipAfterAction(1200);
+        });
+        imgEl.addEventListener('touchstart', () => {
+            clearTimeout(lpTimer);
+            lpTimer = setTimeout(() => {
+                armMeatballTipAfterAction(1200);
+            }, 420);
+        }, { passive: true });
+        ['touchend', 'touchcancel', 'touchmove'].forEach(ev => {
+            imgEl.addEventListener(ev, () => clearTimeout(lpTimer), { passive: true });
+        });
+    }
+
     latestExportBlob = null;
     try {
         clean.toBlob(blob => { latestExportBlob = blob; }, 'image/png');
@@ -3478,6 +3530,7 @@ function openSavePreviewModal() {
 
 async function shareToInstagram() {
     const filename = `Shaku-Story-9x16-${Date.now()}.png`;
+    setupMeatballReturnListeners();
     try {
         let blob = latestExportBlob;
         if (!blob) {
@@ -3491,13 +3544,18 @@ async function shareToInstagram() {
                 text: '喺 鯊魚影相館 Shaku-cam 影嘅 9:16 靚相！'
             };
             if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                pendingTipOnReturn = true;
                 await navigator.share(shareData);
-                scheduleMeatballTipModal(520);
+                scheduleMeatballTipModal(420);
                 return;
             }
         }
     } catch (e) {
-        if (e && e.name === 'AbortError') return;
+        // Even if user saved via iOS Share Sheet and dismissed (AbortError), show the optional PayMe tip modal
+        if (e && e.name === 'AbortError') {
+            scheduleMeatballTipModal(420);
+            return;
+        }
     }
     downloadFinalPNG();
     showToast('已下載 9:16 靚相！打開 IG Story 直接揀相就 Po 得！', '📸');
@@ -3515,6 +3573,7 @@ function copyFinalImageToClipboard() {
             if (navigator.clipboard && window.ClipboardItem && blob) {
                 await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
                 showToast('靚相已複製到剪貼簿！', '📋');
+                armMeatballTipAfterAction(500);
             } else {
                 openSavePreviewModal();
             }
