@@ -163,14 +163,14 @@ const STICKER_CATALOG = [
     { id: 'xmas_ho_shark', name: 'HOHO 鯊', nameEn: 'HO! HO! Shaku', emoji: '🎀', animated: true },
     { id: 'cocoa_shark', name: '熱可可鯊', nameEn: 'Cocoa Shaku', emoji: '☕', animated: false },
     { id: 'bubbles', name: '深海泡泡', nameEn: 'Bubbles', emoji: '🫧' },
-    { id: 'frakta_bag', name: '藍色購物袋', nameEn: 'FRAKTA Bag', emoji: '🛍️' },
+    { id: 'frakta_bag', name: '藍色購物袋', nameEn: 'FRAKTA Tote', emoji: '🛍️', animated: true },
     { id: 'meatballs', name: '瑞典肉丸', nameEn: 'Meatballs', emoji: '🧆' },
-    { id: 'shark_stamp', name: '鯊魚認證', nameEn: 'Certified', emoji: '✅' },
+    { id: 'shark_stamp', name: '鯊魚認證', nameEn: 'Shaku Seal', emoji: '✅', animated: true },
     { id: 'pink_heart', name: '粉紅心心', nameEn: 'Pink Heart', emoji: '💖' },
-    { id: 'price_bolt', name: '價錢閃電', nameEn: 'Bolt', emoji: '⚡' },
-    { id: 'cute_crown', name: '可愛皇冠', nameEn: 'Crown', emoji: '👑' },
-    { id: 'washi_tape', name: '北歐膠紙', nameEn: 'Washi Tape', emoji: '🩹' },
-    { id: 'sparkles', name: '閃亮星星', nameEn: 'Sparkles', emoji: '✨', animated: true }
+    { id: 'price_bolt', name: 'Y2K 閃電', nameEn: 'Cyber Bolt', emoji: '⚡', animated: true },
+    { id: 'cute_crown', name: '公主皇冠', nameEn: 'Y2K Tiara', emoji: '👑', animated: true },
+    { id: 'washi_tape', name: '手寫膠紙', nameEn: 'Hand Tape', emoji: '🩹', animated: true },
+    { id: 'sparkles', name: '閃亮星芒', nameEn: 'Y2K Stars', emoji: '✨', animated: true }
 ];
 
 const HEADGEAR_STYLES = [
