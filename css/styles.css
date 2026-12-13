@@ -12,18 +12,19 @@ html, body {
     overflow-x: clip;
 }
 
-/* Y2K IKEA Blue Purikura Landing Backdrop (grid-free dreamy gradient) */
+/* Y2K IKEA Blue Purikura Landing Backdrop (luminous sky glow + bokeh + halftone) */
 .y2k-ikea-bg {
     position: relative;
     background:
-        radial-gradient(circle at 18% 18%, rgba(255, 119, 183, 0.24) 0%, transparent 42%),
-        radial-gradient(circle at 82% 24%, rgba(255, 219, 0, 0.20) 0%, transparent 38%),
-        radial-gradient(circle at 50% 78%, rgba(96, 165, 250, 0.28) 0%, transparent 48%),
-        linear-gradient(170deg, #004E92 0%, #0066BE 48%, #004485 100%);
+        radial-gradient(circle at 50% 24%, rgba(96, 185, 255, 0.36) 0%, transparent 46%),
+        radial-gradient(circle at 14% 18%, rgba(56, 189, 248, 0.24) 0%, transparent 40%),
+        radial-gradient(circle at 86% 20%, rgba(255, 148, 206, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 50% 80%, rgba(59, 130, 246, 0.28) 0%, transparent 52%),
+        linear-gradient(175deg, #0054A6 0%, #006BD1 44%, #004A94 100%);
     overflow-x: clip;
 }
 .y2k-halftone {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.5px, transparent 1.5px);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2px);
     background-size: 11px 11px;
     mask-image: radial-gradient(circle at center, black 0%, transparent 72%);
     -webkit-mask-image: radial-gradient(circle at center, black 0%, transparent 72%);
@@ -31,13 +32,32 @@ html, body {
 .y2k-swash-title {
     font-family: 'Berkshire Swash', cursive;
     color: #FFFFFF;
-    text-shadow:
-        0 3px 0 #FF4D9D,
-        -2px -2px 0 #FF4D9D,
-        2px -2px 0 #FF4D9D,
-        -2px 2px 0 #FF4D9D,
-        2px 2px 0 #FF4D9D,
-        0 0 22px rgba(255, 219, 0, 0.78);
+    -webkit-text-stroke: 7px #F04B96;
+    paint-order: stroke fill;
+    filter:
+        drop-shadow(0 0 2.5px #FFE853)
+        drop-shadow(0 0 6px rgba(255, 226, 74, 0.95))
+        drop-shadow(0 4px 10px rgba(0, 32, 74, 0.35));
+}
+.y2k-headline-stroke {
+    color: #FFFFFF;
+    -webkit-text-stroke: 4px #E84A93;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 2px 6px rgba(0, 32, 74, 0.32));
+}
+@keyframes y2kCharmFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-6px) scale(1.06); }
+}
+.y2k-charm-float {
+    animation: y2kCharmFloat 3.2s ease-in-out infinite;
+}
+@keyframes y2kTwinkle {
+    0%, 100% { opacity: 0.78; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.14); }
+}
+.y2k-twinkle {
+    animation: y2kTwinkle 2.2s ease-in-out infinite;
 }
 .y2k-pink-pill {
     background: linear-gradient(180deg, #FF79B7 0%, #FF3D94 100%);
