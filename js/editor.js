@@ -963,8 +963,8 @@ function drawThemePhotoSlot(ctx, tmp, slot, themeId, isKoreanFourCut) {
         ctx.fillStyle = '#EF4444';
         ctx.beginPath(); ctx.arc(hx, hy + 2, 4, 0, Math.PI * 2); ctx.fill();
     } else {
-        // IKEA_TAG: Crisp authentic Korean Life4Cut rectangular window with micro white border
-        const r = isKoreanFourCut ? 4 : 14;
+        // IKEA_TAG: Crisp authentic Korean Life4Cut rectangular window with micro white border + subtle viewfinder ticks
+        const r = isKoreanFourCut ? 6 : 14;
         ctx.save();
         ctx.beginPath();
         ctx.roundRect(slot.x, slot.y, slot.w, slot.h, r);
@@ -972,11 +972,22 @@ function drawThemePhotoSlot(ctx, tmp, slot, themeId, isKoreanFourCut) {
         ctx.drawImage(tmp, slot.x, slot.y, slot.w, slot.h);
         ctx.restore();
 
-        ctx.strokeStyle = isKoreanFourCut ? 'rgba(255, 255, 255, 0.85)' : 'rgba(0, 88, 163, 0.12)';
+        ctx.strokeStyle = isKoreanFourCut ? 'rgba(255, 255, 255, 0.90)' : 'rgba(0, 88, 163, 0.12)';
         ctx.lineWidth = isKoreanFourCut ? 3 : 2;
         ctx.beginPath();
         ctx.roundRect(slot.x, slot.y, slot.w, slot.h, r);
         ctx.stroke();
+
+        if (isKoreanFourCut) {
+            // Subtle IKEA-yellow micro viewfinder corner brackets inside frame
+            const tk = 14, padT = 10;
+            ctx.strokeStyle = 'rgba(255, 219, 0, 0.72)';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(slot.x + padT, slot.y + padT + tk); ctx.lineTo(slot.x + padT, slot.y + padT); ctx.lineTo(slot.x + padT + tk, slot.y + padT);
+            ctx.moveTo(slot.x + slot.w - padT - tk, slot.y + slot.h - padT); ctx.lineTo(slot.x + slot.w - padT, slot.y + slot.h - padT); ctx.lineTo(slot.x + slot.w - padT, slot.y + slot.h - padT - tk);
+            ctx.stroke();
+        }
     }
     ctx.restore();
 }
@@ -1211,11 +1222,29 @@ function getThemePreviewDataURL(themeId, isSingleMode = (typeof appMode !== 'und
         ctx.arc(cx + cw - 99, cy + ch - 122, 30, 0, Math.PI * 2);
         ctx.fill();
 
-        // Mini bottom-center pill indicator
-        ctx.fillStyle = themeId === 'christmas_xmas' ? '#DC2626' : '#FFDB00';
+        // Mini tape / bow accents on strip corners so thumbnail mirrors real 4-cut poster!
+        drawFourCutCardEdgeAccents(ctx, cx, cy, cw, ch, themeId);
+
+        // Mini theme-matched bottom-center pill indicator
+        const miniPillColors = {
+            ikea_tag: '#FFDB00',
+            nordic_white: '#FFFFFF',
+            sakura_pink: '#FF5FA2',
+            deep_sea: '#E0F2FE',
+            vintage_black: '#27272A',
+            christmas_xmas: '#DC2626',
+            mustard_pop: '#0058A3',
+            kraft_botanical: '#4E5340'
+        };
+        ctx.fillStyle = miniPillColors[themeId] || '#FFDB00';
         ctx.beginPath();
-        ctx.roundRect(310, 1810, 460, 56, 28);
+        ctx.roundRect(280, 1810, 520, 56, 28);
         ctx.fill();
+        if (themeId === 'vintage_black' || themeId === 'christmas_xmas') {
+            ctx.strokeStyle = '#FACC15';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+        }
     }
 
     ctx.restore();
@@ -1681,119 +1710,415 @@ function drawSparkleStar(ctx, cx, cy, r, fill, stroke = null) {
     ctx.restore();
 }
 
+// ==========================================
+// IG-TRENDY EDITORIAL & AESTHETIC DECOR HELPERS
+// ==========================================
+function drawCoquetteLaceBorder(ctx, x, y, w, h, color = 'rgba(255, 255, 255, 0.85)', strokeCol = 'rgba(244, 114, 182, 0.28)') {
+    ctx.save();
+    const r = 18;
+    ctx.strokeStyle = strokeCol;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2;
+    // Top & bottom delicate scallops
+    for (let sx = x + r; sx <= x + w - r; sx += r * 2) {
+        ctx.beginPath(); ctx.arc(sx, y, r, 0, Math.PI, false); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sx, y + h, r, Math.PI, Math.PI * 2, false); ctx.fill(); ctx.stroke();
+    }
+    // Left & right delicate scallops
+    for (let sy = y + r; sy <= y + h - r; sy += r * 2) {
+        ctx.beginPath(); ctx.arc(x, sy, r, -Math.PI / 2, Math.PI / 2, false); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x + w, sy, r, Math.PI / 2, Math.PI * 1.5, false); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawSatinRibbonBow(ctx, cx, cy, scale = 1.0, fill = '#FF7EB6', stroke = '#FFFFFF') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // Flowing satin ribbon tails
+    ctx.strokeStyle = fill;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(-4, 6);
+    ctx.bezierCurveTo(-18, 34, -38, 48, -28, 78);
+    ctx.moveTo(4, 6);
+    ctx.bezierCurveTo(18, 34, 40, 46, 30, 80);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, 8);
+    ctx.bezierCurveTo(-17, 34, -35, 48, -26, 75);
+    ctx.moveTo(4, 8);
+    ctx.bezierCurveTo(17, 34, 37, 46, 28, 77);
+    ctx.stroke();
+
+    // Plump double bow loops
+    drawCuteBow(ctx, 0, 0, 56, fill, stroke);
+    ctx.restore();
+}
+
+function drawSakuraPetalDrift(ctx, W, H) {
+    const petals = [
+        [105, 290, 22, 0.45, 0.72], [175, 520, 16, -0.65, 0.58], [92, 860, 20, 0.85, 0.65],
+        [168, 1280, 18, -0.35, 0.60], [112, 1640, 22, 0.55, 0.70],
+        [W - 110, 310, 20, -0.5, 0.70], [W - 172, 660, 17, 0.7, 0.55], [W - 96, 1020, 22, -0.4, 0.68],
+        [W - 165, 1410, 18, 0.6, 0.58], [W - 106, 1690, 20, -0.75, 0.66]
+    ];
+    petals.forEach(([px, py, sz, rot, alpha]) => {
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(rot);
+        ctx.globalAlpha = alpha;
+        const g = ctx.createRadialGradient(0, -sz * 0.2, 2, 0, 0, sz);
+        g.addColorStop(0, '#FFF1F5');
+        g.addColorStop(0.6, '#FBCFE8');
+        g.addColorStop(1, '#F472B6');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(0, -sz * 0.7);
+        ctx.bezierCurveTo(sz * 0.65, -sz * 0.5, sz * 0.55, sz * 0.45, 0, sz * 0.72);
+        ctx.bezierCurveTo(-sz * 0.55, sz * 0.45, -sz * 0.65, -sz * 0.5, 0, -sz * 0.7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    });
+}
+
+function drawIridescentBubble(ctx, cx, cy, r) {
+    ctx.save();
+    const rg = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.08, cx, cy, r);
+    rg.addColorStop(0, 'rgba(255, 255, 255, 0.62)');
+    rg.addColorStop(0.52, 'rgba(186, 230, 253, 0.16)');
+    rg.addColorStop(0.82, 'rgba(216, 180, 254, 0.34)');
+    rg.addColorStop(0.95, 'rgba(103, 232, 249, 0.55)');
+    rg.addColorStop(1, 'rgba(255, 255, 255, 0.78)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = Math.max(1.5, r * 0.045);
+    ctx.stroke();
+
+    // Glossy window reflection arc
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.ellipse(cx - r * 0.34, cy - r * 0.36, r * 0.24, r * 0.12, -0.68, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.beginPath();
+    ctx.arc(cx + r * 0.32, cy + r * 0.36, r * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawCheckeredStrip(ctx, x, y, w, h, cell = 18, colA = '#0058A3', colB = '#FFDB00', rot = 0) {
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -h / 2, w, h, 4);
+    ctx.clip();
+    const cols = Math.ceil(w / cell) + 1;
+    const rows = Math.ceil(h / cell) + 1;
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? colA : colB;
+            ctx.fillRect(-w / 2 + c * cell, -h / 2 + r * cell, cell, cell);
+        }
+    }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-w / 2, -h / 2, w, h);
+    ctx.restore();
+}
+
+function drawNotebookSpiralRings(ctx, x, yStart, yEnd, step = 66) {
+    ctx.save();
+    for (let ry = yStart; ry <= yEnd; ry += step) {
+        // Punch hole
+        ctx.fillStyle = 'rgba(0, 88, 163, 0.22)';
+        ctx.beginPath();
+        ctx.arc(x + 26, ry, 10, 0, Math.PI * 2);
+        ctx.fill();
+        // Metallic wire ring
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x - 10, ry - 4);
+        ctx.bezierCurveTo(x + 6, ry - 14, x + 26, ry - 12, x + 26, ry);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x - 6, ry - 6);
+        ctx.bezierCurveTo(x + 6, ry - 13, x + 20, ry - 11, x + 23, ry - 3);
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawWashiTapePiece(ctx, cx, cy, w, h, rot = -0.35, fill = 'rgba(255, 219, 0, 0.78)', label = '') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, -h / 2);
+    ctx.lineTo(w / 2, -h / 2);
+    ctx.lineTo(w / 2 - 5, -h / 6);
+    ctx.lineTo(w / 2, h / 6);
+    ctx.lineTo(w / 2 - 4, h / 2);
+    ctx.lineTo(-w / 2 + 4, h / 2);
+    ctx.lineTo(-w / 2, h / 6);
+    ctx.lineTo(-w / 2 + 5, -h / 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (label) {
+        ctx.fillStyle = 'rgba(0, 88, 163, 0.78)';
+        ctx.font = '900 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 0, 5);
+    }
+    ctx.restore();
+}
+
+function drawVintagePostageStamp(ctx, cx, cy, w = 136, h = 164, rot = -0.10) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    // Paper drop shadow
+    ctx.shadowColor = 'rgba(55, 48, 36, 0.22)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = '#FAF5EC';
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.shadowColor = 'transparent';
+
+    // Stamp perforation border illusion
+    ctx.strokeStyle = '#C4A882';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([4, 6]);
+    ctx.strokeRect(-w / 2 + 2, -h / 2 + 2, w - 4, h - 4);
+    ctx.setLineDash([]);
+
+    // Inner artwork frame
+    ctx.fillStyle = '#4E5340';
+    ctx.fillRect(-w / 2 + 12, -h / 2 + 14, w - 24, h - 46);
+
+    ctx.fillStyle = '#E7D5B8';
+    ctx.font = '900 11px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('AIR MAIL · HK', 0, -h / 2 + 32);
+
+    if (typeof drawPressedBlueFlower === 'function') {
+        drawPressedBlueFlower(ctx, 0, -4, 52, 0.2);
+    }
+
+    ctx.fillStyle = '#4E5340';
+    ctx.font = '900 13px Georgia, serif';
+    ctx.fillText('SHAKU  149¢', 0, h / 2 - 11);
+
+    // Wavy postmark cancellation lines across bottom-right corner
+    ctx.strokeStyle = 'rgba(78, 83, 64, 0.45)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        const yy = h * 0.14 + i * 11;
+        ctx.moveTo(w * 0.08, yy);
+        ctx.quadraticCurveTo(w * 0.30, yy - 6, w * 0.52, yy);
+        ctx.quadraticCurveTo(w * 0.68, yy + 6, w * 0.84, yy);
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawFilmLightLeak(ctx, W, H) {
+    // Authentic Kodak Portra 400 subtle warm amber-coral darkroom edge light leak
+    ctx.save();
+    const g1 = ctx.createRadialGradient(W * 0.04, H * 0.26, 20, W * 0.04, H * 0.26, 420);
+    g1.addColorStop(0, 'rgba(251, 146, 60, 0.26)');
+    g1.addColorStop(0.5, 'rgba(244, 63, 94, 0.12)');
+    g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(W * 0.96, H * 0.74, 20, W * 0.96, H * 0.74, 460);
+    g2.addColorStop(0, 'rgba(250, 204, 21, 0.20)');
+    g2.addColorStop(0.55, 'rgba(217, 119, 6, 0.09)');
+    g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    // Crisp editorial Vogue registration crosshairs (+) & hairlines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 1.6;
+    [[64, 64], [W - 64, 64], [64, H - 64], [W - 64, H - 64]].forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, cy); ctx.lineTo(cx + 14, cy);
+        ctx.moveTo(cx, cy - 14); ctx.lineTo(cx, cy + 14);
+        ctx.stroke();
+    });
+    ctx.restore();
+}
+
+function drawDigicamHud(ctx, W, H) {
+    ctx.save();
+    // Retro Y2K Digicam viewfinder brackets & REC indicator in top corners
+    ctx.strokeStyle = '#0058A3';
+    ctx.lineWidth = 4;
+    const m = 34, len = 34;
+    // Top-left bracket
+    ctx.beginPath(); ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m); ctx.stroke();
+    // Top-right bracket
+    ctx.beginPath(); ctx.moveTo(W - m - len, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + len); ctx.stroke();
+    // Bottom-left bracket
+    ctx.beginPath(); ctx.moveTo(m, H - m - len); ctx.lineTo(m, H - m); ctx.lineTo(m + len, H - m); ctx.stroke();
+    // Bottom-right bracket
+    ctx.beginPath(); ctx.moveTo(W - m - len, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - len); ctx.stroke();
+
+    // REC dot + timer top-left
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath(); ctx.arc(72, 68, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0058A3';
+    ctx.font = '900 20px Inter, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('REC  00:04', 88, 75);
+
+    // Battery icon top-right
+    ctx.strokeStyle = '#0058A3';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(W - 116, 56, 44, 22);
+    ctx.fillStyle = '#0058A3';
+    ctx.fillRect(W - 72, 62, 6, 10);
+    ctx.fillStyle = '#16A34A';
+    ctx.fillRect(W - 111, 61, 34, 12);
+    ctx.restore();
+}
+
+function drawChristmasBokehGlow(ctx, W, H) {
+    const bokeh = [
+        [130, 420, 46, 'rgba(254, 240, 138, 0.16)'],
+        [88, 740, 32, 'rgba(255, 255, 255, 0.13)'],
+        [182, 1080, 54, 'rgba(250, 204, 21, 0.14)'],
+        [94, 1400, 36, 'rgba(254, 240, 138, 0.16)'],
+        [W - 112, 340, 42, 'rgba(254, 240, 138, 0.16)'],
+        [W - 168, 780, 52, 'rgba(255, 255, 255, 0.12)'],
+        [W - 92, 1180, 38, 'rgba(250, 204, 21, 0.15)'],
+        [W - 150, 1620, 48, 'rgba(254, 240, 138, 0.14)']
+    ];
+    bokeh.forEach(([bx, by, br, col]) => {
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.20)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+    });
+}
+
 function drawStoryOuterWallpaper(ctx, W, H, themeId) {
-    // Silky, dot-free Y2K Purikura x Nordic editorial mesh backdrop
+    // 8 BESPOKE IG-TRENDY 9:16 STORY WALLPAPERS (Zero generic dots!)
     const g = ctx.createLinearGradient(0, 0, W * 0.85, H);
     let orbs = [];
-    let ribbonColor = 'rgba(255, 255, 255, 0.14)';
-    let borderStroke = 'rgba(255, 255, 255, 0.24)';
-    let starA = '#FFDB00', starB = '#FF8EC7';
 
     if (themeId === 'ikea_tag') {
-        // Soft Nordic Sky-Cream pastel poster so the IKEA Royal Blue Korean 4-cut strip pops with maximum contrast!
-        g.addColorStop(0, '#E3F0FF');
-        g.addColorStop(0.52, '#F4F9FF');
-        g.addColorStop(1, '#FFF9DE');
+        // Seoul Seongsu-dong Pop-Up: Crisp Nordic Sky-Cream Aurora + Architectural Watermark + Checkered Tape!
+        g.addColorStop(0, '#DBEAFE');
+        g.addColorStop(0.46, '#F5F9FF');
+        g.addColorStop(1, '#FEF9C3');
         orbs = [
-            { x: W * 0.86, y: H * 0.14, r: 460, c0: 'rgba(255, 219, 0, 0.30)', c1: 'rgba(255, 219, 0, 0)' },
-            { x: W * 0.14, y: H * 0.28, r: 440, c0: 'rgba(56, 152, 255, 0.18)', c1: 'rgba(56, 152, 255, 0)' },
-            { x: W * 0.84, y: H * 0.84, r: 480, c0: 'rgba(255, 162, 210, 0.24)', c1: 'rgba(255, 162, 210, 0)' }
+            { x: W * 0.88, y: H * 0.12, r: 460, c0: 'rgba(255, 219, 0, 0.34)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.12, y: H * 0.30, r: 440, c0: 'rgba(56, 152, 255, 0.22)', c1: 'rgba(56, 152, 255, 0)' },
+            { x: W * 0.84, y: H * 0.86, r: 480, c0: 'rgba(255, 138, 198, 0.24)', c1: 'rgba(255, 138, 198, 0)' }
         ];
-        ribbonColor = 'rgba(0, 88, 163, 0.10)';
-        borderStroke = 'rgba(0, 88, 163, 0.18)';
-        starA = '#0058A3'; starB = '#FF4D9D';
     } else if (themeId === 'nordic_white') {
-        // Signature Dreamy IKEA Blue outer poster paired with Haru Film crisp white strip!
-        g.addColorStop(0, '#00488F');
-        g.addColorStop(0.48, '#0B69C7');
-        g.addColorStop(1, '#003770');
+        // Haru Film / Korean Aesthetic Desk Diary: Soft Periwinkle-Sky & Butter-Cream Grid Spread!
+        g.addColorStop(0, '#C7E0FF');
+        g.addColorStop(0.48, '#EAF4FF');
+        g.addColorStop(1, '#FFF8EB');
         orbs = [
-            { x: W * 0.88, y: H * 0.14, r: 460, c0: 'rgba(255, 219, 0, 0.28)', c1: 'rgba(255, 219, 0, 0)' },
-            { x: W * 0.12, y: H * 0.26, r: 420, c0: 'rgba(255, 130, 198, 0.24)', c1: 'rgba(255, 130, 198, 0)' },
-            { x: W * 0.82, y: H * 0.84, r: 520, c0: 'rgba(96, 185, 255, 0.28)', c1: 'rgba(96, 185, 255, 0)' }
+            { x: W * 0.86, y: H * 0.14, r: 440, c0: 'rgba(255, 219, 0, 0.22)', c1: 'rgba(255, 219, 0, 0)' },
+            { x: W * 0.18, y: H * 0.78, r: 460, c0: 'rgba(147, 197, 253, 0.34)', c1: 'rgba(147, 197, 253, 0)' }
         ];
-        ribbonColor = 'rgba(255, 255, 255, 0.14)';
-        borderStroke = 'rgba(255, 255, 255, 0.24)';
-        starA = '#FFDB00'; starB = '#FF8EC7';
     } else if (themeId === 'deep_sea') {
-        g.addColorStop(0, '#D8F1FF');
-        g.addColorStop(0.5, '#EBF8FF');
-        g.addColorStop(1, '#E0E7FF');
+        // Dreamy Y2K Frutiger Aero / Pastel Aurora Clouds
+        g.addColorStop(0, '#BAE6FD');
+        g.addColorStop(0.36, '#E0F2FE');
+        g.addColorStop(0.72, '#EDE9FE');
+        g.addColorStop(1, '#CCFBF1');
         orbs = [
-            { x: W * 0.84, y: H * 0.18, r: 480, c0: 'rgba(56, 189, 248, 0.28)', c1: 'rgba(56, 189, 248, 0)' },
-            { x: W * 0.18, y: H * 0.72, r: 460, c0: 'rgba(99, 102, 241, 0.18)', c1: 'rgba(99, 102, 241, 0)' }
+            { x: W * 0.84, y: H * 0.16, r: 500, c0: 'rgba(56, 189, 248, 0.34)', c1: 'rgba(56, 189, 248, 0)' },
+            { x: W * 0.16, y: H * 0.54, r: 480, c0: 'rgba(192, 132, 252, 0.26)', c1: 'rgba(192, 132, 252, 0)' },
+            { x: W * 0.78, y: H * 0.86, r: 460, c0: 'rgba(45, 212, 191, 0.24)', c1: 'rgba(45, 212, 191, 0)' }
         ];
-        ribbonColor = 'rgba(3, 105, 161, 0.12)';
-        borderStroke = 'rgba(3, 105, 161, 0.20)';
-        starA = '#0284C7'; starB = '#FFDB00';
     } else if (themeId === 'sakura_pink') {
-        g.addColorStop(0, '#FFF5F9');
-        g.addColorStop(0.52, '#FFE6F2');
-        g.addColorStop(1, '#FFFBF0');
+        // Balletcore Coquette Strawberry-Milk Silk
+        g.addColorStop(0, '#FFF5F8');
+        g.addColorStop(0.48, '#FFE1EE');
+        g.addColorStop(1, '#FFF8F0');
         orbs = [
-            { x: W * 0.86, y: H * 0.14, r: 460, c0: 'rgba(255, 255, 255, 0.70)', c1: 'rgba(255, 255, 255, 0)' },
-            { x: W * 0.15, y: H * 0.68, r: 460, c0: 'rgba(255, 219, 0, 0.20)', c1: 'rgba(255, 219, 0, 0)' },
-            { x: W * 0.80, y: H * 0.86, r: 440, c0: 'rgba(244, 114, 182, 0.26)', c1: 'rgba(244, 114, 182, 0)' }
+            { x: W * 0.50, y: H * 0.24, r: 560, c0: 'rgba(255, 255, 255, 0.78)', c1: 'rgba(255, 255, 255, 0)' },
+            { x: W * 0.14, y: H * 0.72, r: 460, c0: 'rgba(244, 114, 182, 0.24)', c1: 'rgba(244, 114, 182, 0)' },
+            { x: W * 0.86, y: H * 0.84, r: 440, c0: 'rgba(253, 186, 116, 0.20)', c1: 'rgba(253, 186, 116, 0)' }
         ];
-        ribbonColor = 'rgba(219, 39, 119, 0.10)';
-        borderStroke = 'rgba(219, 39, 119, 0.18)';
-        starA = '#EC4899'; starB = '#FFDB00';
     } else if (themeId === 'christmas_xmas') {
-        // Rich Festive Velvet Crimson-Red & Champagne-Gold Christmas Backdrop (makes Pine Green 4-cut strip pop!)
-        g.addColorStop(0, '#B91C1C');
-        g.addColorStop(0.48, '#991B1B');
-        g.addColorStop(1, '#630E18');
+        // Cozy Seoul Winter Velvet Crimson & Warm Candlelight Gold
+        g.addColorStop(0, '#991B1B');
+        g.addColorStop(0.50, '#7F1D1D');
+        g.addColorStop(1, '#450A0A');
         orbs = [
-            { x: W * 0.50, y: H * 0.46, r: 640, c0: 'rgba(250, 204, 21, 0.24)', c1: 'rgba(250, 204, 21, 0)' },
+            { x: W * 0.50, y: H * 0.44, r: 660, c0: 'rgba(250, 204, 21, 0.26)', c1: 'rgba(250, 204, 21, 0)' },
             { x: W * 0.86, y: H * 0.16, r: 460, c0: 'rgba(254, 240, 138, 0.30)', c1: 'rgba(254, 240, 138, 0)' },
-            { x: W * 0.14, y: H * 0.24, r: 440, c0: 'rgba(34, 197, 94, 0.20)', c1: 'rgba(34, 197, 94, 0)' },
-            { x: W * 0.16, y: H * 0.84, r: 460, c0: 'rgba(250, 204, 21, 0.24)', c1: 'rgba(250, 204, 21, 0)' },
-            { x: W * 0.84, y: H * 0.86, r: 480, c0: 'rgba(22, 163, 74, 0.24)', c1: 'rgba(22, 163, 74, 0)' }
+            { x: W * 0.14, y: H * 0.84, r: 480, c0: 'rgba(22, 163, 74, 0.24)', c1: 'rgba(22, 163, 74, 0)' }
         ];
-        ribbonColor = 'rgba(254, 240, 138, 0.22)';
-        borderStroke = 'rgba(250, 204, 21, 0.48)';
-        starA = '#FFDB00'; starB = '#FFFFFF';
     } else if (themeId === 'mustard_pop') {
-        // Warm cheerful Y2K Butter-Cream & Amber-Glow Poster
-        g.addColorStop(0, '#FFFBEB');
-        g.addColorStop(0.55, '#FEF3C7');
-        g.addColorStop(1, '#FDE68A');
+        // Gen-Z Y2K Digicam Sunny Butter & Peach-Pop
+        g.addColorStop(0, '#FFF8D6');
+        g.addColorStop(0.52, '#FEF08A');
+        g.addColorStop(1, '#FDBA74');
         orbs = [
-            { x: W * 0.85, y: H * 0.16, r: 460, c0: 'rgba(245, 158, 11, 0.28)', c1: 'rgba(245, 158, 11, 0)' },
-            { x: W * 0.16, y: H * 0.78, r: 440, c0: 'rgba(0, 88, 163, 0.12)', c1: 'rgba(0, 88, 163, 0)' }
+            { x: W * 0.86, y: H * 0.14, r: 480, c0: 'rgba(245, 158, 11, 0.32)', c1: 'rgba(245, 158, 11, 0)' },
+            { x: W * 0.16, y: H * 0.80, r: 460, c0: 'rgba(56, 189, 248, 0.16)', c1: 'rgba(56, 189, 248, 0)' }
         ];
-        ribbonColor = 'rgba(217, 119, 6, 0.16)';
-        borderStroke = 'rgba(217, 119, 6, 0.28)';
-        starA = '#D97706'; starB = '#0058A3';
     } else if (themeId === 'kraft_botanical') {
-        // Warm Botanical Parchment & Sage-Moss Poster
-        g.addColorStop(0, '#F5F0E6');
-        g.addColorStop(0.55, '#E9E3D3');
-        g.addColorStop(1, '#DCE1D0');
+        // Kinfolk Café Linen & Pressed Botanical Journal
+        g.addColorStop(0, '#F4EDE2');
+        g.addColorStop(0.54, '#E8DDCC');
+        g.addColorStop(1, '#D8CBB6');
         orbs = [
-            { x: W * 0.82, y: H * 0.18, r: 440, c0: 'rgba(147, 197, 253, 0.24)', c1: 'rgba(147, 197, 253, 0)' },
-            { x: W * 0.18, y: H * 0.76, r: 440, c0: 'rgba(196, 154, 108, 0.24)', c1: 'rgba(196, 154, 108, 0)' }
+            { x: W * 0.82, y: H * 0.16, r: 460, c0: 'rgba(147, 197, 253, 0.22)', c1: 'rgba(147, 197, 253, 0)' },
+            { x: W * 0.18, y: H * 0.78, r: 460, c0: 'rgba(196, 154, 108, 0.26)', c1: 'rgba(196, 154, 108, 0)' }
         ];
-        ribbonColor = 'rgba(78, 83, 64, 0.14)';
-        borderStroke = 'rgba(78, 83, 64, 0.24)';
-        starA = '#4E5340'; starB = '#6366F1';
-    } else { // vintage_black (Warm Korean Photoism stone-cream outer poster)
-        g.addColorStop(0, '#F3F1EC');
-        g.addColorStop(0.52, '#E7E3DB');
-        g.addColorStop(1, '#DDD7CC');
+    } else { // vintage_black (High-Fashion Photoism Noir / Vogue Darkroom Contact Sheet!)
+        g.addColorStop(0, '#141419');
+        g.addColorStop(0.52, '#1C1B22');
+        g.addColorStop(1, '#0C0C0F');
         orbs = [
-            { x: W * 0.84, y: H * 0.16, r: 460, c0: 'rgba(255, 219, 0, 0.18)', c1: 'rgba(255, 219, 0, 0)' },
-            { x: W * 0.18, y: H * 0.78, r: 440, c0: 'rgba(180, 150, 120, 0.16)', c1: 'rgba(180, 150, 120, 0)' }
+            { x: W * 0.50, y: H * 0.45, r: 620, c0: 'rgba(255, 255, 255, 0.06)', c1: 'rgba(255, 255, 255, 0)' },
+            { x: W * 0.85, y: H * 0.14, r: 420, c0: 'rgba(250, 204, 21, 0.10)', c1: 'rgba(250, 204, 21, 0)' }
         ];
-        ribbonColor = 'rgba(24, 24, 27, 0.08)';
-        borderStroke = 'rgba(24, 24, 27, 0.16)';
-        starA = '#18181B'; starB = '#D97706';
     }
 
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    // Dreamy radial aura light orbs (zero dots!)
+    // Dreamy radial aura light orbs
     orbs.forEach(o => {
         const rg = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
         rg.addColorStop(0, o.c0);
@@ -1802,144 +2127,448 @@ function drawStoryOuterWallpaper(ctx, W, H, themeId) {
         ctx.fillRect(0, 0, W, H);
     });
 
-    // Silky sweeping editorial ribbon arcs
-    ctx.save();
-    ctx.strokeStyle = ribbonColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-60, H * 0.24);
-    ctx.bezierCurveTo(W * 0.35, H * 0.14, W * 0.68, H * 0.34, W + 60, H * 0.22);
-    ctx.stroke();
+    // THEME-BESPOKE ARCHITECTURAL & TEXTURAL OUTER LAYERS (each theme looks genuinely unique!)
+    if (themeId === 'ikea_tag') {
+        // Subtle giant translucent "SHAKU" editorial background watermark
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 88, 163, 0.045)';
+        ctx.font = '900 220px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SHAKU', W / 2, H * 0.34);
+        ctx.fillText('STUDIO', W / 2, H * 0.68);
+        ctx.restore();
 
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-60, H * 0.78);
-    ctx.bezierCurveTo(W * 0.32, H * 0.86, W * 0.72, H * 0.68, W + 60, H * 0.76);
-    ctx.stroke();
+        // Trendy Y2K IKEA Blue & Yellow checkered tape strips on diagonal corners
+        drawCheckeredStrip(ctx, -20, 62, 230, 36, 18, '#0058A3', '#FFDB00', -0.28);
+        drawCheckeredStrip(ctx, W - 210, H - 110, 230, 36, 18, '#0058A3', '#FFDB00', -0.28);
 
-    // Delicate inset editorial poster frame line
-    ctx.strokeStyle = borderStroke;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(26, 26, W - 52, H - 52, 34);
-    ctx.stroke();
-    ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 88, 163, 0.18)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(24, 24, W - 48, H - 48, 30); ctx.stroke();
+        ctx.restore();
 
-    // Thoughtful Y2K 4-point sparkles in corners (+ delicate Nordic snowflakes for Christmas!)
-    drawSparkleStar(ctx, 84, 96, 18, starA);
-    drawSparkleStar(ctx, 114, 126, 10, starB);
-    drawSparkleStar(ctx, W - 82, 104, 20, starB, 'rgba(255,255,255,0.65)');
-    drawSparkleStar(ctx, W - 116, 140, 11, starA);
-    drawSparkleStar(ctx, 88, H - 108, 16, starB);
-    drawSparkleStar(ctx, W - 84, H - 96, 14, starA);
+        drawSparkleStar(ctx, W - 82, 102, 22, '#FFDB00', '#0058A3');
+        drawSparkleStar(ctx, W - 118, 138, 12, '#FF4D9D');
+        drawSparkleStar(ctx, 84, H - 106, 18, '#0058A3');
+    } else if (themeId === 'nordic_white') {
+        // Crisp Korean Diary graph grid + spiral notebook rings on left margin!
+        drawGridPaperPattern(ctx, 0, 0, W, H, 46, 'rgba(0, 88, 163, 0.085)');
+        drawNotebookSpiralRings(ctx, 18, 90, H - 90, 74);
 
-    if (themeId === 'nordic_white') {
-        drawGridPaperPattern(ctx, 26, 26, W - 52, H - 52, 48, 'rgba(255, 255, 255, 0.10)');
-    }
-    if (themeId === 'sakura_pink') {
-        drawWatercolorBlossomSprig(ctx, 130, 145, 1.35, 0.25);
-        drawWatercolorBlossomSprig(ctx, W - 125, H - 155, 1.4, -2.8);
-    }
-    if (themeId === 'deep_sea') {
+        // Soft top-right corner pastel tape & cute sparkles
+        drawWashiTapePiece(ctx, W - 92, 68, 150, 34, 0.38, 'rgba(255, 219, 0, 0.72)', 'DAILY LOG');
+        drawSparkleStar(ctx, W - 82, H - 112, 18, '#0058A3');
+        drawSparkleStar(ctx, W - 118, H - 84, 11, '#FF8EC7');
+    } else if (themeId === 'sakura_pink') {
+        // Balletcore Coquette Scalloped Lace Border + Flowing Satin Bows + Drifting Sakura Petals!
+        drawCoquetteLaceBorder(ctx, 32, 32, W - 64, H - 64, 'rgba(255, 255, 255, 0.72)', 'rgba(244, 114, 182, 0.30)');
+        drawSakuraPetalDrift(ctx, W, H);
+        drawWatercolorBlossomSprig(ctx, 125, 132, 1.38, 0.25);
+        drawWatercolorBlossomSprig(ctx, W - 120, H - 140, 1.42, -2.75);
+        drawSatinRibbonBow(ctx, W - 102, 110, 0.92, '#FF7EB6', '#FFFFFF');
+        drawSatinRibbonBow(ctx, 106, H - 155, 0.85, '#F472B6', '#FFFFFF');
+    } else if (themeId === 'deep_sea') {
+        // Frutiger Aero Dreamy Clouds + Iridescent Rainbow Soap Bubbles + Chrome Stars!
         drawPastelCloudBackdrop(ctx, 0, 0, W, H);
-    }
-    if (themeId === 'kraft_botanical') {
-        drawPressedBlueFlower(ctx, 135, 175, 76, 0.25);
-        drawPressedBlueFlower(ctx, W - 135, H - 175, 80, -0.35);
-    }
-    if (themeId === 'mustard_pop') {
-        drawStartPixelBadge(ctx, 138, H - 165, 0.92);
-    }
-    if (themeId === 'christmas_xmas') {
-        // Festive Evergreen Corner Garlands, Top Fairy-Light Arch, Hanging Baubles & Floating Snowflakes!
-        drawChristmasPineBough(ctx, 22, 22, false, 1.08);
-        drawChristmasPineBough(ctx, W - 22, 22, true, 1.08);
+        drawIridescentBubble(ctx, 116, 220, 48);
+        drawIridescentBubble(ctx, 174, 286, 22);
+        drawIridescentBubble(ctx, W - 118, 360, 56);
+        drawIridescentBubble(ctx, 110, H - 340, 52);
+        drawIridescentBubble(ctx, W - 122, H - 240, 42);
+        drawIridescentBubble(ctx, W - 178, H - 196, 18);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(26, 26, W - 52, H - 52, 38); ctx.stroke();
+        ctx.restore();
+
+        drawDiamondGlitterCross(ctx, 88, 108, 22, '#FFFFFF');
+        drawDiamondGlitterCross(ctx, W - 88, 116, 26, '#FFFFFF');
+        drawDiamondGlitterCross(ctx, W - 94, H - 110, 20, '#38BDF8');
+    } else if (themeId === 'vintage_black') {
+        // Vogue / Photoism Noir Darkroom Light Leak + Registration Marks + Diamond Lens Flares!
+        drawFilmLightLeak(ctx, W, H);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(34, 34, W - 68, H - 68);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+        ctx.strokeRect(42, 42, W - 84, H - 84);
+        ctx.restore();
+
+        drawDiamondGlitterCross(ctx, 114, 152, 24, '#FFFFFF');
+        drawDiamondGlitterCross(ctx, W - 108, 170, 20, '#FACC15');
+        drawDiamondGlitterCross(ctx, 118, H - 154, 18, '#FFFFFF');
+        drawDiamondGlitterCross(ctx, W - 112, H - 142, 24, '#FFFFFF');
+    } else if (themeId === 'mustard_pop') {
+        // Gen-Z Y2K Digicam HUD + Checkered Corner Strips + Pop Doodles!
+        drawCheckeredStrip(ctx, W - 220, 86, 240, 32, 16, '#111827', '#FFFFFF', 0.24);
+        drawCheckeredStrip(ctx, -22, H - 122, 240, 32, 16, '#0058A3', '#FFFFFF', 0.24);
+        drawDigicamHud(ctx, W, H);
+        drawStartPixelBadge(ctx, 140, H - 186, 0.88);
+        drawSparkleStar(ctx, 112, 250, 20, '#FFFFFF', '#0058A3');
+        drawSparkleStar(ctx, W - 106, H - 230, 22, '#0058A3', '#FFFFFF');
+    } else if (themeId === 'kraft_botanical') {
+        // Kinfolk Café Linen Paper + Subtle Diagonal Kraft Corner Torn Accents + Pressed Blue Flowers + Vintage Airmail Stamp!
+        ctx.save();
+        ctx.strokeStyle = 'rgba(78, 83, 64, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(28, 28, W - 56, H - 56);
+        ctx.strokeStyle = 'rgba(196, 154, 108, 0.35)';
+        ctx.setLineDash([8, 8]);
+        ctx.strokeRect(40, 40, W - 80, H - 80);
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        drawVintagePostageStamp(ctx, W - 124, 152, 128, 156, 0.09);
+        drawPressedBlueFlower(ctx, 118, 168, 76, 0.25);
+        drawPressedBlueFlower(ctx, 166, 226, 42, -0.45);
+        drawPressedBlueFlower(ctx, W - 124, H - 172, 82, -0.35);
+        drawPressedBlueFlower(ctx, W - 184, H - 134, 44, 0.45);
+    } else if (themeId === 'christmas_xmas') {
+        // Cozy Seoul Winter Velvet: Bokeh Glow + Pine Boughs + Fairy-Light Arch + Baubles + Snowflakes + Gifts!
+        drawChristmasBokehGlow(ctx, W, H);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.48)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(24, 24, W - 48, H - 48, 32); ctx.stroke();
+        ctx.restore();
+
+        drawChristmasPineBough(ctx, 20, 20, false, 1.08);
+        drawChristmasPineBough(ctx, W - 20, 20, true, 1.08);
         drawChristmasFairyString(ctx, 110, 32, W - 110, 28, 15, 0.72);
-        drawChristmasOrnament(ctx, 116, 138, 26, '#FACC15', 52);
-        drawChristmasOrnament(ctx, W - 116, 146, 26, '#38BDF8', 58);
+        drawChristmasOrnament(ctx, 114, 140, 26, '#FACC15', 52);
+        drawChristmasOrnament(ctx, W - 114, 146, 26, '#38BDF8', 58);
 
         if (typeof drawSnowflakeCrystal === 'function') {
-            drawSnowflakeCrystal(ctx, 136, 300, 26, '#FFFFFF', 'rgba(254, 240, 138, 0.45)', 2.4);
-            drawSnowflakeCrystal(ctx, W - 134, 320, 24, '#FFFFFF', 'rgba(125, 211, 252, 0.45)', 2.2);
-            drawSnowflakeCrystal(ctx, 128, H - 300, 24, '#FFFFFF', 'rgba(254, 240, 138, 0.45)', 2.2);
-            drawSnowflakeCrystal(ctx, W - 124, H - 280, 28, '#FFFFFF', 'rgba(125, 211, 252, 0.45)', 2.4);
+            drawSnowflakeCrystal(ctx, 134, 305, 26, '#FFFFFF', 'rgba(254, 240, 138, 0.45)', 2.4);
+            drawSnowflakeCrystal(ctx, W - 132, 325, 24, '#FFFFFF', 'rgba(125, 211, 252, 0.45)', 2.2);
+            drawSnowflakeCrystal(ctx, 126, H - 305, 24, '#FFFFFF', 'rgba(254, 240, 138, 0.45)', 2.2);
+            drawSnowflakeCrystal(ctx, W - 122, H - 285, 28, '#FFFFFF', 'rgba(125, 211, 252, 0.45)', 2.4);
         }
-        // Bottom-corner pine sprigs & holiday presents flanking the bottom badge
-        drawChristmasGiftBox(ctx, 118, H - 116, 68, '#15803D', '#FACC15', -0.14);
-        drawChristmasGiftBox(ctx, W - 118, H - 116, 68, '#2563EB', '#FACC15', 0.14);
+        drawChristmasGiftBox(ctx, 116, H - 118, 68, '#15803D', '#FACC15', -0.14);
+        drawChristmasGiftBox(ctx, W - 116, H - 118, 68, '#2563EB', '#FACC15', 0.14);
     }
 }
 
 function drawBottomCenterPill(ctx, W, pillY, todayStr, themeId = 'ikea_tag') {
-    const pillW = 504, pillH = 52;
+    const pillW = 540, pillH = 54;
     const pillX = (W - pillW) / 2;
-    const isXmas = themeId === 'christmas_xmas';
+    const isEn = typeof uiLang !== 'undefined' && uiLang === 'en';
+
+    // Theme-cohesive palette for the bottom-center IG Story badge!
+    const styles = {
+        ikea_tag: { c0: '#FFDB00', c1: '#FFF3A1', c2: '#FFD1E8', stroke: 'rgba(255,255,255,0.9)', ink: '#0058A3', textZh: `🇸🇪 인생네컷 × IKEA 鯊魚四格 · ${todayStr}`, textEn: `🇸🇪 SHAKU 4-CUT × IKEA SHARK · ${todayStr}` },
+        nordic_white: { c0: '#FFFFFF', c1: '#EFF6FF', c2: '#FEF9C3', stroke: 'rgba(0,88,163,0.28)', ink: '#0058A3', textZh: `📓 SHAKU DAILY NOTE · 鯊魚手帳 · ${todayStr}`, textEn: `📓 SHAKU DAILY NOTE · 4-CUT · ${todayStr}` },
+        sakura_pink: { c0: '#FF5FA2', c1: '#FF85BC', c2: '#F472B6', stroke: '#FFFFFF', ink: '#FFFFFF', textZh: `🌸 SAKURA COQUETTE · 心心四格 · ${todayStr}`, textEn: `🌸 SAKURA COQUETTE · HEART 4-CUT · ${todayStr}` },
+        deep_sea: { c0: 'rgba(255,255,255,0.88)', c1: 'rgba(224,242,254,0.92)', c2: 'rgba(237,233,254,0.90)', stroke: '#FFFFFF', ink: '#0369A1', textZh: `☁️ OCEAN CLOUD · 雲海潛艇四格 · ${todayStr}`, textEn: `☁️ OCEAN CLOUD · DREAMY 4-CUT · ${todayStr}` },
+        vintage_black: { c0: '#18181B', c1: '#27272A', c2: '#18181B', stroke: 'rgba(250,204,21,0.72)', ink: '#FDE047', textZh: `✨ SHAKU NOIR · 35MM 雜誌四格 · ${todayStr}`, textEn: `✨ SHAKU NOIR · 35MM EDITORIAL · ${todayStr}` },
+        christmas_xmas: { c0: '#DC2626', c1: '#B91C1C', c2: '#15803D', stroke: '#FACC15', ink: '#FEF08A', textZh: `🎄 MERRY SHAKUMAS × IKEA 聖誕四格 · ${todayStr}`, textEn: `🎄 MERRY SHAKUMAS × IKEA XMAS · ${todayStr}` },
+        mustard_pop: { c0: '#0058A3', c1: '#0B6BC1', c2: '#0058A3', stroke: '#FFDB00', ink: '#FFDB00', textZh: `🕹️ SHAKU Y2K POP · DIGICAM 四格 · ${todayStr}`, textEn: `🕹️ SHAKU Y2K POP · DIGICAM 4-CUT · ${todayStr}` },
+        kraft_botanical: { c0: '#4E5340', c1: '#3F4336', c2: '#4E5340', stroke: '#DFC49D', ink: '#F5EFE6', textZh: `🪻 KRAFT JOURNAL · 牛皮花藝四格 · ${todayStr}`, textEn: `🪻 KRAFT JOURNAL · BOTANICAL 4-CUT · ${todayStr}` }
+    };
+    const st = styles[themeId] || styles.ikea_tag;
+
     ctx.save();
-    ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
-    ctx.shadowBlur = 16;
-    ctx.shadowOffsetY = 5;
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.20)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
     const pg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
-    if (isXmas) {
-        pg.addColorStop(0, '#DC2626');
-        pg.addColorStop(0.55, '#B91C1C');
-        pg.addColorStop(1, '#15803D');
-    } else {
-        pg.addColorStop(0, '#FFDB00');
-        pg.addColorStop(0.55, '#FFF3A1');
-        pg.addColorStop(1, '#FFD1E8');
-    }
+    pg.addColorStop(0, st.c0);
+    pg.addColorStop(0.55, st.c1);
+    pg.addColorStop(1, st.c2);
     ctx.fillStyle = pg;
     ctx.beginPath();
-    ctx.roundRect(pillX, pillY, pillW, pillH, 26);
+    ctx.roundRect(pillX, pillY, pillW, pillH, 27);
     ctx.fill();
     ctx.restore();
 
     ctx.save();
-    ctx.strokeStyle = isXmas ? '#FACC15' : 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = isXmas ? 2.5 : 2;
+    ctx.strokeStyle = st.stroke;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.roundRect(pillX, pillY, pillW, pillH, 26);
+    ctx.roundRect(pillX, pillY, pillW, pillH, 27);
     ctx.stroke();
-    ctx.fillStyle = isXmas ? '#FEF08A' : '#0058A3';
+    ctx.fillStyle = st.ink;
     ctx.textAlign = 'center';
-    ctx.font = '900 22px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
-    const isEn = typeof uiLang !== 'undefined' && uiLang === 'en';
-    const label = isXmas
-        ? (isEn ? `🎄 MERRY SHAKUMAS × IKEA XMAS · ${todayStr}` : `🎄 MERRY SHAKUMAS × IKEA 聖誕四格 · ${todayStr}`)
-        : (isEn ? `🇸🇪 SHAKU 4-CUT × IKEA SHARK · ${todayStr}` : `🇸🇪 인생네컷 × IKEA 鯊魚四格 · ${todayStr}`);
-    ctx.fillText(label, W / 2, pillY + 34);
+    ctx.font = '900 21px "Zen Maru Gothic", "Noto Sans TC", Inter, sans-serif';
+    ctx.fillText(isEn ? st.textEn : st.textZh, W / 2, pillY + 34);
+    ctx.restore();
+}
+
+function drawThemeTitleMasthead(ctx, W, baseY, themeId, is2x2 = false) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    const sz = is2x2 ? 84 : 68;
+
+    if (themeId === 'vintage_black') {
+        // High-fashion Vogue Editorial Serif Masthead
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `700 ${is2x2 ? 78 : 62}px Georgia, "Times New Roman", serif`;
+        ctx.fillText('S H A K U', W / 2, baseY - (is2x2 ? 12 : 4));
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.88)';
+        ctx.font = `800 ${is2x2 ? 17 : 14}px Inter, sans-serif`;
+        ctx.fillText('ISSUE NO. 04   ·   THE PHOTO BOOTH EDIT', W / 2, baseY + (is2x2 ? 20 : 18));
+    } else if (themeId === 'deep_sea') {
+        // Dreamy Y2K Frutiger Aero Spaced Chrome Header
+        ctx.fillStyle = 'rgba(3, 105, 161, 0.22)';
+        ctx.font = `900 ${is2x2 ? 64 : 52}px Inter, sans-serif`;
+        ctx.fillText('S H A K U   C L O U D', W / 2 + 3, baseY + 3);
+        ctx.fillStyle = '#0369A1';
+        ctx.fillText('S H A K U   C L O U D', W / 2, baseY);
+        if (is2x2) {
+            ctx.fillStyle = 'rgba(3, 105, 161, 0.72)';
+            ctx.font = '800 17px Inter, sans-serif';
+            ctx.fillText('☁️  D R E A M Y   A U R A   ·   4 - C U T  🫧', W / 2, baseY + 34);
+        }
+    } else if (themeId === 'mustard_pop') {
+        // Chunky 3D Y2K Offset Pop Typography
+        ctx.font = `900 ${is2x2 ? 78 : 62}px Inter, sans-serif`;
+        ctx.fillStyle = '#0058A3';
+        ctx.fillText('SHAKU POP!', W / 2 + 5, baseY + 5);
+        ctx.strokeStyle = '#0058A3';
+        ctx.lineWidth = 6;
+        ctx.strokeText('SHAKU POP!', W / 2, baseY);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText('SHAKU POP!', W / 2, baseY);
+        if (is2x2) {
+            ctx.fillStyle = '#0058A3';
+            ctx.font = '900 18px Inter, monospace';
+            ctx.fillText('★  DIGICAM 4-CUT   ·   PRESS START  ★', W / 2, baseY + 34);
+        }
+    } else if (themeId === 'kraft_botanical') {
+        // Refined Kinfolk Botanical Serif
+        ctx.fillStyle = '#3F4336';
+        ctx.font = `italic 700 ${is2x2 ? 74 : 58}px Georgia, serif`;
+        ctx.fillText('Shaku Journal', W / 2, baseY - (is2x2 ? 6 : 2));
+        ctx.fillStyle = 'rgba(78, 83, 64, 0.75)';
+        ctx.font = `700 ${is2x2 ? 16 : 13}px Inter, sans-serif`;
+        ctx.fillText('B O T A N I C A L   P R E S S   ·   C O L L E C T E D   M O M E N T S', W / 2, baseY + (is2x2 ? 26 : 18));
+    } else if (themeId === 'sakura_pink') {
+        // Balletcore Coquette Ribbon Script
+        ctx.font = `400 ${sz}px "Berkshire Swash", Georgia, serif`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillText('Sweet Shaku', W / 2 + 3, baseY + 3);
+        ctx.fillStyle = '#DB2777';
+        ctx.fillText('Sweet Shaku', W / 2, baseY);
+        if (is2x2) {
+            ctx.fillStyle = '#BE185D';
+            ctx.font = 'italic 700 20px Georgia, serif';
+            ctx.fillText('♡  100% pure sweetness  ·  sakura edition  ♡', W / 2, baseY + 36);
+        }
+    } else if (themeId === 'nordic_white') {
+        // Korean Aesthetic Haru Diary Header
+        ctx.font = `400 ${sz}px "Berkshire Swash", Georgia, serif`;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText('Shaku Diary', W / 2 + 3, baseY + 3);
+        ctx.fillStyle = '#0058A3';
+        ctx.fillText('Shaku Diary', W / 2, baseY);
+        if (is2x2) {
+            ctx.fillStyle = '#0058A3';
+            ctx.font = '800 18px "Zen Maru Gothic", Inter, sans-serif';
+            ctx.fillText('✎  today’s mood: super cute & sharky  ♡', W / 2, baseY + 34);
+        }
+    } else if (themeId === 'christmas_xmas') {
+        // Festive Gold-Foil Holiday Script
+        ctx.font = `400 ${sz}px "Berkshire Swash", Georgia, serif`;
+        ctx.fillStyle = '#991B1B';
+        ctx.fillText('Merry Shakumas', W / 2 + 4, baseY + 4);
+        ctx.fillStyle = '#FEF08A';
+        ctx.fillText('Merry Shakumas', W / 2, baseY);
+        if (is2x2) {
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.92)';
+            ctx.font = '900 17px Inter, sans-serif';
+            ctx.fillText('❄️  NORDIC HOLIDAY EDITION  ·  NORTH POLE STUDIO  ❄️', W / 2, baseY + 34);
+        }
+    } else {
+        // IKEA_TAG Signature Seoul Pop-Up Title
+        ctx.font = `400 ${sz}px "Berkshire Swash", Georgia, serif`;
+        ctx.fillStyle = '#FF4D9D';
+        ctx.fillText('Shaku-cam', W / 2 + 3, baseY + 3);
+        ctx.fillStyle = '#0058A3';
+        ctx.fillText('Shaku-cam', W / 2, baseY);
+        if (is2x2) {
+            ctx.fillStyle = '#0058A3';
+            ctx.font = '900 17px Inter, sans-serif';
+            ctx.fillText('🇸🇪  SEOUL × HK POP-UP   ·   LIMITED 4-CUT  🦈', W / 2, baseY + 34);
+        }
+    }
+    ctx.restore();
+}
+
+function draw2x2BottomStoryWidget(ctx, W, yMid, themeId) {
+    // Curated IG Story aesthetic widget filling the space cleanly between 2x2 card & bottom pill!
+    ctx.save();
+    if (themeId === 'deep_sea') {
+        // Frosted Glass IG Music / Mood Player Widget
+        const pw = 660, ph = 112, px = (W - pw) / 2, py = yMid - ph / 2;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 26); ctx.fill(); ctx.stroke();
+
+        // Album thumb circle
+        const ag = ctx.createLinearGradient(px + 20, py + 18, px + 96, py + 94);
+        ag.addColorStop(0, '#38BDF8'); ag.addColorStop(1, '#A78BFA');
+        ctx.fillStyle = ag;
+        ctx.beginPath(); ctx.roundRect(px + 20, py + 18, 76, 76, 18); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 32px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🫧', px + 58, py + 68);
+
+        // Track title + progress bar
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0369A1';
+        ctx.font = '900 22px Inter, "Noto Sans TC", sans-serif';
+        ctx.fillText('Ocean Daydream · Shaku Mix', px + 114, py + 48);
+        ctx.fillStyle = 'rgba(3, 105, 161, 0.65)';
+        ctx.font = '700 15px Inter, sans-serif';
+        ctx.fillText('NOW PLAYING  ·  SHAKU CLOUD STUDIO', px + 114, py + 72);
+
+        ctx.fillStyle = 'rgba(3, 105, 161, 0.16)';
+        ctx.beginPath(); ctx.roundRect(px + 114, py + 84, 410, 8, 4); ctx.fill();
+        ctx.fillStyle = '#0284C7';
+        ctx.beginPath(); ctx.roundRect(px + 114, py + 84, 275, 8, 4); ctx.fill();
+
+        // Play button right
+        ctx.fillStyle = '#0284C7';
+        ctx.beginPath(); ctx.arc(px + pw - 52, py + ph / 2, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(px + pw - 58, py + ph / 2 - 10);
+        ctx.lineTo(px + pw - 42, py + ph / 2);
+        ctx.lineTo(px + pw - 58, py + ph / 2 + 10);
+        ctx.closePath(); ctx.fill();
+    } else if (themeId === 'nordic_white') {
+        // Cute Korean Desk Diary Checklist Card pinned with tiny pastel tape
+        const pw = 640, ph = 104, px = (W - pw) / 2, py = yMid - ph / 2;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.strokeStyle = 'rgba(0, 88, 163, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 18); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#0058A3';
+        ctx.font = '900 19px "Zen Maru Gothic", Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('☑  CUTE POSE     ☑  BESTIES     ☑  SHAKU MAGIC', W / 2, py + 44);
+        ctx.fillStyle = 'rgba(0, 88, 163, 0.65)';
+        ctx.font = '700 15px Inter, sans-serif';
+        ctx.fillText('—  saved in my favorite memories notebook  —', W / 2, py + 78);
+    } else if (themeId === 'sakura_pink') {
+        // Coquette Lace Ribbon Banner flanked by two dainty satin bows
+        drawSatinRibbonBow(ctx, W / 2 - 260, yMid - 8, 0.68, '#FF7EB6', '#FFFFFF');
+        drawSatinRibbonBow(ctx, W / 2 + 260, yMid - 8, 0.68, '#FF7EB6', '#FFFFFF');
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(W / 2 - 205, yMid - 34, 410, 68, 34); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#BE185D';
+        ctx.font = 'italic 700 22px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('♡  Soft Moments & Sweet Smiles  ♡', W / 2, yMid + 8);
+    } else if (themeId === 'vintage_black') {
+        // Vogue 35mm Contact Sheet EXIF Metadata Bar
+        const pw = 760, px = (W - pw) / 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px, yMid - 36); ctx.lineTo(px + pw, yMid - 36); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, yMid + 36); ctx.lineTo(px + pw, yMid + 36); ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+        ctx.font = '800 18px Inter, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('PORTRA 400   ·   35MM   ·   f/2.0   ·   SHAKU NOIR EDIT', W / 2, yMid + 7);
+    } else if (themeId === 'kraft_botanical') {
+        // Kinfolk Café Postcard Handwritten Caption & Stamp
+        const pw = 680, px = (W - pw) / 2;
+        ctx.strokeStyle = 'rgba(78, 83, 64, 0.32)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px, yMid + 22); ctx.lineTo(px + pw, yMid + 22); ctx.stroke();
+        ctx.fillStyle = '#3F4336';
+        ctx.font = 'italic 600 26px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('“Collected little moments, pressed like wildflowers.”', W / 2, yMid + 4);
+    } else if (themeId === 'mustard_pop') {
+        // Retro Digicam Exposure Strip + Pixel Stars
+        const pw = 660, ph = 84, px = (W - pw) / 2, py = yMid - ph / 2;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#0058A3';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 18); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0058A3';
+        ctx.font = '900 21px Inter, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚡ FLASH ON   ·   ISO 400   ·   SHAKU CAM 2000', W / 2, yMid + 7);
+    } else if (themeId === 'christmas_xmas') {
+        drawCandyCane(ctx, W / 2 - 260, yMid, 72, -0.35);
+        drawCandyCane(ctx, W / 2 + 260, yMid, 72, 0.35);
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.94)';
+        ctx.font = 'italic 700 28px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✨  Wishing You a Cozy & Sharky Christmas  ✨', W / 2, yMid + 10);
+    } else {
+        // IKEA_TAG Exhibition Admission Ticket Stub
+        const pw = 660, ph = 92, px = (W - pw) / 2, py = yMid - ph / 2;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#0058A3';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 16); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFDB00';
+        ctx.fillRect(px + 3, py + 3, 18, ph - 6);
+        ctx.fillStyle = '#0058A3';
+        ctx.font = '900 18px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ADMIT ONE  ·  IKEA SHAKU PHOTO EXHIBITION  ·  VIP PASS', W / 2 + 8, yMid - 4);
+        ctx.fillStyle = 'rgba(0, 88, 163, 0.68)';
+        ctx.font = '800 14px Inter, monospace';
+        ctx.fillText('NO. 103.735.89   |   SEOUL × HONG KONG   |   ★ 100% CUTE', W / 2 + 8, yMid + 24);
+    }
+    ctx.restore();
+}
+
+function drawFourCutCardEdgeAccents(ctx, cardX, cardY, cardW, cardH, themeId) {
+    // Physical paper-craft & ribbon accents overlapping the outer corners of the 4-cut strip!
+    ctx.save();
+    if (themeId === 'nordic_white') {
+        drawWashiTapePiece(ctx, cardX + 18, cardY + 6, 132, 32, -0.52, 'rgba(255, 219, 0, 0.80)', 'SHAKU');
+        drawWashiTapePiece(ctx, cardX + cardW - 16, cardY + cardH - 12, 136, 32, -0.46, 'rgba(147, 197, 253, 0.80)', 'NOTE');
+    } else if (themeId === 'kraft_botanical') {
+        drawWashiTapePiece(ctx, cardX + cardW / 2, cardY - 4, 164, 34, -0.04, 'rgba(223, 196, 157, 0.88)', '');
+        drawPressedBlueFlower(ctx, cardX + 10, cardY + cardH - 20, 62, -0.25);
+    } else if (themeId === 'sakura_pink') {
+        drawCuteBow(ctx, cardX + cardW - 10, cardY + 14, 46, '#FF5FA2', '#FFFFFF');
+    }
     ctx.restore();
 }
 
 function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, cardW, cardH, slots) {
-    // nordic_white & christmas_xmas use rich dark outer posters; the other 6 use light Korean pastel outer posters
     const isXmas = themeId === 'christmas_xmas';
-    const isLightOuter = themeId !== 'nordic_white' && !isXmas;
-    const inkPrimary = isLightOuter
-        ? (themeId === 'sakura_pink' ? '#BE185D' : themeId === 'vintage_black' ? '#18181B' : themeId === 'mustard_pop' ? '#B45309' : themeId === 'kraft_botanical' ? '#3F4336' : '#0058A3')
-        : '#FFFFFF';
-    const inkSub = isLightOuter
-        ? (themeId === 'vintage_black' ? 'rgba(24, 24, 27, 0.56)' : 'rgba(0, 88, 163, 0.62)')
-        : (isXmas ? 'rgba(254, 240, 138, 0.85)' : 'rgba(255, 255, 255, 0.78)');
-    const accentYellow = '#FFDB00';
-    const accentPink = isXmas ? '#FACC15' : (themeId === 'mustard_pop' ? '#0058A3' : themeId === 'kraft_botanical' ? '#6366F1' : '#FF4D9D');
+    const isNoir = themeId === 'vintage_black';
+    const isDarkOuter = isXmas || isNoir;
+    const inkPrimary = isNoir ? '#FFFFFF'
+        : isXmas ? '#FEF08A'
+        : themeId === 'sakura_pink' ? '#BE185D'
+        : themeId === 'mustard_pop' ? '#0058A3'
+        : themeId === 'kraft_botanical' ? '#3F4336'
+        : themeId === 'deep_sea' ? '#0369A1'
+        : '#0058A3';
+    const accentSeal = isXmas ? 'rgba(250, 204, 21, 0.82)'
+        : isNoir ? 'rgba(250, 204, 21, 0.72)'
+        : themeId === 'sakura_pink' ? 'rgba(219, 39, 119, 0.48)'
+        : themeId === 'kraft_botanical' ? 'rgba(78, 83, 64, 0.55)'
+        : themeId === 'deep_sea' ? 'rgba(3, 105, 161, 0.45)'
+        : 'rgba(0, 88, 163, 0.42)';
     const todayStr = new Date().toLocaleDateString('zh-HK').replace(/\//g, '.');
 
     ctx.save();
     if (layout === '1x4') {
-        // Top-center clean cursive "Shaku-cam" title above the centered 1x4 strip
-        ctx.save();
-        ctx.font = '400 72px "Berkshire Swash", Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = accentPink;
-        ctx.fillText('Shaku-cam', W / 2 + 2.5, 110);
-        ctx.fillStyle = isLightOuter ? inkPrimary : '#FFFFFF';
-        ctx.fillText('Shaku-cam', W / 2, 107);
-        ctx.restore();
+        // Theme-bespoke editorial masthead cleanly centered above 1x4 strip
+        drawThemeTitleMasthead(ctx, W, 102, themeId, false);
 
-        // Clean left margin (01/02/03/04 removed as requested!) with balanced corner stars / festive holiday props
+        // Balanced LEFT MARGIN storytelling (NO 01/02/03/04 numbers!)
         const leftMidX = Math.round(cardX * 0.5);
-        drawSparkleStar(ctx, leftMidX, 420, 14, isLightOuter ? '#0058A3' : accentYellow);
         if (isXmas) {
             drawChristmasOrnament(ctx, leftMidX, 620, 30, '#16A34A', 76);
             drawCandyCane(ctx, leftMidX, 940, 96, -0.22);
@@ -1947,9 +2576,106 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
                 drawStickerVector(ctx, { type: 'santa_shark', x: leftMidX / W, y: 1240 / H, scale: 0.58, rot: -10 }, W, H, false, 0.72);
             }
             drawChristmasGiftBox(ctx, leftMidX, 1510, 74, '#FACC15', '#DC2626', 0.10);
+        } else if (themeId === 'nordic_white') {
+            // Vertical mini checklist note card on left margin
+            ctx.save();
+            ctx.translate(leftMidX + 8, 720);
+            ctx.rotate(-0.08);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.strokeStyle = 'rgba(0, 88, 163, 0.24)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(-84, -96, 168, 192, 16); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0058A3';
+            ctx.font = '900 15px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('TODAY’S LOG', -62, -62);
+            ctx.font = '800 14px "Zen Maru Gothic", Inter, sans-serif';
+            ctx.fillText('☑ cute pose', -62, -26);
+            ctx.fillText('☑ good vibes', -62, 6);
+            ctx.fillText('☑ shaku love', -62, 38);
+            ctx.fillStyle = '#FF4D9D';
+            ctx.fillText('♥ 100% fun!', -62, 72);
+            ctx.restore();
+        } else if (themeId === 'deep_sea') {
+            // Frosted glass mood pill on left margin
+            ctx.save();
+            ctx.translate(leftMidX, 820);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(-145, -24, 290, 48, 24); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0369A1';
+            ctx.font = '900 16px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('☁️  MOOD: DREAMY · 99%', 0, 6);
+            ctx.restore();
+        } else if (themeId === 'sakura_pink') {
+            ctx.save();
+            ctx.translate(leftMidX, 860);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = 'rgba(219, 39, 119, 0.56)';
+            ctx.font = 'italic 700 22px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('♡   soft moments & sweet memories   ♡', 0, 7);
+            ctx.restore();
+        } else if (themeId === 'vintage_black') {
+            ctx.save();
+            ctx.translate(leftMidX, 880);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+            ctx.font = '800 17px Inter, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('KODAK PORTRA 400   ·   35MM   ·   f/2.0', 0, 6);
+            ctx.restore();
+        } else if (themeId === 'kraft_botanical') {
+            ctx.save();
+            ctx.translate(leftMidX, 920);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = 'rgba(63, 67, 54, 0.52)';
+            ctx.font = 'italic 700 21px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Collected Memories  ·  Pressed Botanicals', 0, 7);
+            ctx.restore();
+        } else if (themeId === 'mustard_pop') {
+            ctx.save();
+            ctx.translate(leftMidX, 840);
+            ctx.rotate(-0.10);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#0058A3';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-78, -42, 156, 84, 14); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0058A3';
+            ctx.font = '900 16px Inter, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚡ FLASH ON', 0, -8);
+            ctx.fillStyle = '#EF4444';
+            ctx.fillText('ISO 400 ★', 0, 22);
+            ctx.restore();
+        } else {
+            // ikea_tag mini exhibition ticket stub on left margin
+            ctx.save();
+            ctx.translate(leftMidX, 840);
+            ctx.rotate(-0.10);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#0058A3';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(-80, -52, 160, 104, 14); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#FFDB00';
+            ctx.fillRect(-77, -49, 154, 24);
+            ctx.fillStyle = '#0058A3';
+            ctx.font = '900 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('ADMIT ONE · VIP', 0, -33);
+            ctx.font = '900 16px Inter, sans-serif';
+            ctx.fillText('SHAKU POP-UP', 0, 4);
+            ctx.font = '700 11px Inter, monospace';
+            ctx.fillStyle = 'rgba(0, 88, 163, 0.72)';
+            ctx.fillText('SEOUL × HK 🇸🇪', 0, 28);
+            ctx.restore();
         }
 
-        // Right balanced margin: subtle vertical Korean Life4Cut typography + circular stamp seal
+        // Balanced RIGHT MARGIN: Theme-tailored vertical editorial strip + circular studio seal
         const rightMidX = Math.round(cardX + cardW + (W - (cardX + cardW)) * 0.48);
         if (isXmas) {
             drawChristmasOrnament(ctx, rightMidX, 460, 28, '#FACC15', 64);
@@ -1958,60 +2684,66 @@ function drawEditorialPosterDecor(ctx, W, H, themeId, layout, cardX, cardY, card
             }
             drawCandyCane(ctx, rightMidX, 1525, 88, 0.24);
         }
+
+        const verticalTags = {
+            ikea_tag: 'KOREAN  LIFE4CUT   ×   IKEA  SHARK  EDITION',
+            nordic_white: 'HARU  DIARY   ×   SHAKU  SCRAPBOOK  EDITION',
+            sakura_pink: 'BALLETCORE  SAKURA   ×   HEART  4-CUT  STUDIO',
+            deep_sea: 'DREAMY  CLOUD  AURA   ×   SHAKU  SUBMARINE',
+            vintage_black: 'SHAKU  NOIR   ·   EDITORIAL  CONTACT  SHEET',
+            christmas_xmas: 'MERRY  SHAKUMAS   ×   NORDIC  HOLIDAY  EDITION',
+            mustard_pop: 'RETRO  DIGICAM  2000   ×   SHAKU  POP  BOOTH',
+            kraft_botanical: 'KINFOLK  PRESS   ×   BOTANICAL  SHAKU  CUT'
+        };
         ctx.save();
         ctx.translate(rightMidX, isXmas ? 740 : 760);
         ctx.rotate(Math.PI / 2);
         ctx.textAlign = 'center';
-        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.24)' : (isXmas ? 'rgba(254, 240, 138, 0.45)' : 'rgba(255, 255, 255, 0.26)');
-        ctx.font = '900 20px Inter, sans-serif';
-        ctx.fillText(isXmas ? 'MERRY  SHAKUMAS   ×   NORDIC  HOLIDAY  EDITION' : 'KOREAN  LIFE4CUT   ×   IKEA  SHARK  EDITION', 0, 8);
+        ctx.fillStyle = isDarkOuter
+            ? (isXmas ? 'rgba(254, 240, 138, 0.48)' : 'rgba(255, 255, 255, 0.34)')
+            : (themeId === 'sakura_pink' ? 'rgba(190, 24, 93, 0.32)' : themeId === 'kraft_botanical' ? 'rgba(63, 67, 54, 0.36)' : 'rgba(0, 88, 163, 0.28)');
+        ctx.font = '900 19px Inter, sans-serif';
+        ctx.fillText(verticalTags[themeId] || verticalTags.ikea_tag, 0, 8);
         ctx.restore();
 
+        // Circular editorial seal stamp
         ctx.save();
         ctx.translate(rightMidX, 1300);
         ctx.rotate(-0.14);
-        ctx.strokeStyle = isLightOuter ? 'rgba(0, 88, 163, 0.34)' : (isXmas ? 'rgba(250, 204, 21, 0.75)' : 'rgba(255, 219, 0, 0.58)');
+        ctx.strokeStyle = accentSeal;
         ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, 58, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 60, 0, Math.PI * 2); ctx.stroke();
         ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 49, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = isLightOuter ? 'rgba(0, 88, 163, 0.62)' : (isXmas ? 'rgba(254, 240, 138, 0.92)' : 'rgba(255, 219, 0, 0.85)');
+        ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = inkPrimary;
+        ctx.globalAlpha = isDarkOuter ? 0.90 : 0.72;
         ctx.textAlign = 'center';
         ctx.font = '900 12px Inter, sans-serif';
-        ctx.fillText(isXmas ? '🎄 MERRY XMAS 🎄' : '★ 인생네컷 ★', 0, -10);
-        ctx.font = '900 17px Inter, sans-serif';
+        ctx.fillText(isXmas ? '🎄 MERRY XMAS 🎄' : themeId === 'sakura_pink' ? '🌸 SWEET CUT 🌸' : '★ 인생네컷 ★', 0, -11);
+        ctx.font = '900 18px Inter, sans-serif';
         ctx.fillText('SHAKU', 0, 11);
         ctx.font = '800 11px Inter, sans-serif';
-        ctx.fillText(isXmas ? 'NORTH POLE' : 'SEOUL × HK', 0, 28);
+        ctx.fillText(isXmas ? 'NORTH POLE' : isNoir ? 'ISSUE 04' : 'SEOUL × HK', 0, 29);
         ctx.restore();
 
-        // Bottom-center glossy pill (unified bottom-center placement!)
+        // Bottom-center theme-matched glossy pill
         drawBottomCenterPill(ctx, W, 1814, todayStr, themeId);
     } else if (layout === '2x2') {
-        // Top-center clean cursive "Shaku-cam" title ONLY (pill moved down to bottom-center!)
-        ctx.save();
-        ctx.font = '400 88px "Berkshire Swash", Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = accentPink;
-        ctx.fillText('Shaku-cam', W / 2 + 3, cardY - 86);
-        ctx.fillStyle = isLightOuter ? inkPrimary : '#FFFFFF';
-        ctx.fillText('Shaku-cam', W / 2, cardY - 90);
-        ctx.restore();
+        // Curated IG Story Top Editorial Masthead above 2x2 card
+        drawThemeTitleMasthead(ctx, W, cardY - 122, themeId, true);
 
-        drawSparkleStar(ctx, cardX + 64, cardY - 115, 16, isLightOuter ? '#0058A3' : accentYellow);
-        drawSparkleStar(ctx, cardX + cardW - 64, cardY - 105, 18, accentPink);
+        drawSparkleStar(ctx, cardX + 54, cardY - 146, 16, inkPrimary);
+        drawSparkleStar(ctx, cardX + cardW - 54, cardY - 134, 18, isXmas ? '#FACC15' : '#FF4D9D');
         if (isXmas && typeof drawStickerVector === 'function') {
-            drawStickerVector(ctx, { type: 'santa_shark', x: (cardX + 95) / W, y: (cardY - 195) / H, scale: 0.62, rot: -10 }, W, H, false, 0.72);
-            drawStickerVector(ctx, { type: 'xmas_tree', x: (cardX + cardW - 95) / W, y: (cardY - 195) / H, scale: 0.62, rot: 8 }, W, H, false, 0.72);
-            drawCandyCane(ctx, cardX + 120, cardY + cardH + 100, 74, -0.35);
-            drawCandyCane(ctx, cardX + cardW - 120, cardY + cardH + 100, 74, 0.35);
+            drawStickerVector(ctx, { type: 'santa_shark', x: (cardX + 95) / W, y: (cardY - 175) / H, scale: 0.58, rot: -10 }, W, H, false, 0.72);
+            drawStickerVector(ctx, { type: 'xmas_tree', x: (cardX + cardW - 95) / W, y: (cardY - 175) / H, scale: 0.58, rot: 8 }, W, H, false, 0.72);
         }
 
-        // Bottom-center glossy pill placed right at the very bottom center (aligned with 1x4!)
+        // Balanced IG Story aesthetic widget filling the space cleanly between 2x2 card & bottom pill!
+        const widgetMidY = Math.round((cardY + cardH + 1814) / 2);
+        draw2x2BottomStoryWidget(ctx, W, widgetMidY, themeId);
+
+        // Bottom-center theme-matched glossy pill (aligned identically with 1x4!)
         drawBottomCenterPill(ctx, W, 1814, todayStr, themeId);
     }
     ctx.restore();
@@ -2559,7 +3291,7 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
             slots.push({ x: cardX + pad, y: cardY + headerH + i * (sh + gap), w: sw, h: sh, idx: i });
         }
     } else {
-        // Centered Korean Life4Cut 2x2 card with integrated IKEA footer & bracketed bottom date
+        // Centered Korean Life4Cut 2x2 card with balanced IG Story top masthead & bottom mood widget
         pad = 28;
         footerH = 248;
         const gap = 16, headerH = 52;
@@ -2567,7 +3299,7 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         cardW = pad * 2 + sw * 2 + gap;
         cardH = headerH + sh * 2 + gap + footerH;
         cardX = Math.round((W - cardW) / 2);
-        cardY = 428;
+        cardY = 396;
         slots = [
             { x: cardX + pad, y: cardY + headerH, w: sw, h: sh, idx: 0 },
             { x: cardX + pad + sw + gap, y: cardY + headerH, w: sw, h: sh, idx: 1 },
@@ -2585,12 +3317,21 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         drawStoryOuterWallpaper(ctx, W, H, currentTheme);
         drawEditorialPosterDecor(ctx, W, H, currentTheme, fourCutLayout, cardX, cardY, cardW, cardH, slots);
         ctx.save();
-        ctx.shadowColor = currentTheme === 'christmas_xmas' ? 'rgba(250, 204, 21, 0.42)' : 'rgba(15, 23, 42, 0.28)';
-        ctx.shadowBlur = 38;
-        ctx.shadowOffsetY = 14;
-        ctx.fillStyle = currentTheme === 'christmas_xmas' ? '#FACC15' : '#FFFFFF';
+        ctx.shadowColor = currentTheme === 'christmas_xmas'
+            ? 'rgba(250, 204, 21, 0.42)'
+            : currentTheme === 'vintage_black'
+                ? 'rgba(255, 255, 255, 0.16)'
+                : 'rgba(15, 23, 42, 0.28)';
+        ctx.shadowBlur = currentTheme === 'vintage_black' ? 44 : 38;
+        ctx.shadowOffsetY = currentTheme === 'vintage_black' ? 8 : 14;
+        ctx.fillStyle = currentTheme === 'christmas_xmas'
+            ? '#FACC15'
+            : currentTheme === 'vintage_black'
+                ? 'rgba(255, 255, 255, 0.25)'
+                : '#FFFFFF';
+        const borderPad = (currentTheme === 'christmas_xmas') ? 4 : (currentTheme === 'vintage_black' ? 2 : 0);
         ctx.beginPath();
-        ctx.roundRect(cardX - (currentTheme === 'christmas_xmas' ? 4 : 0), cardY - (currentTheme === 'christmas_xmas' ? 4 : 0), cardW + (currentTheme === 'christmas_xmas' ? 8 : 0), cardH + (currentTheme === 'christmas_xmas' ? 8 : 0), 8);
+        ctx.roundRect(cardX - borderPad, cardY - borderPad, cardW + borderPad * 2, cardH + borderPad * 2, 8);
         ctx.fill();
         ctx.restore();
 
@@ -2646,6 +3387,10 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
         layoutMode: appMode === 'single' ? 'single' : fourCutLayout,
         title, subtitle, currency, price, showPriceTag
     });
+
+    if (isKoreanFourCut) {
+        drawFourCutCardEdgeAccents(ctx, cardX, cardY, cardW, cardH, currentTheme);
+    }
 
     if (isLivePreview) {
         const outCtx = canvas.getContext('2d');
