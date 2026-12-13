@@ -663,7 +663,93 @@
                     </button>
                     <button onclick="copyFinalImageToClipboard()" data-i18n="copyImgBtn" class="y2k-yellow-pill py-2 rounded-full text-ikeaBlue font-black text-xs sm:text-sm active:scale-95">📋 複製圖片</button>
                     <button onclick="closeSavePreviewModal()" data-i18n="continueEditBtn" class="py-2 rounded-full bg-white/85 hover:bg-white text-ikeaBlue border border-ikeaBlue/20 font-black text-xs sm:text-sm active:scale-95">← 繼續編輯</button>
+                    <button onclick="openMeatballTipModal()" data-i18n="meatballSupportMini" class="col-span-2 py-2 rounded-full bg-gradient-to-r from-[#FFF1F2] via-[#FEF9C3] to-[#FFF1F2] hover:brightness-95 active:scale-95 text-[#BE123C] border border-[#FDA4AF] font-black text-xs shadow-sm flex items-center justify-center gap-1">🧆 請 Shaku 食粒肉丸 (HK$5 · PayMe)</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: PAYME HK$5 MEATBALL SUPPORT MODAL -->
+    <!-- ========================================== -->
+    <div id="meatballTipModal" onclick="if(event.target===this) closeMeatballTipModal();" class="fixed inset-0 bg-[#001F44]/75 backdrop-blur-md z-[70] hidden items-center justify-center p-4">
+        <div class="y2k-modal-card rounded-[28px] max-w-sm w-full overflow-hidden shadow-2xl border-2 border-white/90">
+            <!-- PayMe Crimson x Warm Gold Header -->
+            <div class="bg-gradient-to-r from-[#DB0011] via-[#F43F5E] to-[#FB7185] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-black text-base flex items-center gap-1.5">
+                    <span>🧆</span><span data-i18n="tipModalTitle">請 Shaku 食粒肉丸！</span>
+                </h3>
+                <button type="button" onclick="closeMeatballTipModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <div class="p-5 flex flex-col items-center text-center gap-3">
+                <!-- Cute Animated Shaku Holding Swedish Meatballs SVG -->
+                <div class="relative w-32 h-28 flex items-center justify-center">
+                    <svg viewBox="0 0 180 155" class="w-32 h-28 animate-shark-float drop-shadow-[0_8px_14px_rgba(0,88,163,0.22)]">
+                        <!-- Soft sunny aura behind shark -->
+                        <circle cx="90" cy="76" r="56" fill="#FEF9C3" opacity="0.88"/>
+                        <!-- Floating heart & sparkles -->
+                        <path d="M142 36 C137 28 126 35 142 48 C158 35 147 28 142 36 Z" fill="#FF4D9D"/>
+                        <path d="M36 42 L39 49 L46 52 L39 55 L36 62 L33 55 L26 52 L33 49 Z" fill="#FFDB00" stroke="#0058A3" stroke-width="1"/>
+                        <!-- Cute chubby Shaku Shark -->
+                        <path d="M82 32 Q92 8 106 34 Z" fill="#4A7C9B" stroke="#2F556D" stroke-width="3" stroke-linejoin="round"/>
+                        <ellipse cx="90" cy="74" rx="44" ry="48" fill="#4A7C9B" stroke="#2F556D" stroke-width="3.2"/>
+                        <ellipse cx="90" cy="90" rx="28" ry="30" fill="#F8FAFC"/>
+                        <!-- Eyes & blush -->
+                        <circle cx="72" cy="58" r="5.2" fill="#111827"/>
+                        <circle cx="70.2" cy="56.2" r="1.9" fill="#FFFFFF"/>
+                        <circle cx="108" cy="58" r="5.2" fill="#111827"/>
+                        <circle cx="106.2" cy="56.2" r="1.9" fill="#FFFFFF"/>
+                        <circle cx="62" cy="68" r="5.5" fill="#FF8FA3" opacity="0.78"/>
+                        <circle cx="118" cy="68" r="5.5" fill="#FF8FA3" opacity="0.78"/>
+                        <!-- Happy shark smile -->
+                        <path d="M77 70 Q90 86 103 70 Z" fill="#FF8FA3" stroke="#111827" stroke-width="2.2"/>
+                        <path d="M81 71 L84.5 75.5 L88 71 L91.5 75.5 L95 71 L98.5 75.5" fill="#FFFFFF"/>
+                        <!-- Left & right hugging fins -->
+                        <path d="M52 84 Q34 94 42 106 Q54 106 62 96 Z" fill="#4A7C9B" stroke="#2F556D" stroke-width="2.8"/>
+                        <path d="M128 84 Q146 94 138 106 Q126 106 118 96 Z" fill="#4A7C9B" stroke="#2F556D" stroke-width="2.8"/>
+                        <!-- Swedish Meatball Plate held in front! -->
+                        <ellipse cx="90" cy="118" rx="44" ry="15" fill="#FFFFFF" stroke="#0058A3" stroke-width="2.8"/>
+                        <ellipse cx="90" cy="117" rx="33" ry="10" fill="#FEF3C7"/>
+                        <!-- 3 Glossy Swedish Meatballs + Lingonberry Jam + Mini Swedish Flag -->
+                        <circle cx="76" cy="112" r="10.5" fill="#78350F" stroke="#451A03" stroke-width="1.8"/>
+                        <circle cx="102" cy="112" r="10.5" fill="#92400E" stroke="#451A03" stroke-width="1.8"/>
+                        <circle cx="89" cy="105" r="11" fill="#854D0E" stroke="#451A03" stroke-width="1.8"/>
+                        <circle cx="85" cy="101" r="2.8" fill="rgba(255,255,255,0.45)"/>
+                        <circle cx="112" cy="116" r="5.5" fill="#E11D48"/>
+                        <!-- Cute Swedish flag toothpick -->
+                        <line x1="89" y1="95" x2="89" y2="75" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+                        <rect x="89" y="75" width="20" height="13" rx="2" fill="#0058A3"/>
+                        <rect x="95" y="75" width="3.5" height="13" fill="#FFDB00"/>
+                        <rect x="89" y="80" width="20" height="3.2" fill="#FFDB00"/>
+                    </svg>
+                </div>
+
+                <div data-i18n="tipModalBadge" class="inline-flex items-center gap-1 bg-ikeaYellow/90 text-ikeaBlue px-3 py-0.5 rounded-full text-[11px] font-black shadow-sm">
+                    🇸🇪 IKEA 瑞典肉丸補血站
+                </div>
+
+                <div class="space-y-1">
+                    <h4 data-i18n="tipModalHeadline" class="text-lg font-black text-ikeaBlue">靚相已準備好！🎉</h4>
+                    <p data-i18n="tipModalBody" class="text-xs font-bold text-slate-600 leading-relaxed px-1">
+                        如果鍾意 Shaku-cam，歡迎請隻鯊魚食粒 HK$5 瑞典肉丸，支持我哋繼續免費營運同加更多得意主題同貼紙～
+                    </p>
+                </div>
+
+                <!-- Primary One-Tap Official PayMe CTA -->
+                <a id="btnPayMeLink" href="https://payme.hsbc/2c643b4dba994864af1d7eb6d42c0237" target="_blank" rel="noopener noreferrer" onclick="onPayMeTipClick()" class="w-full py-3.5 px-4 rounded-full bg-gradient-to-r from-[#DB0011] via-[#E11D48] to-[#F43F5E] hover:brightness-105 active:scale-95 transition-all text-white font-black text-sm shadow-lg border-2 border-white/85 flex items-center justify-center gap-2 no-underline">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white text-[#DB0011] font-black text-xs shadow-sm">P</span>
+                    <span data-i18n="tipPayMeBtn">一按即 PayMe 請食肉丸 (HK$5)</span>
+                </a>
+
+                <p data-i18n="tipPayMeNote" class="text-[10px] font-bold text-slate-400">
+                    🔒 官方 HSBC PayMe 連結 · 隨心打賞無壓力
+                </p>
+
+                <!-- Zero-Pressure Dismiss Button -->
+                <button type="button" onclick="closeMeatballTipModal()" data-i18n="tipLaterBtn" class="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-600 font-black text-xs transition-all">
+                    下次先請啦 🦈
+                </button>
             </div>
         </div>
     </div>
@@ -676,14 +762,14 @@
 
     <script src="js/data.js?v=20261213k"></script>
     <script src="js/state.js?v=20261213k"></script>
-    <script src="js/i18n.js?v=20261213k"></script>
+    <script src="js/i18n.js?v=20261213m"></script>
     <script src="js/ui-nav.js?v=20261213k"></script>
     <script src="js/pose-coach.js?v=20261213b"></script>
     <script src="js/stickers.js?v=20261213k"></script>
     <script src="js/ar-headgear.js?v=20261212z"></script>
     <script src="js/filters-capture.js?v=20261213k"></script>
     <script src="js/camera.js?v=20261213k"></script>
-    <script src="js/editor.js?v=20261213l"></script>
+    <script src="js/editor.js?v=20261213m"></script>
     <script src="js/main.js?v=20261212z"></script>
 </body>
 </html>

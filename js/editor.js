@@ -3409,6 +3409,38 @@ function getCleanExportCanvas() {
     return c;
 }
 
+const PAYME_MEATBALL_URL = 'https://payme.hsbc/2c643b4dba994864af1d7eb6d42c0237';
+let meatballTipTimerId = null;
+
+function openMeatballTipModal() {
+    clearTimeout(meatballTipTimerId);
+    const m = document.getElementById('meatballTipModal');
+    if (!m) return;
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+}
+
+function closeMeatballTipModal() {
+    clearTimeout(meatballTipTimerId);
+    const m = document.getElementById('meatballTipModal');
+    if (!m) return;
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+}
+
+function scheduleMeatballTipModal(delayMs = 680) {
+    clearTimeout(meatballTipTimerId);
+    meatballTipTimerId = setTimeout(() => {
+        openMeatballTipModal();
+    }, delayMs);
+}
+
+function onPayMeTipClick() {
+    if (typeof triggerHaptic === 'function') triggerHaptic(14);
+    showToast(t('toastPayMeThanks'), '🧆');
+    setTimeout(() => closeMeatballTipModal(), 450);
+}
+
 function downloadFinalPNG() {
     try {
         const c = getCleanExportCanvas();
@@ -3424,6 +3456,7 @@ function downloadFinalPNG() {
             a.click();
             setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 8000);
             showToast('已下載靚相！iPhone 用戶亦可用「預覽原圖」長按存！', '⬇️');
+            scheduleMeatballTipModal(680);
         }, 'image/png');
     } catch (e) {
         openSavePreviewModal();
@@ -3459,6 +3492,7 @@ async function shareToInstagram() {
             };
             if (!navigator.canShare || navigator.canShare({ files: [file] })) {
                 await navigator.share(shareData);
+                scheduleMeatballTipModal(520);
                 return;
             }
         }
