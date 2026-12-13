@@ -1,5 +1,5 @@
 // ==========================================
-// 1. STATIC DATA (7 POSES, 8 FILTERS, 6 THEMES, 16 STICKERS, 7 HEADGEARS)
+// 1. STATIC DATA (7 POSES, 8 FILTERS, 8 THEMES, 16 STICKERS, 7 HEADGEARS)
 // Bilingual UI (zh / en) + Trilingual Voice Coach (yue / cmn / en)
 // ==========================================
 const POSES = [
@@ -136,12 +136,14 @@ const FILTERS = [
 ];
 
 const THEMES = [
-    { id: 'ikea_tag', name: '經典藍黃 · IKEA 四格', nameEn: 'Classic IKEA Blue', shortZh: '經典藍黃', shortEn: 'IKEA Blue', emoji: '🏷️' },
-    { id: 'nordic_white', name: '拍立得手帳 · 膠紙框', nameEn: 'Polaroid Scrapbook', shortZh: '拍立得手帳', shortEn: 'Polaroid', emoji: '🤍' },
-    { id: 'deep_sea', name: '深海潛艇 · 圓窗泡泡', nameEn: 'Ocean Submarine', shortZh: '深海潛艇', shortEn: 'Submarine', emoji: '🌊' },
-    { id: 'sakura_pink', name: '心心甜美 · 愛心四格', nameEn: 'Heart Cut Pink', shortZh: '心心甜美', shortEn: 'Heart Cut', emoji: '💖' },
-    { id: 'vintage_black', name: '型格菲林 · 35mm 黑框', nameEn: '35mm Cool Film', shortZh: '型格菲林', shortEn: '35mm Film', emoji: '🎞️' },
-    { id: 'christmas_xmas', name: '聖誕派對 · 閃閃雪花', nameEn: 'Nordic Christmas', shortZh: '聖誕派對', shortEn: 'Christmas', emoji: '🎄' }
+    { id: 'ikea_tag', name: '經典藍黃 · IKEA 打卡', nameEn: 'Classic IKEA Blue', shortZh: '經典藍黃', shortEn: 'IKEA Blue', emoji: '🏷️' },
+    { id: 'nordic_white', name: '格紋手帳 · 膠紙拍立得', nameEn: 'Grid Scrapbook', shortZh: '格紋手帳', shortEn: 'Grid Note', emoji: '📓' },
+    { id: 'sakura_pink', name: '櫻花水彩 · 心心花藝', nameEn: 'Sakura Blossom', shortZh: '櫻花水彩', shortEn: 'Sakura', emoji: '🌸' },
+    { id: 'deep_sea', name: '深海潛艇 · 夢幻雲海', nameEn: 'Ocean Clouds', shortZh: '雲海潛艇', shortEn: 'Ocean Cloud', emoji: '☁️' },
+    { id: 'vintage_black', name: '黑金雜誌 · 閃耀編輯', nameEn: 'Black Editorial', shortZh: '黑金雜誌', shortEn: 'Editorial', emoji: '✨' },
+    { id: 'christmas_xmas', name: '聖誕派對 · 閃閃雪花', nameEn: 'Nordic Christmas', shortZh: '聖誕派對', shortEn: 'Christmas', emoji: '🎄' },
+    { id: 'mustard_pop', name: '元氣芥黃 · START 貼紙', nameEn: 'Mustard Y2K Pop', shortZh: '元氣芥黃', shortEn: 'Y2K Pop', emoji: '🕹️' },
+    { id: 'kraft_botanical', name: '牛皮碎紙 · 藍花復古', nameEn: 'Kraft Botanical', shortZh: '牛皮花藝', shortEn: 'Kraft Floral', emoji: '🪻' }
 ];
 
 const STICKER_CATALOG = [
