@@ -7,6 +7,38 @@ let uiLang = 'zh'; // 'zh' | 'en'
 let voiceLang = 'yue'; // 'yue' | 'cmn' | 'en'
 let cachedSpeechVoices = [];
 let sharedAudioCtx = null;
+let speechReqSeq = 0;
+let speechUnlockedOnIOS = false;
+let speechCaptionTimer = null;
+let welcomeSpeechState = {
+    text: '',
+    lang: 'yue',
+    startedAt: 0,
+    ended: false,
+    interrupted: false,
+    recovered: false
+};
+
+const IOS_NOVELTY_VOICE_RE = /albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|good news|grandma|grandpa|jester|kathy|organ|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox/i;
+
+function isIOSDevice() {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function setAudioSessionPlayback() {
+    try {
+        if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+        }
+    } catch (e) {}
+    try {
+        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume();
+        }
+    } catch (e) {}
+}
 
 const VOICE_PROFILES = {
     yue: {
@@ -139,6 +171,7 @@ const I18N = {
         replayTip: '🗣️ 讀多次',
         voiceLangTitle: '🎙️ 語音導師語言：',
         voiceOffShort: '🔇 靜音',
+        iosVoiceHint: '📱 iPhone 如冇聲，請關閉側邊靜音鍵並調高媒體音量',
         tabPose: '💃 揀Pose',
         tabAr: '🦈 頭套/貼紙',
         tabAssist: '📐 輔助線',
@@ -249,6 +282,7 @@ const I18N = {
         replayTip: '🗣️ Replay',
         voiceLangTitle: '🎙️ Voice Coach:',
         voiceOffShort: '🔇 Mute',
+        iosVoiceHint: '📱 On iPhone, switch off Silent Mode & turn up volume if muted',
         tabPose: '💃 Poses',
         tabAr: '🦈 AR / Filter',
         tabAssist: '📐 Guide',
@@ -425,15 +459,36 @@ function refreshSpeechVoices() {
 
 function initSpeechEngine() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    setAudioSessionPlayback();
     refreshSpeechVoices();
     try {
         if ('onvoiceschanged' in window.speechSynthesis) {
             window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
         }
     } catch (e) {}
+    try {
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                setAudioSessionPlayback();
+                if (window.speechSynthesis && window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+            }
+        });
+        // Passively refresh iOS voices & playback audioSession on first touch (no silent dummy utterance)
+        const onFirstTouch = () => {
+            setAudioSessionPlayback();
+            refreshSpeechVoices();
+            if (window.speechSynthesis && window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            }
+        };
+        document.addEventListener('touchstart', onFirstTouch, { passive: true, capture: true, once: true });
+    } catch (e) {}
 }
 
 function unlockSpeechEngine() {
+    setAudioSessionPlayback();
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     refreshSpeechVoices();
     try {
@@ -445,23 +500,27 @@ function pickBestVoice(langKey) {
     const voices = cachedSpeechVoices.length ? cachedSpeechVoices : refreshSpeechVoices();
     if (!voices || !voices.length) return null;
 
-    // Normalize and prefer local OS voices (instant, reliable on iOS/macOS/Android) before cloud voices
-    const list = voices.map(v => ({
-        v,
-        local: Boolean(v.localService),
-        lang: String(v.lang || '').toLowerCase().replace('_', '-'),
-        name: String(v.name || '').toLowerCase()
-    }));
+    // Normalize and prefer local OS voices (instant, reliable on iOS/macOS/Android), skipping iOS novelty voices
+    const list = voices
+        .filter(v => !IOS_NOVELTY_VOICE_RE.test(String(v.name || '')))
+        .map(v => ({
+            v,
+            local: Boolean(v.localService),
+            lang: String(v.lang || '').toLowerCase().replace('_', '-'),
+            name: String(v.name || '').toLowerCase()
+        }));
     const sorted = [...list].sort((a, b) => Number(b.local) - Number(a.local));
 
     if (langKey === 'yue') {
         const match =
+            sorted.find(x => (x.lang === 'zh-hk' || x.lang === 'zh-hant-hk' || x.lang.startsWith('yue')) && (x.name.includes('sinji') || x.name.includes('sin-ji'))) ||
             sorted.find(x => x.lang === 'zh-hk' || x.lang.startsWith('yue') || x.lang === 'zh-hant-hk') ||
             sorted.find(x => x.lang.includes('-hk') || x.name.includes('sinji') || x.name.includes('sin-ji') || x.name.includes('cantonese') || x.name.includes('hong kong'));
         return match ? match.v : null;
     }
     if (langKey === 'cmn') {
         const match =
+            sorted.find(x => (x.lang === 'zh-cn' || x.lang === 'zh-hans-cn') && (x.name.includes('tingting') || x.name.includes('ting-ting'))) ||
             sorted.find(x => x.lang === 'zh-cn' || x.lang.startsWith('cmn') || x.lang === 'zh-hans-cn') ||
             sorted.find(x => x.name.includes('tingting') || x.name.includes('ting-ting') || x.name.includes('meijia')) ||
             sorted.find(x => x.lang.startsWith('zh') && !x.lang.includes('hk') && !x.lang.includes('yue'));
@@ -469,41 +528,215 @@ function pickBestVoice(langKey) {
     }
     const match =
         sorted.find(x => x.lang === 'en-us' && (x.name.includes('samantha') || x.name.includes('siri') || x.name.includes('alex') || x.name.includes('google'))) ||
+        sorted.find(x => (x.lang === 'en-gb' || x.lang === 'en-au') && (x.name.includes('daniel') || x.name.includes('karen') || x.name.includes('serena'))) ||
         sorted.find(x => x.lang === 'en-us' || x.lang === 'en-gb') ||
         sorted.find(x => x.lang.startsWith('en'));
     return match ? match.v : null;
 }
 
-function speakCoach(text, force = false, langOverride = null) {
-    if (!text) return;
-    if (!force && !voiceEnabled) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+function showSharkSpeechCaption(text, durationMs = 3800) {
+    const hintText = document.getElementById('poseHintText');
+    const pillInner = document.getElementById('poseHintPillInner');
+    const speakerIcon = document.getElementById('poseHintSpeaker');
+    if (!hintText) return;
 
+    hintText.textContent = text;
+    if (pillInner) {
+        pillInner.classList.add('border-ikeaYellow', 'bg-ikeaBlue/85');
+        pillInner.classList.remove('border-ikeaYellow/60');
+    }
+    if (speakerIcon) {
+        speakerIcon.textContent = '🗣️';
+        speakerIcon.classList.add('animate-pulse');
+    }
+    clearTimeout(speechCaptionTimer);
+    speechCaptionTimer = setTimeout(clearSharkSpeechCaption, durationMs);
+}
+
+function clearSharkSpeechCaption() {
+    clearTimeout(speechCaptionTimer);
+    speechCaptionTimer = null;
+    const hintText = document.getElementById('poseHintText');
+    const pillInner = document.getElementById('poseHintPillInner');
+    const speakerIcon = document.getElementById('poseHintSpeaker');
+    if (hintText && typeof POSES !== 'undefined') {
+        const pose = POSES.find(p => p.id === currentPoseId) || POSES[0];
+        if (pose) hintText.textContent = `${getPoseName(pose)} · ${getPoseCue(pose)}`;
+    }
+    if (pillInner) {
+        pillInner.classList.remove('bg-ikeaBlue/85');
+        pillInner.classList.add('border-ikeaYellow/60');
+    }
+    if (speakerIcon) {
+        speakerIcon.textContent = voiceEnabled ? '🔊' : '🔇';
+        speakerIcon.classList.remove('animate-pulse');
+    }
+}
+
+function speakCoach(text, force = false, langOverride = null, options = {}) {
+    const onDone = typeof options.onDone === 'function' ? options.onDone : null;
+    if (!text) {
+        if (onDone) onDone();
+        return;
+    }
+    if (!force && !voiceEnabled) {
+        if (onDone) onDone();
+        return;
+    }
+
+    // Show live Shark Coach speech caption on camera screen
+    if (!options.silentCaption) {
+        showSharkSpeechCaption(text, Math.max(2600, Math.min(6200, text.length * 220)));
+    }
+
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        if (onDone) onDone();
+        return;
+    }
+
+    setAudioSessionPlayback();
     const langKey = langOverride || voiceLang || 'yue';
     const profile = VOICE_PROFILES[langKey] || VOICE_PROFILES.yue;
+    const ios = isIOSDevice();
+    const reqId = ++speechReqSeq;
+
+    if (options.isWelcome) {
+        welcomeSpeechState = {
+            text,
+            lang: langKey,
+            startedAt: Date.now(),
+            ended: false,
+            interrupted: false,
+            recovered: false
+        };
+    }
+
+    let doneCalled = false;
+    const fireDone = () => {
+        if (doneCalled) return;
+        doneCalled = true;
+        if (onDone) onDone();
+    };
+
+    const runUtterance = (usePickedVoice) => {
+        if (reqId !== speechReqSeq) {
+            fireDone();
+            return;
+        }
+        try {
+            const synth = window.speechSynthesis;
+            if (synth.paused) synth.resume();
+
+            const u = new SpeechSynthesisUtterance(text);
+            // iOS Safari WebKit sounds cleaner and avoids silent hangs at native 1.0 rate/pitch
+            u.rate = ios ? 1.0 : profile.rate;
+            u.pitch = ios ? 1.0 : profile.pitch;
+            u.volume = 1.0;
+
+            const best = usePickedVoice ? pickBestVoice(langKey) : null;
+            if (best) {
+                u.voice = best;
+                u.lang = best.lang || profile.bcp47;
+            } else {
+                u.lang = profile.bcp47;
+            }
+
+            let started = false;
+            let startWatchdog = null;
+
+            // Keep strong reference so Safari WebKit GC never aborts speech mid-utterance
+            window._shakuActiveUtterance = u;
+
+            u.onstart = () => {
+                started = true;
+                speechUnlockedOnIOS = true;
+                clearTimeout(startWatchdog);
+            };
+            u.onend = () => {
+                clearTimeout(startWatchdog);
+                if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null;
+                if (options.isWelcome) welcomeSpeechState.ended = true;
+                if (reqId === speechReqSeq && !options.silentCaption) {
+                    clearTimeout(speechCaptionTimer);
+                    speechCaptionTimer = setTimeout(clearSharkSpeechCaption, 700);
+                }
+                fireDone();
+            };
+            u.onerror = (ev) => {
+                clearTimeout(startWatchdog);
+                if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null;
+                const errCode = ev && ev.error ? String(ev.error) : '';
+                if (options.isWelcome && (errCode === 'interrupted' || errCode === 'canceled')) {
+                    welcomeSpeechState.interrupted = true;
+                }
+                // iOS Safari fallback: if explicit u.voice failed, retry once with pure u.lang
+                if (usePickedVoice && best && reqId === speechReqSeq && errCode !== 'canceled' && errCode !== 'interrupted') {
+                    runUtterance(false);
+                    return;
+                }
+                fireDone();
+            };
+
+            synth.speak(u);
+            if (!ios) speechUnlockedOnIOS = true;
+
+            // iOS watchdog: if a specific u.voice silently stalled without firing onstart, retry once with pure u.lang
+            if (ios && usePickedVoice && best) {
+                startWatchdog = setTimeout(() => {
+                    if (!started && reqId === speechReqSeq && !synth.speaking) {
+                        try { synth.cancel(); } catch (e) {}
+                        setTimeout(() => runUtterance(false), 60);
+                    }
+                }, 750);
+            }
+        } catch (e) {
+            fireDone();
+        }
+    };
 
     try {
         const synth = window.speechSynthesis;
         if (synth.paused) synth.resume();
-        if (synth.speaking || synth.pending) synth.cancel();
-
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = profile.rate;
-        u.pitch = profile.pitch;
-        u.volume = 1.0;
-        const best = pickBestVoice(langKey);
-        if (best) {
-            u.voice = best;
-            u.lang = best.lang || profile.bcp47;
-        } else {
-            u.lang = profile.bcp47;
+        const wasBusy = Boolean(synth.speaking || synth.pending);
+        if (wasBusy) {
+            synth.cancel();
+            // On iOS Safari (after initial gesture unlock), a tiny pause prevents cancel() from wiping the new utterance
+            if (ios && speechUnlockedOnIOS) {
+                setTimeout(() => runUtterance(true), 75);
+                return;
+            }
         }
-        // Keep strong reference so Safari WebKit GC never aborts speech mid-utterance
-        window._shakuActiveUtterance = u;
-        u.onend = () => { if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null; };
-        u.onerror = () => { if (window._shakuActiveUtterance === u) window._shakuActiveUtterance = null; };
-        synth.speak(u);
-    } catch (e) {}
+        runUtterance(true);
+    } catch (e) {
+        fireDone();
+    }
+}
+
+// Re-assert audio playback session & recover welcome speech if iOS getUserMedia interrupted it
+function recoverSpeechAfterCameraStart() {
+    setAudioSessionPlayback();
+    if (!voiceEnabled || !isIOSDevice()) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
+    const now = Date.now();
+    const recentlyWelcomed = welcomeSpeechState.text && (now - welcomeSpeechState.startedAt) < 5500;
+    if (!recentlyWelcomed || welcomeSpeechState.ended || welcomeSpeechState.recovered) return;
+
+    welcomeSpeechState.recovered = true;
+    const synth = window.speechSynthesis;
+    const needsReplay = welcomeSpeechState.interrupted || (!synth.speaking && !synth.pending);
+    if (needsReplay) {
+        const replayText = welcomeSpeechState.text;
+        const replayLang = welcomeSpeechState.lang;
+        setTimeout(() => {
+            if (!voiceEnabled) return;
+            const camScreen = document.getElementById('cameraScreen');
+            if (!camScreen || camScreen.classList.contains('hidden')) return;
+            if (!synth.speaking) {
+                speakCoach(replayText, false, replayLang);
+            }
+        }, 380);
+    }
 }
 
 // Backwards-compatible alias
@@ -511,12 +744,17 @@ function speakCantonese(text, force = false) {
     speakCoach(text, force);
 }
 
-function speakCoachCommand(cmd, params = {}, force = false) {
+function speakCoachCommand(cmd, params = {}, force = false, options = {}) {
     const entry = VOICE_SCRIPTS[cmd];
-    if (!entry) return;
+    if (!entry) {
+        if (options && typeof options.onDone === 'function') options.onDone();
+        return;
+    }
     const fn = entry[voiceLang] || entry.yue;
     if (typeof fn === 'function') {
-        speakCoach(fn(params), force);
+        speakCoach(fn(params), force, null, options);
+    } else if (options && typeof options.onDone === 'function') {
+        options.onDone();
     }
 }
 
@@ -538,6 +776,16 @@ function updateVoiceCoachUI() {
         camVoiceBadge.textContent = voiceEnabled
             ? (uiLang === 'en' ? prof.shortEn : prof.shortZh)
             : '';
+    }
+
+    const hintSpeaker = document.getElementById('poseHintSpeaker');
+    if (hintSpeaker && !speechCaptionTimer) {
+        hintSpeaker.textContent = voiceEnabled ? '🔊' : '🔇';
+    }
+
+    const iosHintBox = document.getElementById('iosVoiceHintBox');
+    if (iosHintBox) {
+        iosHintBox.classList.toggle('hidden', !isIOSDevice());
     }
 
     ['yue', 'cmn', 'en', 'off'].forEach(key => {

@@ -70,6 +70,9 @@ async function startCamera(showHelpOnFail = true) {
         uploadedPhotoImg = null;
         updateCameraStatusBadge();
         showToast('實時鏡頭已開啟！', '📷');
+        if (typeof recoverSpeechAfterCameraStart === 'function') {
+            recoverSpeechAfterCameraStart();
+        }
     } catch (e) {
         if (showHelpOnFail) openCameraHelpModal('⚠️ 瀏覽器暫停咗鏡頭畫面，請改用「手機相機直拍」！');
     }

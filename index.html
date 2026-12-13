@@ -231,11 +231,12 @@
             <button onclick="deselectLiveSticker()" class="px-2 py-1 rounded-full bg-ikeaYellow text-ikeaBlue font-black text-xs active:scale-90">✓</button>
         </div>
 
-        <div id="poseHintPill" class="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-200 max-w-[92vw]" style="bottom: 136px;">
-            <div class="glass-pill text-white px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1.5 shadow-lg whitespace-nowrap border border-ikeaYellow/60">
-                <span class="text-ikeaYellow">🦈</span>
-                <span id="poseHintText">頭歪 15° · 雙手托下巴</span>
-            </div>
+        <div id="poseHintPill" class="absolute left-1/2 -translate-x-1/2 z-20 transition-all duration-200 max-w-[92vw]" style="bottom: 136px;">
+            <button type="button" onclick="speakCurrentTip()" id="poseHintPillInner" class="glass-pill text-white px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1.5 shadow-lg border border-ikeaYellow/60 max-w-[92vw] active:scale-95 transition-all" title="點我聽鯊魚語音教學">
+                <span class="text-ikeaYellow shrink-0">🦈</span>
+                <span id="poseHintText" class="truncate max-w-[70vw]">頭歪 15° · 雙手托下巴</span>
+                <span id="poseHintSpeaker" class="text-[11px] shrink-0 opacity-90">🔊</span>
+            </button>
         </div>
 
         <!-- 5. COLLAPSIBLE FLOATING BOTTOM DRAWER (CLOSED BY DEFAULT!) -->
@@ -335,6 +336,9 @@
                     <button onclick="speakCurrentTip()" data-i18n="replayTip" class="shrink-0 bg-ikeaYellow text-ikeaBlue px-2.5 py-1 rounded-full text-[11px] font-black">🗣️ 讀多次</button>
                 </div>
                 <div id="drawerStepsList" class="grid grid-cols-1 gap-1 text-[11px] font-bold text-blue-100"></div>
+                <div id="iosVoiceHintBox" class="hidden bg-ikeaYellow/15 border border-ikeaYellow/40 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-ikeaYellow leading-snug" data-i18n="iosVoiceHint">
+                    📱 iPhone 如冇聲，請關閉側邊靜音鍵並調高媒體音量
+                </div>
             </div>
         </div>
 
@@ -637,13 +641,13 @@
 
     <script src="js/data.js?v=20261212z"></script>
     <script src="js/state.js?v=20261212z"></script>
-    <script src="js/i18n.js?v=20261212ab"></script>
-    <script src="js/ui-nav.js?v=20261212z"></script>
+    <script src="js/i18n.js?v=20261213a"></script>
+    <script src="js/ui-nav.js?v=20261213a"></script>
     <script src="js/pose-coach.js?v=20261212z"></script>
     <script src="js/stickers.js?v=20261212z"></script>
     <script src="js/ar-headgear.js?v=20261212z"></script>
-    <script src="js/filters-capture.js?v=20261212ab"></script>
-    <script src="js/camera.js?v=20261212z"></script>
+    <script src="js/filters-capture.js?v=20261213a"></script>
+    <script src="js/camera.js?v=20261213a"></script>
     <script src="js/editor.js?v=20261212aa"></script>
     <script src="js/main.js?v=20261212z"></script>
 </body>

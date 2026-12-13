@@ -147,8 +147,31 @@ function cycleTimer() {
     showToast(t('toastTimer', { label }), '⏱️');
 }
 
+function playCountdownTone(isCheese = false) {
+    try {
+        if (typeof setAudioSessionPlayback === 'function') setAudioSessionPlayback();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+            sharedAudioCtx = new AC();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume();
+        }
+        const ctx = sharedAudioCtx;
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isCheese ? 1046 : 660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + (isCheese ? 0.14 : 0.08));
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + (isCheese ? 0.15 : 0.09));
+    } catch (e) {}
+}
+
 function playShutterSound() {
     try {
+        if (typeof setAudioSessionPlayback === 'function') setAudioSessionPlayback();
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
@@ -190,26 +213,45 @@ function runNextFourCutShot() {
     if (!isAutoSequence) return;
     selectSlot(activeSlotIndex);
     const pose = POSES.find(x => x.id === fourCutPoses[activeSlotIndex]) || POSES[0];
-    const leadDelay = voiceEnabled ? 1450 : 120;
-    if (voiceEnabled) {
-        speakCoachCommand('shotStart', { num: activeSlotIndex + 1, pose: getPoseSpokenName(pose) });
-    }
-    setTimeout(() => {
+
+    const startShotCountdown = () => {
         if (!isAutoSequence) return;
         runCountdownAndCapture(() => {
             if (!isAutoSequence) return;
             if (activeSlotIndex < 3) {
-                if (voiceEnabled) speakCoachCommand('shotGood');
+                if (voiceEnabled) {
+                    setTimeout(() => {
+                        if (isAutoSequence) speakCoachCommand('shotGood');
+                    }, 320);
+                }
                 activeSlotIndex++;
-                setTimeout(runNextFourCutShot, 1100);
+                setTimeout(runNextFourCutShot, voiceEnabled ? 1750 : 950);
             } else {
                 isAutoSequence = false;
-                if (voiceEnabled) speakCoachCommand('allDone');
+                if (voiceEnabled) {
+                    setTimeout(() => speakCoachCommand('allDone'), 260);
+                }
                 showToast(t('toastFourCutDone'), '🎞️');
-                setTimeout(openEditor, 700);
+                setTimeout(openEditor, 850);
             }
         });
-    }, leadDelay);
+    };
+
+    if (!voiceEnabled) {
+        setTimeout(startShotCountdown, 150);
+        return;
+    }
+
+    // Let iPhone finish reading the pose announcement before starting "3, 2, 1" (avoids iOS cancel() bug)
+    let started = false;
+    const goOnce = () => {
+        if (started) return;
+        started = true;
+        clearTimeout(safetyTimer);
+        setTimeout(startShotCountdown, 220);
+    };
+    const safetyTimer = setTimeout(goOnce, 2600);
+    speakCoachCommand('shotStart', { num: activeSlotIndex + 1, pose: getPoseSpokenName(pose) }, false, { onDone: goOnce });
 }
 
 function triggerShutterCapture() {
@@ -224,10 +266,10 @@ function triggerShutterCapture() {
         } else {
             renderFourCutMiniSlots();
             if (capturedCanvases.every(c => c !== null)) {
-                if (voiceEnabled) speakCoachCommand('allDone');
+                if (voiceEnabled) setTimeout(() => speakCoachCommand('allDone'), 260);
                 showToast(t('toastFourCutReady'), '🎞️');
             } else {
-                if (voiceEnabled) speakCoachCommand('shotGood');
+                if (voiceEnabled) setTimeout(() => speakCoachCommand('shotGood'), 260);
                 const nextEmpty = capturedCanvases.findIndex(c => c === null);
                 if (nextEmpty !== -1) selectSlot(nextEmpty);
             }
@@ -266,18 +308,20 @@ function runCountdownAndCapture(onDone) {
         num.classList.add('animate-count-pop');
 
         if (count > 0) {
-            if (voiceEnabled) speakCoachCommand('countdown', { n: count });
+            playCountdownTone(false);
+            if (voiceEnabled) speakCoachCommand('countdown', { n: count }, false, { silentCaption: true });
             count--;
-            setTimeout(tick, 950);
+            setTimeout(tick, 1020);
         } else {
-            if (voiceEnabled) speakCoachCommand('cheese');
+            playCountdownTone(true);
+            if (voiceEnabled) speakCoachCommand('cheese', {}, false, { silentCaption: true });
             setTimeout(() => {
                 ov.classList.add('hidden');
                 ov.classList.remove('flex');
                 isCountingDown = false;
                 captureCurrentFrame();
                 onDone();
-            }, 340);
+            }, 540);
         }
     };
     tick();

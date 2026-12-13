@@ -51,7 +51,7 @@ function enterCameraMode(mode) {
 
     if (voiceEnabled) {
         const activePose = POSES.find(p => p.id === currentPoseId) || POSES[0];
-        speakCoachCommand('welcome', { pose: getPoseSpokenName(activePose) });
+        speakCoachCommand('welcome', { pose: getPoseSpokenName(activePose) }, false, { isWelcome: true });
     }
 
     startRenderLoop();
