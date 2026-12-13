@@ -1,0 +1,10 @@
+{
+  "name": "Rosie Rabbit 兔仔影相館 · Rosie Rabbit cam",
+  "short_name": "Rosie Rabbit cam",
+  "description": "Rosie Rabbit 全螢幕毛絨兔仔貼紙自拍館 · 人生四格 & AR 兔仔頭套",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#E5538E",
+  "theme_color": "#E5538E",
+  "orientation": "portrait"
+}

@@ -1,0 +1,33 @@
+name: Deploy Rosie Rabbit cam to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'rosie-rabbit-cam/**'
+      - '.github/workflows/deploy-rosie-cloudflare.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare Rosie static site bundle
+        run: |
+          mkdir -p _site_rosie
+          cp -r rosie-rabbit-cam/. _site_rosie/
+
+      - name: Deploy Rosie Rabbit cam to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site_rosie --project-name=rosierabbitcam --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

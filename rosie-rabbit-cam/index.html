@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rosie Rabbit cam">
+    <meta name="theme-color" content="#E5538E">
+    <link rel="manifest" href="manifest.json">
+    <title>Rosie 兔仔影相館 · Rosie Rabbit cam</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Berkshire Swash, Zen Maru Gothic, Noto Sans TC & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Inter:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rosiePink: '#E85A93',
+                        rosieBlush: '#FFB3D4',
+                        rosieCream: '#FFF5F8',
+                        rosieOat: '#D6C3AE',
+                        rosieMocha: '#5C4033',
+                        rosieGold: '#FFE066',
+                        coralAccent: '#FF5A79',
+                        charcoal: '#3A2A24'
+                    },
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'Inter', 'sans-serif'],
+                        swash: ['"Berkshire Swash"', 'cursive']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <link rel="stylesheet" href="css/styles.css?v=20261214a">
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Hidden Live Video Source (rendered onto full-screen #cameraCanvas) -->
+    <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
+    <!-- Single persistent HTML5 Audio element (unlocked on first iPhone tap; works with Silent Mode & live camera) -->
+    <audio id="rosieVoiceAudio" playsinline webkit-playsinline preload="auto" class="hidden"></audio>
+
+    <!-- Hidden Native Camera & Gallery Inputs -->
+    <input type="file" id="nativeCameraInput" accept="image/*" capture="user" class="hidden" onchange="handlePhotoUpload(event, true)">
+    <input type="file" id="galleryUploadInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, false)">
+
+    <!-- ========================================== -->
+    <!-- SCREEN 1: Y2K ROSIE RABBIT PURIKURA LANDING-->
+    <!-- ========================================== -->
+    <section id="modeScreen" class="y2k-rosie-bg min-h-screen flex flex-col text-white">
+        <!-- Decorative Y2K Halftones, Soft Bokeh Orbs, Plush Star Tails & Pixel Charms -->
+        <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+            <div class="y2k-halftone absolute -top-10 -right-10 w-64 h-64 opacity-95"></div>
+            <div class="y2k-halftone absolute -top-14 -left-14 w-48 h-48 opacity-65"></div>
+            <div class="y2k-halftone absolute -bottom-14 -left-14 w-52 h-52 opacity-60"></div>
+            <div class="y2k-halftone absolute -bottom-14 -right-14 w-52 h-52 opacity-60"></div>
+
+            <!-- Soft Dreamy Glowing Bokeh Spheres -->
+            <div class="absolute top-20 left-[18%] w-16 h-16 rounded-full bg-white/20 blur-xl"></div>
+            <div class="absolute top-48 left-[14%] w-10 h-10 rounded-full bg-amber-100/30 blur-md"></div>
+            <div class="absolute top-36 right-[16%] w-20 h-20 rounded-full bg-pink-200/25 blur-xl"></div>
+            <div class="absolute top-60 right-[22%] w-12 h-12 rounded-full bg-amber-50/25 blur-lg"></div>
+
+            <!-- Left Top: Tilted Cream Boutique Hang-Tag -->
+            <svg class="y2k-charm-float absolute top-24 left-4 sm:left-8 w-10 h-6 opacity-95 -rotate-12 drop-shadow-[0_4px_8px_rgba(90,22,54,0.28)]" style="animation-delay:0s;" viewBox="0 0 44 26">
+                <path d="M9 2 H40 Q42 2 42 4 V22 Q42 24 40 24 H9 L2 13 Z" fill="#FFF2B2"/>
+                <circle cx="10" cy="13" r="2.6" fill="#C9467E"/>
+            </svg>
+
+            <!-- Left Mid: Glowing Y2K 8-Bit Pixel Cross Star -->
+            <svg class="y2k-twinkle absolute top-36 left-6 sm:left-14 w-11 h-11 drop-shadow-[0_0_10px_rgba(255,240,166,0.9)]" style="animation-delay:0.4s;" viewBox="0 0 28 28" shape-rendering="crispEdges">
+                <rect x="12" y="1" width="4" height="26" fill="#FDE68A" opacity="0.60"/>
+                <rect x="1" y="12" width="26" height="4" fill="#FDE68A" opacity="0.60"/>
+                <rect x="12" y="4" width="4" height="20" fill="#FFE066"/>
+                <rect x="4" y="12" width="20" height="4" fill="#FFE066"/>
+                <rect x="9" y="9" width="10" height="10" fill="#FFF9DB" opacity="0.88"/>
+                <rect x="11" y="11" width="6" height="6" fill="#FFFFFF"/>
+            </svg>
+
+            <!-- Left Lower: Authentic Y2K 8-Bit Pixel Pink Heart with White Pixel Outline -->
+            <svg class="y2k-charm-float absolute top-52 left-3 sm:left-9 w-10 h-9 -rotate-12 drop-shadow-[0_4px_10px_rgba(184,51,106,0.45)]" style="animation-delay:0.9s;" viewBox="0 0 18 16" shape-rendering="crispEdges">
+                <path d="M3 1h4v1h1v1h2V2h1V1h4v1h1v1h1v4h-1v2h-1v1h-1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5v-1H4v-1H3V9H2V7H1V3h1V2h1V1z" fill="#FFFFFF"/>
+                <path d="M3 2h4v1h1v1h2V3h1V2h4v1h1v4h-1v2h-1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5v-1H4V9H3V7H2V3h1V2z" fill="#FF85B8"/>
+                <rect x="3" y="3" width="3" height="2" fill="#FFD1E8"/>
+                <rect x="4" y="3" width="1" height="1" fill="#FFFFFF"/>
+                <rect x="11" y="3" width="3" height="2" fill="#FFB3D4"/>
+                <path d="M5 10h2v1h4v-1h2V9h1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5v-1z" fill="#DB3E7E"/>
+            </svg>
+
+            <!-- Right Top: Plush Oat-Beige Rosie Star-Tail Charm! -->
+            <svg class="y2k-charm-float absolute top-20 right-5 sm:right-12 w-11 h-11 rotate-12 drop-shadow-[0_4px_12px_rgba(90,22,54,0.32)]" style="animation-delay:0.2s;" viewBox="0 0 40 40">
+                <defs>
+                    <radialGradient id="y2kOatStar" cx="35%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#F7EFE5"/>
+                        <stop offset="65%" stop-color="#DFCCB7"/>
+                        <stop offset="100%" stop-color="#BFA68E"/>
+                    </radialGradient>
+                </defs>
+                <path d="M20 3 Q22.8 11.5 24 13.8 Q26.5 14 35.5 14.8 Q28.5 20 27 22 Q28 24.8 30.2 34 Q22.5 29 20 28 Q17.5 29 9.8 34 Q12 24.8 13 22 Q11.5 20 4.5 14.8 Q13.5 14 16 13.8 Q17.2 11.5 20 3 Z" fill="url(#y2kOatStar)" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>
+
+            <!-- Right Mid: Tilted Oat-Cream Hang-Tag -->
+            <svg class="y2k-charm-float absolute top-36 right-3 sm:right-7 w-10 h-6 opacity-95 rotate-12 drop-shadow-[0_4px_8px_rgba(90,22,54,0.28)]" style="animation-delay:0.7s;" viewBox="0 0 44 26">
+                <path d="M9 2 H40 Q42 2 42 4 V22 Q42 24 40 24 H9 L2 13 Z" fill="#EFE2D3"/>
+                <circle cx="10" cy="13" r="2.6" fill="#E85A93"/>
+            </svg>
+
+            <!-- Right Mid-Lower: Smaller Golden Sparkle -->
+            <svg class="y2k-twinkle absolute top-44 right-11 sm:right-16 w-6 h-6" style="animation-delay:1.1s;" viewBox="0 0 24 24">
+                <path d="M12 1 Q12 10 23 12 Q12 14 12 23 Q12 14 1 12 Q12 10 12 1 Z" fill="#FFF0A6" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+
+            <!-- Right Lower: 3D Iridescent Pearly Bubble Heart -->
+            <svg class="y2k-charm-float absolute top-52 right-4 sm:right-10 w-10 h-10 rotate-6 drop-shadow-[0_4px_12px_rgba(255,220,235,0.65)]" style="animation-delay:1.3s;" viewBox="0 0 36 34">
+                <defs>
+                    <radialGradient id="y2kIridHeart" cx="35%" cy="32%" r="70%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="35%" stop-color="#FEF3C7"/>
+                        <stop offset="68%" stop-color="#FBCFE8"/>
+                        <stop offset="100%" stop-color="#E9D5FF"/>
+                    </radialGradient>
+                </defs>
+                <path d="M18 31 C18 31 3 21.5 3 11.8 C3 6.5 7.2 2.8 11.8 2.8 C14.8 2.8 16.9 4.4 18 6.4 C19.1 4.4 21.2 2.8 24.2 2.8 C28.8 2.8 33 6.5 33 11.8 C33 21.5 18 31 18 31 Z" fill="url(#y2kIridHeart)" stroke="#FFFFFF" stroke-width="2"/>
+                <ellipse cx="12" cy="10" rx="3.4" ry="1.9" transform="rotate(-30 12 10)" fill="#FFFFFF" opacity="0.88"/>
+            </svg>
+        </div>
+
+        <!-- Header -->
+        <header class="relative z-10 px-4 pb-2 flex items-center justify-between gap-2 max-w-4xl w-full mx-auto" style="padding-top: max(14px, env(safe-area-inset-top));">
+            <div class="y2k-pink-pill px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-white font-black text-xs sm:text-sm tracking-wide shrink-0">
+                <span>🐰</span><span data-i18n="brandBadge">Rosie 兔仔影相館</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleUILang()" id="modeLangBtn" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-black border border-white/30 shadow-sm active:scale-95 transition-transform">
+                    EN
+                </button>
+                <button onclick="cycleVoiceCoach()" id="modeVoiceBtn" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-bold flex items-center gap-1 border border-white/30 shadow-sm active:scale-95 transition-transform">
+                    <span class="voice-icon">🔊</span>
+                    <span id="modeVoiceLabel">廣東話導師</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Center Content -->
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-3 pt-0 max-w-3xl w-full mx-auto gap-3">
+            <!-- Animated Plush Rosie Rabbit Hero Mascot & Y2K Swash Title -->
+            <div class="text-center flex flex-col items-center">
+                <div id="landingMascot" onclick="landingPoseIdx++; renderLandingMascot();" class="w-48 h-48 sm:w-56 sm:h-52 -mb-2 flex items-center justify-center cursor-pointer active:scale-95 transition-transform" title="點我換 Rosie 可愛 Pose！"></div>
+                <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FFF0A6] via-[#FFF8E7] to-[#FFD1E8] text-rosieMocha font-black px-5 py-1.5 rounded-full text-xs sm:text-sm shadow-[0_4px_14px_rgba(90,22,54,0.26)] mb-1.5 border-2 border-white/90">
+                    <span>⭐</span><span data-i18n="landingTagline">貼紙相機 · 星星尾兔仔自拍館</span>
+                </div>
+                <h1 class="y2k-swash-title text-[40px] sm:text-5xl leading-tight tracking-wide select-none">
+                    Rosie Rabbit cam
+                </h1>
+                <p data-i18n="landingHeadline" class="y2k-headline-stroke text-lg sm:text-2xl font-black mt-1 tracking-wider">
+                    今日想點影相呀？
+                </p>
+            </div>
+
+            <!-- Symmetrical Soft-Fading Gradient Mode Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                <!-- Card 1: 單張打卡模式 (White -> Warm Oat Milk fade) -->
+                <button onclick="enterCameraMode('single')" class="y2k-fade-card y2k-fade-card-oat group rounded-[28px] p-4 sm:p-5 text-left hover:brightness-[1.03] active:scale-[0.985] transition-all flex items-center justify-between gap-3">
+                    <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-amber-100/80 flex items-center justify-center text-lg shrink-0">📷</span>
+                            <span data-i18n="singleBadge" class="bg-rosieGold text-rosieMocha text-xs font-black px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap">單張打卡</span>
+                        </div>
+                        <h2 data-i18n="singleTitle" class="text-xl sm:text-2xl font-black text-rosieMocha tracking-wide">單張打卡模式</h2>
+                        <p data-i18n="singleDesc" class="text-xs text-rosieMocha/75 font-bold leading-relaxed">
+                            9:16 海報 · 兔仔頭套 · 貼紙
+                        </p>
+                    </div>
+
+                    <!-- Sample Finished Rosie Single 9:16 Preview -->
+                    <div class="shrink-0 w-[86px] sm:w-[96px] transition-transform group-hover:scale-105">
+                        <img src="assets/sample-single.jpg?v=20261214a" alt="單張打卡示範" class="w-full h-auto rounded-xl drop-shadow-lg">
+                    </div>
+                </button>
+
+                <!-- Card 2: 四格打卡模式 (White -> Strawberry Blush fade) -->
+                <button onclick="enterCameraMode('fourcut')" class="y2k-fade-card y2k-fade-card-pink group rounded-[28px] p-4 sm:p-5 text-left hover:brightness-[1.03] active:scale-[0.985] transition-all flex items-center justify-between gap-3 relative mt-1 sm:mt-0">
+                    <div data-i18n="hotBadge" class="absolute -top-2.5 right-4 bg-gradient-to-r from-[#FF5A79] to-[#E85A93] text-white text-[11px] font-black px-3 py-0.5 rounded-full shadow-md border border-white/75 z-10">
+                        🔥 人氣推薦
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-pink-100/90 flex items-center justify-center text-lg shrink-0">🎞️</span>
+                            <span data-i18n="fourCutBadge" class="bg-gradient-to-r from-[#E85A93] to-[#FF8EC2] text-white text-xs font-black px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap">四格打卡</span>
+                        </div>
+                        <h2 data-i18n="fourCutTitle" class="text-xl sm:text-2xl font-black text-rosieMocha tracking-wide">四格打卡模式</h2>
+                        <p data-i18n="fourCutDesc" class="text-xs text-rosieMocha/75 font-bold leading-relaxed">
+                            1×4 / 2×2 · 自動四連拍
+                        </p>
+                    </div>
+
+                    <!-- Sample Finished Rosie 1x4 Strip Preview -->
+                    <div class="shrink-0 w-[80px] sm:w-[90px] transition-transform group-hover:scale-105">
+                        <img src="assets/sample-fourcut.jpg?v=20261214a" alt="四格打卡示範" class="w-full h-auto rounded-xl drop-shadow-lg">
+                    </div>
+                </button>
+            </div>
+
+            <!-- Subtle Footer -->
+            <div class="text-[11px] font-bold text-pink-50/90 tracking-wide pt-1 pb-2 flex items-center gap-1.5">
+                <span>🐰</span><span data-i18n="landingFooter">Rosie 兔仔影相館 · Rosie Rabbit cam</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2: FULL-SCREEN NATIVE CAMERA UI     -->
+    <!-- ========================================== -->
+    <section id="cameraScreen" class="hidden">
+
+        <!-- 1. EDGE-TO-EDGE FULL-SCREEN LIVE CAMERA CANVAS -->
+        <canvas id="cameraCanvas"></canvas>
+
+        <!-- 1B. SELFIE SCREEN RING FILL-LIGHT OVERLAY -->
+        <div id="screenFillLightOverlay" class="hidden absolute inset-0 pointer-events-none z-10 transition-all duration-300"></div>
+
+        <!-- 2. CENTER ROSIE RABBIT POSE COACH OVERLAY -->
+        <div id="centerOverlay" class="absolute pointer-events-none z-10 flex items-center justify-center" style="top: 46%; left: 50%; transform: translate(-50%, -50%); width: min(88vw, 420px); height: min(56dvh, 420px);">
+            <div id="centerOverlayInner" class="w-full h-full flex items-center justify-center transition-transform duration-150" style="opacity: 0.72; transform: scale(1);"></div>
+        </div>
+
+        <!-- 3. ULTRA-COMPACT FLOATING TOP HUD -->
+        <div class="absolute top-0 left-0 right-0 z-20 px-2.5 sm:px-3 pt-2.5 pb-5 pointer-events-none" style="background: linear-gradient(to bottom, rgba(45,18,32,0.62) 0%, rgba(45,18,32,0.22) 70%, transparent 100%); padding-top: max(10px, env(safe-area-inset-top));">
+            <div class="flex items-center justify-between gap-1.5 pointer-events-auto">
+                <!-- Left: Back + Camera Status -->
+                <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+                    <button onclick="openModeScreen()" class="glass-pill text-white px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 active:scale-95 transition-transform">
+                        <span>←</span><span data-i18n="backMode">模式</span>
+                    </button>
+                    <button id="camStatusBadge" onclick="onCameraStatusClick()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 shrink-0 shadow active:scale-95 transition-all bg-rosieGold text-rosieMocha">
+                        <span>🎬</span><span>示範<span class="hidden sm:inline">影樓</span></span>
+                    </button>
+                </div>
+
+                <!-- Right: Compact Circular Icon Buttons -->
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button id="btnTopFillLight" onclick="cycleFillLight()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="柔光補光燈">💡</button>
+                    <button id="btnTopMirror" onclick="toggleMirror()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="鏡像翻轉">🪞</button>
+                    <button id="btnTopFlip" onclick="switchCameraFacing()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="切換前後鏡頭">🔄</button>
+                    <button onclick="cycleVoiceCoach()" class="glass-pill h-7 sm:h-8 px-2 rounded-full text-white text-[10px] sm:text-xs font-black flex items-center justify-center gap-0.5 active:scale-90 transition-transform" title="切換語音指導語言">
+                        <span class="voice-icon">🔊</span><span id="camVoiceLangTag">粵語</span>
+                    </button>
+                    <button onclick="triggerNativeCameraShoot()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rosieGold text-rosieMocha border border-white text-xs sm:text-sm flex items-center justify-center shadow active:scale-90 transition-transform" title="手機原生相機直拍">📸</button>
+                    <button onclick="toggleFullscreenMode()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="全螢幕">⛶</button>
+                </div>
+            </div>
+
+            <!-- 4-CUT SLIM FLOATING SLOT STRIP -->
+            <div id="fourCutFloatingBar" class="hidden mt-2 flex items-center justify-between gap-1.5 pointer-events-auto">
+                <div id="fourCutMiniSlots" class="flex items-center gap-1.5 flex-1 min-w-0"></div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="btnMiniLayoutToggle" onclick="toggleFourCutLayout()" class="glass-pill text-rosieGold px-2 py-1 rounded-lg text-[11px] font-black whitespace-nowrap">
+                        1×4
+                    </button>
+                    <button id="btnMiniFinish4Cut" onclick="openEditor()" data-i18n="finish4Cut" class="hidden bg-rosiePink text-white px-2.5 py-1 rounded-lg text-[11px] font-black whitespace-nowrap shadow animate-pulse">
+                        ✨ 整靚相
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. COMPACT POSE HINT PILL & FLOATING LIVE STICKER CONTROLS -->
+        <div id="liveStickerControls" class="hidden absolute left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap transition-all duration-200" style="bottom: 176px;">
+            <span data-i18n="stickerLabel" class="text-[11px] font-black text-rosieBlush pl-1">貼紙：</span>
+            <button onclick="modifySelectedLiveSticker('scale', 0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
+            <button onclick="modifySelectedLiveSticker('scale', -0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
+            <button onclick="modifySelectedLiveSticker('rot', 15)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">↻</button>
+            <button onclick="deleteSelectedLiveSticker()" class="px-2 py-1 rounded-full bg-coralAccent text-white font-black text-xs active:scale-90">🗑️</button>
+            <button onclick="deselectLiveSticker()" class="px-2 py-1 rounded-full bg-rosieGold text-rosieMocha font-black text-xs active:scale-90">✓</button>
+        </div>
+
+        <div id="poseHintPill" class="absolute left-1/2 -translate-x-1/2 z-20 transition-all duration-200 max-w-[92vw]" style="bottom: 136px;">
+            <button type="button" onclick="speakCurrentTip()" id="poseHintPillInner" class="glass-pill text-white px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1.5 shadow-lg border border-rosieBlush/70 max-w-[92vw] active:scale-95 transition-all" title="點我聽 Rosie 語音教學">
+                <span class="text-rosieBlush shrink-0">🐰</span>
+                <span id="poseHintText" class="truncate max-w-[70vw]">頭歪 15° · 雙手托下巴</span>
+                <span id="poseHintSpeaker" class="text-[11px] shrink-0 opacity-90">🔊</span>
+            </button>
+        </div>
+
+        <!-- 5. COLLAPSIBLE FLOATING BOTTOM DRAWER (CLOSED BY DEFAULT!) -->
+        <div id="floatingDrawer" class="hidden absolute left-2.5 right-2.5 z-30 glass-sheet rounded-2xl p-3 text-white shadow-2xl max-w-xl mx-auto" style="bottom: calc(122px + env(safe-area-inset-bottom));">
+            <div class="flex items-center justify-between mb-2">
+                <span id="drawerTitle" class="text-xs font-black text-rosieBlush">💃 揀選 Pose</span>
+                <button onclick="closeDrawer()" class="w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-black flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- TAB 1: POSE SELECTOR -->
+            <div id="drawerTab-pose" class="hidden">
+                <div id="drawerPoseStrip" class="flex gap-2 overflow-x-auto pb-1 hide-scrollbar snap-x"></div>
+            </div>
+
+            <!-- TAB 2: AR ROSIE HEADGEAR, LIVE STICKERS & 8 PIXEL FILTERS -->
+            <div id="drawerTab-ar" class="hidden space-y-2.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+                    <button id="btnARHeadgearToggle" onclick="toggleRosieHeadgear()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-black border-2 transition-all flex items-center gap-1.5 bg-rosieGold text-rosieMocha border-white">
+                        <span>🐰</span><span data-i18n="arHeadgearBtn">Rosie 頭套 AR</span>
+                        <span id="arStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    </button>
+                    <div id="arStyleButtons" class="flex items-center gap-1.5"></div>
+                </div>
+
+                <!-- AR Size & Vertical Offset Sliders -->
+                <div id="arTuningBox" class="hidden bg-black/35 rounded-xl p-2 space-y-1.5 border border-white/10">
+                    <div class="flex items-center justify-between text-[11px] text-pink-200 font-bold">
+                        <span id="arTrackStatusText">🎭 示範追蹤中</span>
+                        <span data-i18n="arTuningHint" class="text-white/70">雙指縮放 / 滑桿微調</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="flex items-center gap-1.5">
+                            <span data-i18n="arScale" class="text-[11px] font-bold shrink-0">📏 大細</span>
+                            <input type="range" id="arScaleSlider" min="50" max="180" value="105" oninput="updateHeadgearTuning()" class="flex-1 min-w-0 accent-rosieBlush">
+                            <span id="arScaleLabel" class="text-[11px] font-black text-rosieBlush w-10 text-right">105%</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span data-i18n="arOffset" class="text-[11px] font-bold shrink-0">↕️ 高低</span>
+                            <input type="range" id="arOffsetSlider" min="-80" max="80" value="0" oninput="updateHeadgearTuning()" class="flex-1 min-w-0 accent-rosieBlush">
+                            <span id="arOffsetLabel" class="text-[11px] font-black text-rosieBlush w-10 text-right">0px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live On-Screen Rosie Stickers -->
+                <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pt-0.5">
+                    <span data-i18n="liveStickersLabel" class="text-[11px] font-black text-white/70 shrink-0">✨ 螢幕貼紙：</span>
+                    <div id="drawerLiveStickerStrip" class="flex items-center gap-1.5"></div>
+                    <button id="btnClearLiveStickers" onclick="clearLiveStickers()" data-i18n="clearBtn" class="hidden shrink-0 px-2 py-1 rounded-full text-[11px] font-black bg-coralAccent/90 text-white">🗑️ 清空</button>
+                </div>
+
+                <!-- 8 Pixel Filters -->
+                <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pt-0.5">
+                    <span data-i18n="filterLabel" class="text-[11px] font-black text-white/70 shrink-0">🎨 濾鏡：</span>
+                    <div id="drawerFilterStrip" class="flex items-center gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: OVERLAY ASSIST SETTINGS -->
+            <div id="drawerTab-assist" class="hidden space-y-2.5">
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button onclick="setOverlayMode('rosie')" id="ovBtn-rosie" data-i18n="ovMascot" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-rosiePink text-white">🐰 中心兔仔</button>
+                    <button onclick="setOverlayMode('outline')" id="ovBtn-outline" data-i18n="ovOutline" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">📐 人形框</button>
+                    <button onclick="setOverlayMode('combo')" id="ovBtn-combo" data-i18n="ovCombo" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">✨ 兔仔＋框</button>
+                    <button onclick="setOverlayMode('none')" id="ovBtn-none" data-i18n="ovNone" class="py-1.5 px-1 rounded-xl text-[11px] font-black bg-white/15 text-white">🚫 隱藏</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3 bg-black/35 rounded-xl p-2 border border-white/10">
+                    <div class="flex items-center gap-1.5">
+                        <span data-i18n="ovOpacity" class="text-[11px] font-bold shrink-0">👁️ 透明</span>
+                        <input type="range" id="ovOpacitySlider" min="15" max="95" value="72" oninput="updateOverlaySettings()" class="flex-1 min-w-0 accent-rosieBlush">
+                        <span id="ovOpacityLabel" class="text-[11px] font-black text-rosieBlush w-8 text-right">72%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span data-i18n="ovScale" class="text-[11px] font-bold shrink-0">🔍 大小</span>
+                        <input type="range" id="ovScaleSlider" min="60" max="140" value="100" oninput="updateOverlaySettings()" class="flex-1 min-w-0 accent-rosieBlush">
+                        <span id="ovScaleLabel" class="text-[11px] font-black text-rosieBlush w-9 text-right">100%</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-black/35 rounded-xl p-2 border border-white/10">
+                    <button type="button" id="btnGridToggle" onclick="toggleRuleOfThirdsGrid()" data-i18n="gridBtn" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-black bg-white/15 text-white transition-all">⊞ 九宮格</button>
+                    <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                        <span data-i18n="exposureLabel" class="text-[11px] font-bold shrink-0">☀️ 亮度</span>
+                        <input type="range" id="camExposureSlider" min="-20" max="35" value="0" oninput="updateCameraExposure()" class="flex-1 min-w-0 accent-rosieBlush">
+                        <button type="button" id="camExposureLabel" onclick="resetCameraExposure()" title="點擊重設亮度" class="text-[11px] font-black text-rosieBlush w-10 text-right shrink-0">0%</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: TRILINGUAL VOICE COACH & POSE TIPS -->
+            <div id="drawerTab-tip" class="hidden space-y-2">
+                <div class="bg-black/35 rounded-xl p-2 border border-white/10 space-y-1.5">
+                    <div data-i18n="voiceLangTitle" class="text-[11px] font-black text-rosieBlush">🎙️ 語音導師語言：</div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="setVoiceLang('yue')" id="voiceLangBtn-yue" class="flex-1 py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-rosiePink text-white shadow whitespace-nowrap transition-all">🇭🇰 廣東話</button>
+                        <button onclick="setVoiceLang('cmn')" id="voiceLangBtn-cmn" class="flex-1 py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-white/15 text-white hover:bg-white/25 whitespace-nowrap transition-all">🇨🇳 普通話</button>
+                        <button onclick="setVoiceLang('en')" id="voiceLangBtn-en" class="flex-1 py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-white/15 text-white hover:bg-white/25 whitespace-nowrap transition-all">🇬🇧 English</button>
+                        <button onclick="setVoiceLang('off')" id="voiceLangBtn-off" data-i18n="voiceOffShort" class="flex-1 py-1.5 px-1.5 rounded-xl text-[11px] font-black bg-white/15 text-white hover:bg-white/25 whitespace-nowrap transition-all">🔇 靜音</button>
+                    </div>
+                </div>
+                <div class="flex items-start justify-between gap-2 bg-white/10 rounded-xl p-2.5">
+                    <p id="drawerSpeechText" class="text-xs font-bold text-white leading-relaxed"></p>
+                    <button onclick="speakCurrentTip()" data-i18n="replayTip" class="shrink-0 bg-rosieGold text-rosieMocha px-2.5 py-1 rounded-full text-[11px] font-black">🗣️ 讀多次</button>
+                </div>
+                <div id="drawerStepsList" class="grid grid-cols-1 gap-1 text-[11px] font-bold text-pink-100"></div>
+                <div id="iosVoiceHintBox" class="hidden bg-rosieBlush/20 border border-rosieBlush/50 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-rosieBlush leading-snug" data-i18n="iosVoiceHint">
+                    🔊 已啟用 iPhone 原生語音 · 請確保媒體音量已開啟
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. BOTTOM FLOATING TAB BAR + NATIVE THUMB-ZONE SHUTTER DOCK -->
+        <div class="absolute bottom-0 left-0 right-0 z-30 px-2.5 sm:px-3 pt-4 flex flex-col items-center gap-2" style="background: linear-gradient(to top, rgba(45,18,32,0.84) 0%, rgba(45,18,32,0.48) 72%, transparent 100%); padding-bottom: max(12px, env(safe-area-inset-bottom));">
+            <div class="flex items-center justify-center gap-1 sm:gap-1.5 max-w-md w-full">
+                <button onclick="toggleDrawerTab('pose')" id="tabBtn-pose" data-i18n="tabPose" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💃 揀Pose</button>
+                <button onclick="toggleDrawerTab('ar')" id="tabBtn-ar" data-i18n="tabAr" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">🐰 頭套/貼紙</button>
+                <button onclick="toggleDrawerTab('assist')" id="tabBtn-assist" data-i18n="tabAssist" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">📐 輔助線</button>
+                <button onclick="toggleDrawerTab('tip')" id="tabBtn-tip" data-i18n="tabTip" class="glass-pill flex-1 py-1.5 px-1.5 sm:px-2 rounded-full text-[11px] font-black text-white whitespace-nowrap transition-all">💡 語音貼士</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-1 sm:gap-2 max-w-md w-full whitespace-nowrap">
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button onclick="cycleTimer()" id="btnTimerCycle" class="glass-pill text-white px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 active:scale-95 transition-transform">
+                        <span>⏱️</span><span id="timerLabel">3秒</span>
+                    </button>
+                    <button onclick="pickRandomPose()" class="glass-pill text-white w-8 h-8 sm:w-9 sm:h-9 rounded-full text-sm sm:text-base flex items-center justify-center active:scale-95 transition-transform" title="隨機 Pose">
+                        🎲
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button id="btnAutoFourCut" onclick="startAutoFourCutSequence()" class="hidden bg-rosiePink hover:brightness-105 active:scale-95 text-white px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-[11px] sm:text-xs font-black shadow-lg items-center gap-1">
+                        <span>🎬</span><span data-i18n="autoFourCut">四連拍</span>
+                    </button>
+                    <button id="btnMainShutter" onclick="triggerShutterCapture()" class="native-shutter-btn" aria-label="影相">
+                        <div class="native-shutter-inner">
+                            <span class="text-lg sm:text-xl">🐰</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button onclick="toggleKeepMascot()" id="btnKeepMascot" class="glass-pill text-white px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1 active:scale-95 transition-all">
+                        <span>🐰</span><span data-i18n="keepMascot">合照</span>
+                    </button>
+                    <button onclick="document.getElementById('galleryUploadInput').click()" class="glass-pill text-white w-8 h-8 sm:w-9 sm:h-9 rounded-full text-sm sm:text-base flex items-center justify-center active:scale-95 transition-transform" title="相簿揀相">
+                        🖼️
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Countdown Overlay (with 1-Tap Cancel Button!) -->
+        <div id="countdownOverlay" class="hidden absolute inset-0 bg-black/35 backdrop-blur-[2px] z-40 flex-col items-center justify-center pointer-events-none">
+            <div id="countdownSlotPill" class="hidden bg-rosiePink text-white border-2 border-rosieGold px-4 py-1 rounded-full text-sm font-black mb-2 shadow-lg">
+                第 1 / 4 格
+            </div>
+            <div id="countdownNumber" class="text-8xl font-black text-rosieGold drop-shadow-[0_6px_0_#B8336A] animate-count-pop">3</div>
+            <button type="button" onclick="cancelCountdownCapture()" data-i18n="cancelShot" class="pointer-events-auto mt-6 px-5 py-2 rounded-full bg-black/65 hover:bg-black/80 text-white border border-white/35 text-xs font-black shadow-lg active:scale-95 transition-transform">✕ 取消拍攝</button>
+        </div>
+
+        <!-- White Shutter Flash -->
+        <div id="shutterFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-50"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 3: Y2K ROSIE RABBIT IG-STORY EDITOR -->
+    <!-- ========================================== -->
+    <section id="editorScreen" class="y2k-rosie-bg hidden min-h-[100dvh] flex-col text-white">
+        <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+            <svg class="absolute top-24 left-3 w-7 h-4 opacity-75 -rotate-12" viewBox="0 0 40 24">
+                <path d="M8 2 H38 V22 H8 L2 12 Z" fill="#FFF2B2"/>
+                <circle cx="9" cy="12" r="2.2" fill="#E85A93"/>
+            </svg>
+            <svg class="absolute top-28 right-4 w-6 h-6 opacity-80" viewBox="0 0 24 24">
+                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#FFF0A6" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+        </div>
+
+        <!-- Sticky Frosted Top Bar -->
+        <header class="sticky top-0 bg-[#B8336A]/78 backdrop-blur-md border-b border-white/25 text-white z-30 px-3 pb-2.5 shadow-lg flex items-center justify-between gap-2" style="padding-top: max(10px, env(safe-area-inset-top));">
+            <div class="flex items-center gap-1.5">
+                <button onclick="returnToCamera()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-black flex items-center gap-1 active:scale-95 transition-transform">
+                    <span>←</span><span data-i18n="retake">重影</span>
+                </button>
+                <button onclick="openModeScreen()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold flex items-center justify-center active:scale-95 transition-transform" title="返去首頁">
+                    🏠
+                </button>
+            </div>
+            <div class="y2k-pink-pill px-3 py-1 rounded-full text-xs font-black text-white flex items-center gap-1">
+                <span data-i18n="scoreLabel">🐰 評分</span>
+                <span id="editorScoreNum" class="text-rosieGold">98</span><span class="text-white/85">/100</span>
+            </div>
+            <button onclick="openSavePreviewModal()" class="y2k-cream-pill px-4 py-1.5 rounded-full text-rosieMocha text-xs sm:text-sm font-black flex items-center gap-1 active:scale-95 transition-transform">
+                <span data-i18n="doneBtn">完成</span><span>✓</span>
+            </button>
+        </header>
+
+        <!-- Main Page-Scrollable Preview Stage (IG Story Canvas) -->
+        <div id="editorPreviewScroll" class="relative z-10 flex-1 px-3 py-3 pb-6">
+            <div class="max-w-xl mx-auto flex flex-col items-center gap-3">
+                <!-- 4-Cut Layout Switcher -->
+                <div id="editorLayoutBar" class="hidden y2k-fade-card y2k-fade-card-oat w-full flex items-center justify-between px-3.5 py-2 rounded-full">
+                    <span data-i18n="fourCutLayoutHint" class="text-xs font-black text-rosieMocha">🎞️ 四格排版（上下滑動 · 可加貼紙）</span>
+                    <div class="flex gap-1.5 shrink-0">
+                        <button onclick="setFourCutLayout('1x4')" id="edLay1x4" data-i18n="layout1x4" class="px-3 py-1 rounded-full text-xs font-black bg-rosiePink text-white shadow-sm">直條 1×4</button>
+                        <button onclick="setFourCutLayout('2x2')" id="edLay2x2" data-i18n="layout2x2" class="px-3 py-1 rounded-full text-xs font-black text-rosieMocha/75 bg-white/75">方形 2×2</button>
+                    </div>
+                </div>
+
+                <!-- 4-Cut Photo Order Swap & Single-Slot Retake Strip -->
+                <div id="editorFourCutSlotsWrap" class="hidden w-full bg-white/88 backdrop-blur-md border border-white rounded-2xl px-2.5 py-2 shadow-sm">
+                    <div data-i18n="slotSwapHint" class="text-[10px] font-black text-rosieMocha/85 text-center mb-1.5">點兩張相可調換次序 · 撳 📷 逐格重影</div>
+                    <div id="editorFourCutSlots" class="grid grid-cols-4 gap-1.5"></div>
+                </div>
+
+                <!-- Direct Interactive Preview Canvas (9:16 IG Story) -->
+                <canvas id="editorCanvas" class="block mx-auto max-w-full lg:max-w-[440px] h-auto rounded-[24px] shadow-[0_14px_40px_rgba(74,20,44,0.42),0_0_24px_rgba(255,255,255,0.22)]"></canvas>
+
+                <!-- Rosie Witty Review -->
+                <div id="editorReviewPill" class="text-xs font-black text-rosieMocha bg-gradient-to-r from-[#FFF0A6] via-[#FFF8E7] to-[#FFD1E8] border border-white/85 px-4 py-1.5 rounded-full text-center shadow-md">
+                    🐰 評語：軟萌超模級 Pose · Rosie 搖爆星星尾！
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Bottom Y2K Fading Frosted Editing Dock -->
+        <div id="editorBottomDock" class="y2k-editor-dock sticky bottom-0 rounded-t-[28px] text-charcoal z-30" style="padding-bottom: max(10px, env(safe-area-inset-bottom));">
+            <!-- Floating Selected Sticker Quick Controls -->
+            <div id="selectedStickerControls" class="hidden absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1 whitespace-nowrap">
+                <span data-i18n="stickerLabel" class="text-[11px] font-black text-rosieBlush pl-1">貼紙：</span>
+                <button onclick="modifySelectedSticker('scale', 0.16)" title="放大" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
+                <button onclick="modifySelectedSticker('scale', -0.16)" title="縮小" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
+                <button onclick="modifySelectedSticker('rot', 15)" title="旋轉" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">↻</button>
+                <button onclick="duplicateSelectedSticker()" title="複製貼紙" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">⧉</button>
+                <button onclick="bringSelectedStickerToFront()" title="置頂" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">⬆️</button>
+                <button onclick="deleteSelectedSticker()" title="刪除" class="px-2 py-1 rounded-full bg-coralAccent text-white font-black text-xs active:scale-90">🗑️</button>
+                <button onclick="deselectEditorSticker()" title="完成" class="px-2 py-1 rounded-full bg-rosieGold text-rosieMocha font-black text-xs active:scale-90">✓</button>
+            </div>
+
+            <!-- Draggable Pull Handle + 4-Tab Bar -->
+            <div id="editorDockHeader" class="max-w-2xl mx-auto px-3 pb-2 select-none">
+                <div id="editorDockHandle" onclick="toggleEditorDrawerSize()" class="w-full pt-2.5 pb-2 flex flex-col items-center justify-center cursor-ns-resize" style="touch-action: none;" title="上下拖拉調整高度">
+                    <div class="w-12 h-1.5 rounded-full bg-rosiePink/30"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button onclick="switchEditorTab('sticker')" id="edTab-sticker" data-i18n="edTabSticker" class="y2k-pink-pill py-2 rounded-full text-xs font-black text-white transition-all">🐰 貼紙</button>
+                    <button onclick="switchEditorTab('filter')" id="edTab-filter" data-i18n="edTabFilter" class="py-2 rounded-full text-xs font-black text-rosieMocha bg-white/80 border border-rosiePink/20 transition-all">🎨 濾鏡</button>
+                    <button onclick="switchEditorTab('theme')" id="edTab-theme" data-i18n="edTabTheme" class="py-2 rounded-full text-xs font-black text-rosieMocha bg-white/80 border border-rosiePink/20 transition-all">🖼️ 主題</button>
+                    <button onclick="switchEditorTab('price')" id="edTab-price" data-i18n="edTabPrice" class="py-2 rounded-full text-xs font-black text-rosieMocha bg-white/80 border border-rosiePink/20 transition-all">🏷️ 吊牌</button>
+                </div>
+            </div>
+
+            <!-- Resizable Tool Drawer -->
+            <div id="editorToolDrawer" class="hidden overflow-y-auto px-3.5 pt-2 pb-1.5 border-t border-rosiePink/15 max-w-2xl mx-auto" style="height: 166px; transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="editorDrawerTitle" class="text-xs font-black text-rosieMocha truncate pr-2">🐰 點選貼紙（上下拉動可調高度）</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="btnUndoEditorSticker" onclick="undoEditorSticker()" data-i18n="undoBtn" class="hidden px-2 py-0.5 rounded-full bg-white/85 hover:bg-white text-rosieMocha border border-rosiePink/20 text-[11px] font-black shadow-sm">↩️ 復原</button>
+                        <button id="btnClearEditorStickers" onclick="clearAllStickers()" data-i18n="clearSimple" class="text-[11px] font-black text-pink-500 hover:text-coralAccent">清空</button>
+                        <button id="btnExpandEditorDrawer" onclick="toggleEditorDrawerSize()" class="px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-rosieMocha border border-rosiePink/20 text-[11px] font-black shadow-sm">▴ 拉高</button>
+                        <button onclick="closeEditorToolDrawer()" data-i18n="collapseBtn" class="px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-rosieMocha border border-rosiePink/20 text-[11px] font-black shadow-sm">▾ 收起</button>
+                    </div>
+                </div>
+
+                <!-- Panel 1: 34 Real Vector Stickers with Category Pills -->
+                <div id="edPanel-sticker" class="hidden">
+                    <div id="stickerCatBar" class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-2">
+                        <button type="button" id="stickerCatBtn-all" onclick="setStickerCategory('all')" data-i18n="catAll" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-rosiePink text-white shadow-sm transition-all">✨ 全部</button>
+                        <button type="button" id="stickerCatBtn-rosie" onclick="setStickerCategory('rosie')" data-i18n="catRosie" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-white/85 text-rosieMocha border border-rosiePink/20 hover:bg-white transition-all">🐰 Rosie</button>
+                        <button type="button" id="stickerCatBtn-xmas" onclick="setStickerCategory('xmas')" data-i18n="catXmas" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-white/85 text-rosieMocha border border-rosiePink/20 hover:bg-white transition-all">🎄 聖誕</button>
+                        <button type="button" id="stickerCatBtn-y2k" onclick="setStickerCategory('y2k')" data-i18n="catY2k" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-white/85 text-rosieMocha border border-rosiePink/20 hover:bg-white transition-all">💖 Y2K</button>
+                    </div>
+                    <div id="stickerPickerGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 pb-1"></div>
+                </div>
+
+                <!-- Panel 2: 8 Pixel Filters -->
+                <div id="edPanel-filter" class="hidden">
+                    <div id="filterIntensityBar" class="hidden mb-2 flex items-center gap-2 bg-white/85 border border-rosiePink/20 rounded-xl px-2.5 py-1.5 shadow-sm">
+                        <span data-i18n="filterStrength" class="text-[11px] font-black text-rosieMocha shrink-0">🎚️ 濾鏡強度</span>
+                        <input type="range" id="filterIntensitySlider" min="0" max="100" value="100" oninput="updateFilterIntensity()" class="flex-1 min-w-0 accent-[#E85A93]">
+                        <span id="filterIntensityLabel" class="text-[11px] font-black text-[#E85A93] w-9 text-right shrink-0">100%</span>
+                    </div>
+                    <div id="editorFilterGrid" class="grid grid-cols-4 gap-2 pb-1"></div>
+                </div>
+
+                <!-- Panel 3: 8 Rosie Rabbit Frame Themes -->
+                <div id="edPanel-theme" class="hidden">
+                    <div id="editorThemeGrid" class="grid grid-cols-4 gap-2 pb-1"></div>
+                </div>
+
+                <!-- Panel 4: Rosie Boutique Tag Customizer -->
+                <div id="edPanel-price" class="hidden space-y-2 pb-1">
+                    <div class="flex items-center justify-between bg-white/88 border border-rosiePink/15 rounded-2xl px-3 py-2 shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-rosieBlush/50 text-rosieMocha font-black text-sm flex items-center justify-center shadow-inner">🏷️</span>
+                            <div class="leading-tight">
+                                <div data-i18n="priceToggleTitle" class="text-xs font-black text-rosieMocha">顯示 Rosie 精品吊牌</div>
+                                <div data-i18n="priceToggleSub" class="text-[10px] font-bold text-slate-500">自訂價錢、名稱與簡介</div>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="togglePriceTag" checked onchange="onPriceTagToggleChange()" class="sr-only peer">
+                            <div class="w-11 h-6 rounded-full bg-slate-300 peer-checked:bg-gradient-to-r peer-checked:from-[#E85A93] peer-checked:to-[#FF8EC2] transition-all after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+                    </div>
+
+                    <div id="priceTagFieldsWrap" class="rounded-2xl overflow-hidden border border-rosiePink/20 bg-white/95 shadow-sm transition-opacity">
+                        <div class="p-2.5 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="hidden" id="inputCurrency" value="HK$">
+                                <div id="currencyPillGroup" class="flex items-center bg-pink-50/90 p-0.5 rounded-xl border border-pink-200/80 shrink-0">
+                                    <button type="button" onclick="setCurrency('HK$')" data-cur="HK$" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black bg-rosiePink text-white shadow-sm transition-all">HK$</button>
+                                    <button type="button" onclick="setCurrency('$')" data-cur="$" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black text-rosieMocha transition-all">$</button>
+                                    <button type="button" onclick="setCurrency('NT$')" data-cur="NT$" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black text-rosieMocha transition-all">NT$</button>
+                                    <button type="button" onclick="setCurrency('¥')" data-cur="¥" class="cur-pill px-2 py-1.5 rounded-lg text-[11px] font-black text-rosieMocha transition-all">¥</button>
+                                </div>
+                                <input type="text" id="inputPrice" value="149.90" maxlength="10" data-i18n-placeholder="pricePlaceholder" placeholder="輸入價錢" oninput="renderEditorCanvas(true)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border-2 border-rosiePink/25 focus:border-[#E85A93] outline-none font-black text-base text-charcoal bg-pink-50/30 text-right tracking-tight">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50/50 border border-amber-200/70 focus-within:border-[#E85A93]">
+                                    <span class="text-xs shrink-0">⭐</span>
+                                    <input type="text" id="inputTitle" value="Rosie 限量版" maxlength="18" data-i18n-placeholder="titlePlaceholder" placeholder="產品名稱" oninput="renderEditorCanvas(true)" class="w-full min-w-0 bg-transparent outline-none font-black text-xs text-charcoal">
+                                </div>
+                                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50/50 border border-amber-200/70 focus-within:border-[#E85A93]">
+                                    <span class="text-xs shrink-0">💬</span>
+                                    <input type="text" id="inputSubtitle" value="全場最軟萌 · 星星尾認證!" maxlength="24" data-i18n-placeholder="subtitlePlaceholder" placeholder="點列簡介" oninput="renderEditorCanvas(true)" class="w-full min-w-0 bg-transparent outline-none font-bold text-xs text-charcoal">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#FFE4F0]/90 px-2.5 py-1.5 flex items-center justify-between gap-1.5 border-t border-rosiePink/15">
+                            <span data-i18n="quickPriceLabel" class="text-[10px] font-black text-rosieMocha shrink-0">⚡ 快捷價</span>
+                            <div class="flex items-center gap-1 overflow-x-auto hide-scrollbar">
+                                <button type="button" onclick="setQuickPrice('149.90')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/95 hover:bg-white text-rosieMocha text-[11px] font-black shadow-sm active:scale-95">149.90</button>
+                                <button type="button" onclick="setQuickPrice('520.00')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/95 hover:bg-white text-rosieMocha text-[11px] font-black shadow-sm active:scale-95">520.00</button>
+                                <button type="button" onclick="setQuickPrice('088.88')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/95 hover:bg-white text-rosieMocha text-[11px] font-black shadow-sm active:scale-95">088.88</button>
+                                <button type="button" onclick="setQuickPrice('9999')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/95 hover:bg-white text-rosieMocha text-[11px] font-black shadow-sm active:scale-95">9999</button>
+                                <button type="button" id="btnQuickPriceless" onclick="setQuickPrice('無價')" data-i18n="pricelessBtn" class="shrink-0 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#E85A93] to-[#FF8EC2] text-white text-[11px] font-black shadow-sm active:scale-95">無價 💖</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: MOBILE CAMERA HELPER              -->
+    <!-- ========================================== -->
+    <div id="cameraHelpModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border-4 border-rosiePink">
+            <div class="bg-rosiePink text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-black text-base flex items-center gap-2"><span>📷</span><span data-i18n="camHelpTitle">手機鏡頭小幫手</span></h3>
+                <button onclick="closeCameraHelpModal()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div class="p-5 flex flex-col gap-3">
+                <div class="bg-pink-50 border border-rosiePink/20 rounded-2xl p-3.5 text-xs sm:text-sm text-charcoal space-y-1.5">
+                    <p id="cameraHelpReason" data-i18n="camHelpReasonDefault" class="font-black text-rosiePink">⚠️ 當前視窗暫時未能開啟實時鏡頭串流。</p>
+                    <p data-i18n="camHelpBody" class="text-slate-600 font-medium leading-relaxed">
+                        你可以直接撳下方「手機相機直拍」呼出原生相機影相，影完一樣會自動 AI 對位戴上毛絨 Rosie 兔仔頭套！
+                    </p>
+                </div>
+                <button onclick="closeCameraHelpModal(); triggerNativeCameraShoot();" class="w-full py-3.5 px-4 rounded-2xl bg-rosieGold hover:brightness-105 text-rosieMocha border-2 border-rosiePink font-black text-sm shadow flex items-center justify-center gap-2">
+                    <span>📸</span><span data-i18n="camHelpShootBtn">直接用手機相機影相（100% 可用）</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="closeCameraHelpModal(); document.getElementById('galleryUploadInput').click();" data-i18n="camHelpGalleryBtn" class="py-2.5 rounded-xl bg-slate-100 text-charcoal font-bold text-xs">
+                        🖼️ 從相簿揀相
+                    </button>
+                    <button onclick="closeCameraHelpModal(); startCamera(true);" data-i18n="camHelpRetryBtn" class="py-2.5 rounded-xl bg-pink-50 text-rosiePink border border-rosiePink/30 font-bold text-xs">
+                        🔄 再試實時鏡頭
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: Y2K FINISH & EXPORT MODAL         -->
+    <!-- ========================================== -->
+    <div id="savePreviewModal" class="fixed inset-0 bg-[#4A142C]/75 backdrop-blur-md z-[60] hidden items-center justify-center p-4">
+        <div class="y2k-modal-card rounded-[28px] max-w-lg w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-[#C9467E] via-[#E85A93] to-[#FF8EC2] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-black text-base flex items-center gap-2">
+                    <span>🎉</span><span data-i18n="exportTitle">完成作品 ·</span><span class="font-swash tracking-wide text-rosieGold text-lg">Rosie Rabbit cam</span>
+                </h3>
+                <button onclick="closeSavePreviewModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div class="p-4 flex flex-col items-center gap-3">
+                <p data-i18n="exportHint" class="text-xs font-black text-rosieMocha bg-gradient-to-r from-[#FFF0A6]/65 via-white/85 to-[#FFD1E8]/70 border border-white rounded-full px-3.5 py-1.5 text-center w-full shadow-sm">
+                    📱 9:16 IG Story 比例！撳「直接 Po 上 IG」或長按儲存
+                </p>
+                <div class="bg-rosiePink/10 p-2 rounded-2xl max-h-[50dvh] overflow-y-auto overscroll-contain w-full border border-white/85" style="-webkit-overflow-scrolling: touch;">
+                    <img id="savePreviewImg" src="" alt="Rosie 靚相" class="block mx-auto max-w-full h-auto rounded-xl shadow-lg">
+                </div>
+                <div class="grid grid-cols-2 gap-2 w-full">
+                    <button onclick="shareToInstagram()" class="col-span-2 py-3 rounded-full bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] hover:opacity-95 active:scale-95 text-white font-black text-sm shadow-lg border-2 border-white/80 flex items-center justify-center gap-1.5">
+                        <span>📸</span><span data-i18n="shareIgBtn">直接 Po 上 IG / 分享 Story</span>
+                    </button>
+                    <button onclick="downloadFinalPNG()" class="col-span-2 py-2.5 rounded-full bg-rosiePink hover:brightness-105 active:scale-95 text-white font-black text-xs sm:text-sm shadow border border-white/60 flex items-center justify-center gap-1.5">
+                        <span>⬇️</span><span data-i18n="downloadPngBtn">下載靚相 PNG (1080×1920)</span>
+                    </button>
+                    <button onclick="copyFinalImageToClipboard()" data-i18n="copyImgBtn" class="y2k-cream-pill py-2 rounded-full text-rosieMocha font-black text-xs sm:text-sm active:scale-95">📋 複製圖片</button>
+                    <button onclick="closeSavePreviewModal()" data-i18n="continueEditBtn" class="py-2 rounded-full bg-white/85 hover:bg-white text-rosieMocha border border-rosiePink/20 font-black text-xs sm:text-sm active:scale-95">← 繼續編輯</button>
+                    <button onclick="openTipModal()" data-i18n="tipSupportMini" class="col-span-2 py-2 rounded-full bg-gradient-to-r from-[#FFF1F2] via-[#FEF9C3] to-[#FFF1F2] hover:brightness-95 active:scale-95 text-[#BE123C] border border-[#FDA4AF] font-black text-xs shadow-sm flex items-center justify-center gap-1">🍓 請 Rosie 兔食草莓蛋糕 (HK$5 · PayMe)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: PAYME HK$5 ROSIE TREAT MODAL      -->
+    <!-- ========================================== -->
+    <div id="rosieTipModal" onclick="if(event.target===this) closeTipModal();" class="fixed inset-0 bg-[#4A142C]/75 backdrop-blur-md z-[70] hidden items-center justify-center p-4">
+        <div class="y2k-modal-card rounded-[28px] max-w-sm w-full overflow-hidden shadow-2xl border-2 border-white/90">
+            <div class="bg-gradient-to-r from-[#DB0011] via-[#E85A93] to-[#FB7185] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-black text-base flex items-center gap-1.5">
+                    <span>🍓</span><span data-i18n="tipModalTitle">請 Rosie 食草莓蛋糕！</span>
+                </h3>
+                <button type="button" onclick="closeTipModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <div class="p-5 flex flex-col items-center text-center gap-3">
+                <!-- Cute Animated Rosie Rabbit Holding Strawberry Shortcake SVG -->
+                <div class="relative w-32 h-28 flex items-center justify-center">
+                    <svg viewBox="0 0 180 155" class="w-32 h-28 animate-rosie-float drop-shadow-[0_8px_14px_rgba(184,51,106,0.22)]">
+                        <circle cx="90" cy="76" r="56" fill="#FCE7F3" opacity="0.88"/>
+                        <path d="M142 34 C137 26 126 33 142 46 C158 33 147 26 142 34 Z" fill="#FF4D9D"/>
+                        <path d="M36 42 L39 49 L46 52 L39 55 L36 62 L33 55 L26 52 L33 49 Z" fill="#FFE066" stroke="#B8336A" stroke-width="1"/>
+                        <!-- Floppy rounded oat-beige bunny ears -->
+                        <ellipse cx="68" cy="28" rx="13" ry="20" transform="rotate(-24 68 28)" fill="#E2D0BC" stroke="#6B5344" stroke-width="2.8"/>
+                        <ellipse cx="112" cy="28" rx="13" ry="20" transform="rotate(24 112 28)" fill="#E2D0BC" stroke="#6B5344" stroke-width="2.8"/>
+                        <!-- Plump oat-beige bunny head & body -->
+                        <ellipse cx="90" cy="74" rx="40" ry="38" fill="#E6D5C3" stroke="#6B5344" stroke-width="3"/>
+                        <!-- Tiny bead eyes -->
+                        <circle cx="78" cy="60" r="3.6" fill="#231B17"/>
+                        <circle cx="102" cy="60" r="3.6" fill="#231B17"/>
+                        <!-- Soft blush -->
+                        <ellipse cx="64" cy="72" rx="7" ry="4.5" fill="#F9A8D4" opacity="0.72"/>
+                        <ellipse cx="116" cy="72" rx="7" ry="4.5" fill="#F9A8D4" opacity="0.72"/>
+                        <!-- Signature Rosy Pink Button Nose! -->
+                        <ellipse cx="90" cy="72" rx="10" ry="8.5" fill="#EE7A9C" stroke="#B84B6E" stroke-width="1.8"/>
+                        <ellipse cx="87" cy="69" rx="3" ry="1.8" fill="#FFFFFF" opacity="0.65"/>
+                        <!-- Sweet stitched smile -->
+                        <path d="M77 85 Q90 95 103 85" fill="none" stroke="#231B17" stroke-width="2.6" stroke-linecap="round"/>
+                        <!-- Hugging paws -->
+                        <ellipse cx="56" cy="96" rx="12" ry="8" transform="rotate(-24 56 96)" fill="#DFCCB8" stroke="#6B5344" stroke-width="2.5"/>
+                        <ellipse cx="124" cy="96" rx="12" ry="8" transform="rotate(24 124 96)" fill="#DFCCB8" stroke="#6B5344" stroke-width="2.5"/>
+                        <!-- Strawberry shortcake plate -->
+                        <ellipse cx="90" cy="122" rx="42" ry="14" fill="#FFFFFF" stroke="#E85A93" stroke-width="2.6"/>
+                        <rect x="66" y="98" width="48" height="22" rx="5" fill="#FFF8E7" stroke="#D97706" stroke-width="2"/>
+                        <rect x="66" y="106" width="48" height="5" fill="#FDA4AF"/>
+                        <path d="M64 98 Q74 91 84 98 Q94 91 104 98 Q110 92 116 98 Z" fill="#FFFFFF"/>
+                        <!-- Bright red strawberry on top -->
+                        <path d="M90 82 C83 82 81 92 90 97 C99 92 97 82 90 82 Z" fill="#E11D48" stroke="#9F1239" stroke-width="1.5"/>
+                        <path d="M86 82 L90 79 L94 82" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <div data-i18n="tipModalBadge" class="inline-flex items-center gap-1 bg-rosieGold/90 text-rosieMocha px-3 py-0.5 rounded-full text-[11px] font-black shadow-sm">
+                    ⭐ Rosie 星星尾補血站
+                </div>
+
+                <div class="space-y-1">
+                    <h4 data-i18n="tipModalHeadline" class="text-lg font-black text-rosieMocha">靚相已準備好！🎉</h4>
+                    <p data-i18n="tipModalBody" class="text-xs font-bold text-slate-600 leading-relaxed px-1">
+                        如果鍾意 Rosie Rabbit cam，歡迎請 Rosie 兔仔食件 HK$5 草莓蛋糕，支持我哋繼續免費營運同加更多得意主題同貼紙～
+                    </p>
+                </div>
+
+                <a id="btnPayMeLink" href="https://payme.hsbc/2c643b4dba994864af1d7eb6d42c0237" target="_blank" rel="noopener noreferrer" onclick="onPayMeTipClick()" class="w-full py-3.5 px-4 rounded-full bg-gradient-to-r from-[#DB0011] via-[#E11D48] to-[#F43F5E] hover:brightness-105 active:scale-95 transition-all text-white font-black text-sm shadow-lg border-2 border-white/85 flex items-center justify-center gap-2 no-underline">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white text-[#DB0011] font-black text-xs shadow-sm">P</span>
+                    <span data-i18n="tipPayMeBtn">一按即 PayMe 請食蛋糕 (HK$5)</span>
+                </a>
+
+                <p data-i18n="tipPayMeNote" class="text-[10px] font-bold text-slate-400">
+                    🔒 官方 HSBC PayMe 連結 · 隨心打賞無壓力
+                </p>
+
+                <button type="button" onclick="closeTipModal()" data-i18n="tipLaterBtn" class="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-600 font-black text-xs transition-all">
+                    下次先請啦 🐰
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 bg-charcoal/95 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl z-[80] opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-1.5 whitespace-nowrap border border-white/15">
+        <span id="toastIcon">🐰</span>
+        <span id="toastText">提示</span>
+    </div>
+
+    <script src="js/data.js?v=20261214a"></script>
+    <script src="js/state.js?v=20261214a"></script>
+    <script src="js/i18n.js?v=20261214a"></script>
+    <script src="js/ui-nav.js?v=20261214a"></script>
+    <script src="js/pose-coach.js?v=20261214a"></script>
+    <script src="js/stickers.js?v=20261214a"></script>
+    <script src="js/ar-headgear.js?v=20261214a"></script>
+    <script src="js/filters-capture.js?v=20261214a"></script>
+    <script src="js/camera.js?v=20261214a"></script>
+    <script src="js/editor.js?v=20261214a"></script>
+    <script src="js/main.js?v=20261214a"></script>
+</body>
+</html>
