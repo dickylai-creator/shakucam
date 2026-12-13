@@ -14,7 +14,7 @@ function getStickerPreviewDataURL(type) {
         'washi_tape', 'shark_stamp', 'heart_shark', 'santa_shark', 'reindeer_shark',
         'xmas_tree', 'snow_sparkle', 'snowman_shark', 'gingerbread_shark', 'stocking_shark',
         'wreath_shark', 'snowglobe_shark', 'bauble_shark', 'xmas_ho_shark', 'cocoa_shark',
-        'frakta_bag', 'price_bolt', 'cute_crown', 'sparkles'
+        'frakta_bag', 'price_bolt', 'cute_crown', 'sparkles', 'meatballs', 'pink_heart'
     ];
     const scale = wideTypes.includes(type) ? 2.95 : 3.65;
     drawStickerVector(ctx, { type, x: 0.5, y: 0.5, scale, rot: 0 }, size, size, false, 0.72);
@@ -27,7 +27,7 @@ function isAnimatedStickerType(type) {
     return [
         'santa_shark', 'reindeer_shark', 'xmas_tree', 'snow_sparkle', 'sparkles',
         'snowman_shark', 'wreath_shark', 'snowglobe_shark', 'bauble_shark', 'xmas_ho_shark',
-        'frakta_bag', 'shark_stamp', 'price_bolt', 'cute_crown', 'washi_tape'
+        'frakta_bag', 'shark_stamp', 'price_bolt', 'cute_crown', 'washi_tape', 'meatballs', 'pink_heart'
     ].includes(type);
 }
 
@@ -857,14 +857,111 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected, animPhase
         drawGlitterStar(ctx, -base * 0.44, -base * 0.28, base * 0.11, '#FFDB00', 'rgba(255, 219, 0, 0.9)', 0.3, animPhase);
         drawGlitterStar(ctx, base * 0.46, -base * 0.22, base * 0.10, '#FF4D9D', 'rgba(255, 77, 157, 0.9)', 2.4, animPhase);
     } else if (t === 'meatballs') {
-        ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.ellipse(0, 10, base * 0.62, base * 0.32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#78350F';
-        [[-18, 0], [0, -8], [18, 0], [-10, 12], [12, 12]].forEach(([mx, my]) => {
-            ctx.beginPath(); ctx.arc(mx * (base / 90), my * (base / 90), base * 0.14, 0, Math.PI * 2); ctx.fill();
+        // Steaming IKEA Swedish Meatballs Plate with Creamy Gravy, Lingonberry Jam, Mini Swedish Flag & Rising Steam!
+        const flagWave = Math.sin(animPhase * 4.5) * 0.08;
+        ctx.save();
+
+        // Crisp white die-cut sticker plate base + IKEA-blue porcelain rim
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.20)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(6, base * 0.09);
+        ctx.beginPath(); ctx.ellipse(0, base * 0.16, base * 0.50, base * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.strokeStyle = '#0058A3';
+        ctx.lineWidth = Math.max(2.2, base * 0.028);
+        ctx.beginPath(); ctx.ellipse(0, base * 0.16, base * 0.47, base * 0.22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#93C5FD';
+        ctx.lineWidth = Math.max(1.2, base * 0.015);
+        ctx.beginPath(); ctx.ellipse(0, base * 0.16, base * 0.39, base * 0.17, 0, 0, Math.PI * 2); ctx.stroke();
+
+        // Creamy mashed potato swirl on left + warm creamy gravy pool
+        ctx.fillStyle = '#FEF3C7';
+        ctx.beginPath(); ctx.ellipse(-base * 0.24, base * 0.14, base * 0.15, base * 0.10, -0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#D97706';
+        ctx.globalAlpha = 0.32;
+        ctx.beginPath(); ctx.ellipse(base * 0.02, base * 0.17, base * 0.28, base * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // 5 plump glossy 3D Swedish meatballs
+        const balls = [
+            [-0.14, 0.04, 0.115],
+            [0.06, -0.02, 0.12],
+            [0.20, 0.06, 0.11],
+            [-0.06, 0.15, 0.115],
+            [0.12, 0.16, 0.115]
+        ];
+        balls.forEach(([bx, by, br]) => {
+            const x = bx * base, y = by * base, r = br * base;
+            const mg = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.1, x, y, r);
+            mg.addColorStop(0, '#B45309');
+            mg.addColorStop(0.55, '#78350F');
+            mg.addColorStop(1, '#451A03');
+            ctx.fillStyle = mg;
+            ctx.strokeStyle = '#451A03';
+            ctx.lineWidth = Math.max(1.4, base * 0.016);
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // Creamy gravy glaze highlight
+            ctx.fillStyle = 'rgba(254, 243, 199, 0.55)';
+            ctx.beginPath(); ctx.ellipse(x - r * 0.24, y - r * 0.28, r * 0.32, r * 0.16, -0.4, 0, Math.PI * 2); ctx.fill();
         });
-        ctx.fillStyle = '#DC2626';
-        ctx.beginPath(); ctx.arc(base * 0.26, base * 0.12, base * 0.1, 0, Math.PI * 2); ctx.fill();
+
+        // Fresh green Swedish peas + bright ruby lingonberry jam!
+        ctx.fillStyle = '#22C55E';
+        [[-0.28, 0.22], [-0.21, 0.25], [-0.15, 0.24]].forEach(([px, py]) => {
+            ctx.beginPath(); ctx.arc(px * base, py * base, base * 0.036, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#E11D48';
+        ctx.strokeStyle = '#9F1239';
+        ctx.lineWidth = Math.max(1.2, base * 0.015);
+        ctx.beginPath(); ctx.ellipse(base * 0.28, base * 0.20, base * 0.095, base * 0.065, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath(); ctx.arc(base * 0.25, base * 0.18, base * 0.024, 0, Math.PI * 2); ctx.fill();
+
+        // Cute mini Swedish flag toothpick planted in the top meatball!
+        ctx.save();
+        ctx.translate(base * 0.06, -base * 0.08);
+        ctx.rotate(0.14 + flagWave);
+        ctx.strokeStyle = '#D97706';
+        ctx.lineWidth = Math.max(2, base * 0.026);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -base * 0.34); ctx.stroke();
+        // Blue & yellow Swedish flag
+        const fw = base * 0.26, fh = base * 0.17;
+        ctx.fillStyle = '#0058A3';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(1.5, base * 0.018);
+        ctx.fillRect(0, -base * 0.34, fw, fh);
+        ctx.strokeRect(0, -base * 0.34, fw, fh);
+        ctx.fillStyle = '#FFDB00';
+        ctx.fillRect(fw * 0.30, -base * 0.34, fw * 0.16, fh);
+        ctx.fillRect(0, -base * 0.34 + fh * 0.42, fw, fh * 0.20);
+        ctx.restore();
+
+        // Animated rising warm steam wisps!
+        [-0.20, -0.05, 0.24].forEach((sx, idx) => {
+            const lift = ((animPhase * 0.45 + idx * 0.35) % 1);
+            const alpha = Math.sin(lift * Math.PI) * 0.78;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0.25, alpha);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = Math.max(2.2, base * 0.028);
+            ctx.lineCap = 'round';
+            const x0 = sx * base;
+            const y0 = -base * 0.12 - lift * base * 0.14;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(x0 - base * 0.05, y0 - base * 0.08, x0 + base * 0.03, y0 - base * 0.16);
+            ctx.stroke();
+            ctx.restore();
+        });
+        ctx.restore();
+
+        drawGlitterStar(ctx, -base * 0.42, -base * 0.22, base * 0.10, '#FFDB00', 'rgba(255, 219, 0, 0.9)', 0.6, animPhase);
     } else if (t === 'shark_stamp') {
         // Y2K Glossy Holographic Scalloped Sticker Seal ("鯊魚認證 · SHAKU OK!") with animated sheen!
         const pulse = 1 + Math.sin(animPhase * 3.8) * 0.035;
@@ -935,13 +1032,79 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected, animPhase
         drawGlitterStar(ctx, -base * 0.42, -base * 0.36, base * 0.12, '#FFFFFF', 'rgba(255, 77, 157, 0.9)', 0.4, animPhase);
         drawGlitterStar(ctx, base * 0.44, base * 0.30, base * 0.11, '#FFDB00', 'rgba(56, 189, 248, 0.9)', 2.8, animPhase);
     } else if (t === 'pink_heart') {
-        ctx.fillStyle = '#FF5A5F'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4;
-        const r = base * 0.45;
-        ctx.beginPath();
-        ctx.moveTo(0, r * 0.8);
-        ctx.bezierCurveTo(-r * 1.4, -r * 0.1, -r * 0.8, -r * 1.2, 0, -r * 0.35);
-        ctx.bezierCurveTo(r * 0.8, -r * 1.2, r * 1.4, -r * 0.1, 0, r * 0.8);
+        // Y2K Glossy 3D Bubble-Jelly Heart with Fluttering White Angel Wings & Sparkling Halo!
+        const beat = 1 + Math.sin(animPhase * 4.6) * 0.055;
+        const wingFlap = Math.sin(animPhase * 6.0) * 0.16;
+        ctx.save();
+
+        // Fluttering Y2K white feathered angel wings on left & right
+        [-1, 1].forEach(dir => {
+            ctx.save();
+            ctx.translate(dir * base * 0.24, -base * 0.02);
+            ctx.scale(dir, 1);
+            ctx.rotate(-0.14 + wingFlap);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#F472B6';
+            ctx.lineWidth = Math.max(2, base * 0.024);
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(base * 0.18, -base * 0.34, base * 0.42, -base * 0.24, base * 0.34, -base * 0.04);
+            ctx.bezierCurveTo(base * 0.42, base * 0.04, base * 0.30, base * 0.16, base * 0.22, base * 0.10);
+            ctx.bezierCurveTo(base * 0.24, base * 0.22, base * 0.10, base * 0.22, 0, base * 0.12);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+        });
+
+        // Plump 3D Glossy Jelly Heart with crisp white die-cut outline
+        ctx.save();
+        ctx.scale(beat, beat);
+        const r = base * 0.40;
+        const traceHeart = () => {
+            ctx.beginPath();
+            ctx.moveTo(0, r * 0.85);
+            ctx.bezierCurveTo(-r * 1.42, -r * 0.05, -r * 0.88, -r * 1.24, 0, -r * 0.34);
+            ctx.bezierCurveTo(r * 0.88, -r * 1.24, r * 1.42, -r * 0.05, 0, r * 0.85);
+            ctx.closePath();
+        };
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 77, 157, 0.55)';
+        ctx.shadowBlur = base * 0.18;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(6, base * 0.10);
+        ctx.lineJoin = 'round';
+        traceHeart();
+        ctx.stroke();
+        ctx.restore();
+
+        const hg = ctx.createRadialGradient(-r * 0.32, -r * 0.42, r * 0.08, 0, 0, r * 1.25);
+        hg.addColorStop(0, '#FFE4F0');
+        hg.addColorStop(0.26, '#FF79B7');
+        hg.addColorStop(0.68, '#FF4D9D');
+        hg.addColorStop(1, '#BE185D');
+        ctx.fillStyle = hg;
+        ctx.strokeStyle = '#DB2777';
+        ctx.lineWidth = Math.max(2, base * 0.025);
+        traceHeart();
         ctx.fill(); ctx.stroke();
+
+        // Glossy curved jelly-drop specular highlight on upper-left lobe
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.42, -r * 0.34, r * 0.22, r * 0.12, -0.58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-r * 0.20, -r * 0.15, r * 0.06, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+
+        // Floating golden Y2K halo sparkles
+        drawGlitterStar(ctx, 0, -base * 0.42, base * 0.13, '#FEF08A', 'rgba(250, 204, 21, 0.95)', 0.4, animPhase);
+        drawGlitterStar(ctx, -base * 0.42, base * 0.28, base * 0.10, '#FFFFFF', 'rgba(255, 77, 157, 0.9)', 2.3, animPhase);
+        drawGlitterStar(ctx, base * 0.42, base * 0.26, base * 0.10, '#FFDB00', 'rgba(255, 219, 0, 0.9)', 4.1, animPhase);
     } else if (t === 'price_bolt') {
         // Y2K Neon Chrome-Pink/Gold Cyber Lightning Bolt with glossy jelly shine & orbiting sparks!
         const zScale = 1 + Math.sin(animPhase * 6.0) * 0.05;
