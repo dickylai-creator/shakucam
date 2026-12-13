@@ -23,13 +23,19 @@ let isMirrored = true;
 let facingMode = 'user';
 let uploadedPhotoImg = null;
 let renderLoopRunning = false;
+let fillLightMode = 'off'; // 'off' | 'warm' | 'pink'
+let showRuleOfThirdsGrid = false;
+let cameraExposure = 0; // -20 to +35 (%)
 
 // Filter, Theme & Timer State
 let currentFilter = 'original';
+let filterIntensity = 100; // 0 to 100 (%)
 let currentTheme = 'ikea_tag';
 let timerSeconds = 3;
 let isCountingDown = false;
 let isAutoSequence = false;
+let countdownTimerId = null;
+let fourCutStepTimerId = null;
 
 // AR Belly-Shark Headgear & Persistent Multi-Face Tracker State
 let sharkHeadgearEnabled = false;
@@ -55,6 +61,9 @@ let selectedLiveStickerId = null;
 
 // Editor Stickers, Export & Tool Drawer State
 let activeEditorTab = null;
+let activeStickerCategory = 'all'; // 'all' | 'xmas' | 'shark' | 'y2k'
 let editorStickers = [];
+let stickerUndoStack = [];
 let selectedStickerId = null;
+let swapSourceSlotIdx = null;
 let latestExportBlob = null;

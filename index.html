@@ -175,6 +175,9 @@
         <!-- 1. EDGE-TO-EDGE FULL-SCREEN LIVE CAMERA CANVAS -->
         <canvas id="cameraCanvas"></canvas>
 
+        <!-- 1B. SELFIE SCREEN RING FILL-LIGHT OVERLAY (Snow / Ulike Style) -->
+        <div id="screenFillLightOverlay" class="hidden absolute inset-0 pointer-events-none z-10 transition-all duration-300"></div>
+
         <!-- 2. CENTER SHARK POSE COACH OVERLAY (Dead-Center in Huge Viewfinder) -->
         <div id="centerOverlay" class="absolute pointer-events-none z-10 flex items-center justify-center" style="top: 46%; left: 50%; transform: translate(-50%, -50%); width: min(88vw, 420px); height: min(56dvh, 420px);">
             <div id="centerOverlayInner" class="w-full h-full flex items-center justify-center transition-transform duration-150" style="opacity: 0.72; transform: scale(1);">
@@ -197,6 +200,7 @@
 
                 <!-- Right: Compact Circular Icon Buttons -->
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button id="btnTopFillLight" onclick="cycleFillLight()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="柔光補光燈">💡</button>
                     <button id="btnTopMirror" onclick="toggleMirror()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="鏡像翻轉">🪞</button>
                     <button id="btnTopFlip" onclick="switchCameraFacing()" class="glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform" title="切換前後鏡頭">🔄</button>
                     <button onclick="cycleVoiceCoach()" class="glass-pill h-7 sm:h-8 px-2 rounded-full text-white text-[10px] sm:text-xs font-black flex items-center justify-center gap-0.5 active:scale-90 transition-transform" title="切換語音指導語言">
@@ -319,6 +323,14 @@
                         <span id="ovScaleLabel" class="text-[11px] font-black text-ikeaYellow w-9 text-right">100%</span>
                     </div>
                 </div>
+                <div class="flex items-center gap-2 bg-black/35 rounded-xl p-2 border border-white/10">
+                    <button type="button" id="btnGridToggle" onclick="toggleRuleOfThirdsGrid()" data-i18n="gridBtn" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-black bg-white/15 text-white transition-all">⊞ 九宮格</button>
+                    <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                        <span data-i18n="exposureLabel" class="text-[11px] font-bold shrink-0">☀️ 亮度</span>
+                        <input type="range" id="camExposureSlider" min="-20" max="35" value="0" oninput="updateCameraExposure()" class="flex-1 min-w-0 accent-ikeaYellow">
+                        <button type="button" id="camExposureLabel" onclick="resetCameraExposure()" title="點擊重設亮度" class="text-[11px] font-black text-ikeaYellow w-10 text-right shrink-0">0%</button>
+                    </div>
+                </div>
             </div>
 
             <!-- TAB 4: TRILINGUAL VOICE COACH (CANTONESE / MANDARIN / ENGLISH) & POSE TIPS -->
@@ -390,12 +402,13 @@
             </div>
         </div>
 
-        <!-- Countdown Overlay -->
+        <!-- Countdown Overlay (with 1-Tap Cancel Button!) -->
         <div id="countdownOverlay" class="hidden absolute inset-0 bg-black/35 backdrop-blur-[2px] z-40 flex-col items-center justify-center pointer-events-none">
             <div id="countdownSlotPill" class="hidden bg-ikeaBlue text-ikeaYellow border-2 border-ikeaYellow px-4 py-1 rounded-full text-sm font-black mb-2 shadow-lg">
                 第 1 / 4 格
             </div>
             <div id="countdownNumber" class="text-8xl font-black text-ikeaYellow drop-shadow-[0_6px_0_#0058A3] animate-count-pop">3</div>
+            <button type="button" onclick="cancelCountdownCapture()" data-i18n="cancelShot" class="pointer-events-auto mt-6 px-5 py-2 rounded-full bg-black/65 hover:bg-black/80 text-white border border-white/35 text-xs font-black shadow-lg active:scale-95 transition-transform">✕ 取消拍攝</button>
         </div>
 
         <!-- White Shutter Flash -->
@@ -448,6 +461,12 @@
                     </div>
                 </div>
 
+                <!-- 4-Cut Photo Order Swap & Single-Slot Retake Strip (Photoism / Life4Cut Style) -->
+                <div id="editorFourCutSlotsWrap" class="hidden w-full bg-white/85 backdrop-blur-md border border-white rounded-2xl px-2.5 py-2 shadow-sm">
+                    <div data-i18n="slotSwapHint" class="text-[10px] font-black text-ikeaBlue/85 text-center mb-1.5">點兩張相可調換次序 · 撳 📷 逐格重影</div>
+                    <div id="editorFourCutSlots" class="grid grid-cols-4 gap-1.5"></div>
+                </div>
+
                 <!-- Direct Interactive Preview Canvas (9:16 IG Story) -->
                 <canvas id="editorCanvas" class="block mx-auto max-w-full lg:max-w-[440px] h-auto rounded-[24px] shadow-[0_14px_40px_rgba(0,24,60,0.45),0_0_24px_rgba(255,255,255,0.22)]"></canvas>
 
@@ -461,13 +480,15 @@
         <!-- Sticky Bottom Y2K Fading Frosted Editing Dock -->
         <div id="editorBottomDock" class="y2k-editor-dock sticky bottom-0 rounded-t-[28px] text-charcoal z-30" style="padding-bottom: max(10px, env(safe-area-inset-bottom));">
             <!-- Floating Selected Sticker Quick Controls (IG Story style) -->
-            <div id="selectedStickerControls" class="hidden absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1.5 whitespace-nowrap">
+            <div id="selectedStickerControls" class="hidden absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 z-30 glass-pill px-2.5 py-1.5 rounded-full text-white shadow-xl flex items-center gap-1 whitespace-nowrap">
                 <span data-i18n="stickerLabel" class="text-[11px] font-black text-ikeaYellow pl-1">貼紙：</span>
-                <button onclick="modifySelectedSticker('scale', 0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
-                <button onclick="modifySelectedSticker('scale', -0.16)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
-                <button onclick="modifySelectedSticker('rot', 15)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">↻</button>
-                <button onclick="deleteSelectedSticker()" class="px-2 py-1 rounded-full bg-coralAccent text-white font-black text-xs active:scale-90">🗑️</button>
-                <button onclick="deselectEditorSticker()" class="px-2 py-1 rounded-full bg-ikeaYellow text-ikeaBlue font-black text-xs active:scale-90">✓</button>
+                <button onclick="modifySelectedSticker('scale', 0.16)" title="放大" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➕</button>
+                <button onclick="modifySelectedSticker('scale', -0.16)" title="縮小" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">➖</button>
+                <button onclick="modifySelectedSticker('rot', 15)" title="旋轉" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">↻</button>
+                <button onclick="duplicateSelectedSticker()" title="複製貼紙" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">⧉</button>
+                <button onclick="bringSelectedStickerToFront()" title="置頂" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 font-black text-xs active:scale-90">⬆️</button>
+                <button onclick="deleteSelectedSticker()" title="刪除" class="px-2 py-1 rounded-full bg-coralAccent text-white font-black text-xs active:scale-90">🗑️</button>
+                <button onclick="deselectEditorSticker()" title="完成" class="px-2 py-1 rounded-full bg-ikeaYellow text-ikeaBlue font-black text-xs active:scale-90">✓</button>
             </div>
 
             <!-- Draggable Pull Handle + 4-Tab Bar (TOP layer of bottom dock) -->
@@ -488,19 +509,31 @@
                 <div class="flex items-center justify-between mb-2">
                     <span id="editorDrawerTitle" class="text-xs font-black text-ikeaBlue truncate pr-2">🦈 點選貼紙（上下拉動可調高度）</span>
                     <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="btnUndoEditorSticker" onclick="undoEditorSticker()" data-i18n="undoBtn" class="hidden px-2 py-0.5 rounded-full bg-white/85 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">↩️ 復原</button>
                         <button id="btnClearEditorStickers" onclick="clearAllStickers()" data-i18n="clearSimple" class="text-[11px] font-black text-pink-500 hover:text-coralAccent">清空</button>
                         <button id="btnExpandEditorDrawer" onclick="toggleEditorDrawerSize()" class="px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">▴ 拉高</button>
                         <button onclick="closeEditorToolDrawer()" data-i18n="collapseBtn" class="px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-ikeaBlue border border-ikeaBlue/15 text-[11px] font-black shadow-sm">▾ 收起</button>
                     </div>
                 </div>
 
-                <!-- Panel 1: 12 Real Vector Stickers (Full Sticker Sheet Grid) -->
+                <!-- Panel 1: 24 Real Vector Stickers with Category Pills -->
                 <div id="edPanel-sticker" class="hidden">
+                    <div id="stickerCatBar" class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-2">
+                        <button type="button" id="stickerCatBtn-all" onclick="setStickerCategory('all')" data-i18n="catAll" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-ikeaBlue text-ikeaYellow shadow-sm transition-all">✨ 全部 (24)</button>
+                        <button type="button" id="stickerCatBtn-xmas" onclick="setStickerCategory('xmas')" data-i18n="catXmas" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-white/80 text-ikeaBlue/80 border border-ikeaBlue/15 hover:bg-white transition-all">🎄 聖誕</button>
+                        <button type="button" id="stickerCatBtn-shark" onclick="setStickerCategory('shark')" data-i18n="catShark" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-white/80 text-ikeaBlue/80 border border-ikeaBlue/15 hover:bg-white transition-all">🦈 鯊魚</button>
+                        <button type="button" id="stickerCatBtn-y2k" onclick="setStickerCategory('y2k')" data-i18n="catY2k" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-white/80 text-ikeaBlue/80 border border-ikeaBlue/15 hover:bg-white transition-all">💖 Y2K</button>
+                    </div>
                     <div id="stickerPickerGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 pb-1"></div>
                 </div>
 
-                <!-- Panel 2: 8 Pixel Filters (Visual Preview Grid) -->
+                <!-- Panel 2: 8 Pixel Filters (Visual Preview Grid + Adjustable Intensity Slider) -->
                 <div id="edPanel-filter" class="hidden">
+                    <div id="filterIntensityBar" class="hidden mb-2 flex items-center gap-2 bg-white/85 border border-ikeaBlue/12 rounded-xl px-2.5 py-1.5 shadow-sm">
+                        <span data-i18n="filterStrength" class="text-[11px] font-black text-ikeaBlue shrink-0">🎚️ 濾鏡強度</span>
+                        <input type="range" id="filterIntensitySlider" min="0" max="100" value="100" oninput="updateFilterIntensity()" class="flex-1 min-w-0 accent-[#FF4D9D]">
+                        <span id="filterIntensityLabel" class="text-[11px] font-black text-[#E11D74] w-9 text-right shrink-0">100%</span>
+                    </div>
                     <div id="editorFilterGrid" class="grid grid-cols-4 gap-2 pb-1"></div>
                 </div>
 
@@ -641,16 +674,16 @@
         <span id="toastText">提示</span>
     </div>
 
-    <script src="js/data.js?v=20261213j"></script>
-    <script src="js/state.js?v=20261212z"></script>
-    <script src="js/i18n.js?v=20261213f"></script>
-    <script src="js/ui-nav.js?v=20261213a"></script>
+    <script src="js/data.js?v=20261213k"></script>
+    <script src="js/state.js?v=20261213k"></script>
+    <script src="js/i18n.js?v=20261213k"></script>
+    <script src="js/ui-nav.js?v=20261213k"></script>
     <script src="js/pose-coach.js?v=20261213b"></script>
-    <script src="js/stickers.js?v=20261213j"></script>
+    <script src="js/stickers.js?v=20261213k"></script>
     <script src="js/ar-headgear.js?v=20261212z"></script>
-    <script src="js/filters-capture.js?v=20261213d"></script>
-    <script src="js/camera.js?v=20261213c"></script>
-    <script src="js/editor.js?v=20261213h"></script>
+    <script src="js/filters-capture.js?v=20261213k"></script>
+    <script src="js/camera.js?v=20261213k"></script>
+    <script src="js/editor.js?v=20261213k"></script>
     <script src="js/main.js?v=20261212z"></script>
 </body>
 </html>

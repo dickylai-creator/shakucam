@@ -71,20 +71,26 @@ function returnToCamera() {
 
 function openEditor() {
     closeDrawer();
+    swapSourceSlotIdx = null;
     document.body.classList.remove('camera-locked');
     document.getElementById('cameraScreen').classList.add('hidden');
     document.getElementById('editorScreen').classList.remove('hidden');
     document.getElementById('editorScreen').classList.add('flex');
 
     document.getElementById('editorLayoutBar').classList.toggle('hidden', appMode !== 'fourcut');
+    const slotsWrap = document.getElementById('editorFourCutSlotsWrap');
+    if (slotsWrap) slotsWrap.classList.toggle('hidden', appMode !== 'fourcut');
     document.getElementById('editorScoreNum').textContent = Math.floor(Math.random() * 5) + 95;
     const review = getRandomReview();
     document.getElementById('editorReviewPill').textContent = `${t('reviewPrefix')}${review}`;
 
     switchEditorTab('sticker', true);
+    if (typeof syncFilterIntensityUI === 'function') syncFilterIntensityUI();
     renderEditorFilterButtons();
     renderEditorThemeButtons();
     renderStickerPicker();
+    if (typeof renderEditorFourCutSlots === 'function') renderEditorFourCutSlots();
+    if (typeof updateStickerUndoUI === 'function') updateStickerUndoUI();
     updateLayoutButtonsUI();
     renderEditorCanvas(true);
     window.scrollTo(0, 0);

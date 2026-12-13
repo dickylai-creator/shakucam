@@ -99,6 +99,85 @@ function updateCameraStatusBadge() {
     }
 }
 
+function triggerHaptic(ms = 12) {
+    try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(ms);
+        }
+    } catch (e) {}
+}
+
+function cycleFillLight() {
+    const order = ['off', 'warm', 'pink'];
+    fillLightMode = order[(order.indexOf(fillLightMode) + 1) % order.length];
+    const ov = document.getElementById('screenFillLightOverlay');
+    const btn = document.getElementById('btnTopFillLight');
+    if (ov) {
+        if (fillLightMode === 'off') {
+            ov.classList.add('hidden');
+            ov.style.boxShadow = 'none';
+        } else if (fillLightMode === 'warm') {
+            ov.classList.remove('hidden');
+            ov.style.boxShadow = 'inset 0 0 0 18px rgba(255, 250, 235, 0.92), inset 0 0 60px 26px rgba(255, 244, 212, 0.52)';
+        } else {
+            ov.classList.remove('hidden');
+            ov.style.boxShadow = 'inset 0 0 0 18px rgba(255, 226, 240, 0.92), inset 0 0 60px 26px rgba(255, 194, 226, 0.52)';
+        }
+    }
+    if (btn) {
+        btn.className = fillLightMode === 'off'
+            ? 'glass-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full text-white text-xs sm:text-sm flex items-center justify-center active:scale-90 transition-transform'
+            : (fillLightMode === 'warm'
+                ? 'w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFFBEB] text-amber-600 border-2 border-ikeaYellow text-xs sm:text-sm flex items-center justify-center shadow-lg active:scale-90 transition-transform'
+                : 'w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFE4F0] text-pink-600 border-2 border-[#FF4D9D] text-xs sm:text-sm flex items-center justify-center shadow-lg active:scale-90 transition-transform');
+    }
+    triggerHaptic(10);
+    const toastKey = fillLightMode === 'warm' ? 'toastFillWarm' : (fillLightMode === 'pink' ? 'toastFillPink' : 'toastFillOff');
+    showToast(t(toastKey), fillLightMode === 'pink' ? '🌸' : '💡');
+}
+
+function toggleRuleOfThirdsGrid() {
+    showRuleOfThirdsGrid = !showRuleOfThirdsGrid;
+    const btn = document.getElementById('btnGridToggle');
+    if (btn) {
+        btn.className = showRuleOfThirdsGrid
+            ? 'shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-ikeaYellow text-ikeaBlue shadow transition-all'
+            : 'shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-white/15 text-white transition-all';
+    }
+    triggerHaptic(10);
+    showToast(showRuleOfThirdsGrid ? t('toastGridOn') : t('toastGridOff'), '#️⃣');
+}
+
+function updateCameraExposure() {
+    const slider = document.getElementById('camExposureSlider');
+    if (!slider) return;
+    cameraExposure = Number(slider.value) || 0;
+    const label = document.getElementById('camExposureLabel');
+    if (label) label.textContent = `${cameraExposure > 0 ? '+' : ''}${cameraExposure}%`;
+}
+
+function resetCameraExposure() {
+    cameraExposure = 0;
+    const slider = document.getElementById('camExposureSlider');
+    const label = document.getElementById('camExposureLabel');
+    if (slider) slider.value = 0;
+    if (label) label.textContent = '0%';
+}
+
+function drawRuleOfThirdsGrid(ctx, cw, ch) {
+    const box = appMode === 'fourcut' ? getFourCutCropRect(cw, ch) : { x: 0, y: 0, w: cw, h: ch };
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+    ctx.lineWidth = 1.2;
+    for (let i = 1; i <= 2; i++) {
+        const gx = Math.round(box.x + (box.w * i) / 3) + 0.5;
+        const gy = Math.round(box.y + (box.h * i) / 3) + 0.5;
+        ctx.beginPath(); ctx.moveTo(gx, box.y); ctx.lineTo(gx, box.y + box.h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(box.x, gy); ctx.lineTo(box.x + box.w, gy); ctx.stroke();
+    }
+    ctx.restore();
+}
+
 function toggleMirror() {
     isMirrored = !isMirrored;
     showToast(isMirrored ? '已開啟鏡像自拍' : '已關閉鏡像', '🪞');
@@ -192,6 +271,9 @@ function drawDemoStudioToCanvas(ctx, cw, ch, t) {
 function drawCameraSourceToCanvas(ctx, cw, ch, now, runFaceDetect = false) {
     const t = now / 1000;
 
+    const expFactor = 1 + (cameraExposure || 0) / 100;
+    const useExpFilter = Math.abs(expFactor - 1) > 0.005;
+
     if (isCameraActive) {
         const video = document.getElementById('cameraVideo');
         if (video.readyState >= 2 && video.videoWidth > 0) {
@@ -199,6 +281,7 @@ function drawCameraSourceToCanvas(ctx, cw, ch, now, runFaceDetect = false) {
             const dw = video.videoWidth * scale, dh = video.videoHeight * scale;
             const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
             ctx.save();
+            if (useExpFilter && 'filter' in ctx) ctx.filter = `brightness(${expFactor.toFixed(2)})`;
             if (isMirrored) { ctx.translate(cw, 0); ctx.scale(-1, 1); }
             ctx.drawImage(video, dx, dy, dw, dh);
             ctx.restore();
@@ -207,7 +290,10 @@ function drawCameraSourceToCanvas(ctx, cw, ch, now, runFaceDetect = false) {
         const scale = Math.max(cw / uploadedPhotoImg.width, ch / uploadedPhotoImg.height);
         const dw = uploadedPhotoImg.width * scale, dh = uploadedPhotoImg.height * scale;
         const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+        ctx.save();
+        if (useExpFilter && 'filter' in ctx) ctx.filter = `brightness(${expFactor.toFixed(2)})`;
         ctx.drawImage(uploadedPhotoImg, dx, dy, dw, dh);
+        ctx.restore();
         if (uploadedPhotoFaces.length > 0) {
             trackedFaces = uploadedPhotoFaces.map(f => ({
                 cx: dx + f.nx * dw,
@@ -322,9 +408,9 @@ function startRenderLoop() {
 
             drawCameraSourceToCanvas(ctx, cw, ch, now, true);
 
-            // Apply real pixel-level filter on live viewfinder
+            // Apply real pixel-level filter on live viewfinder (respecting filter intensity!)
             if (currentFilter !== 'original') {
-                applyPixelFilter(ctx, cw, ch, currentFilter);
+                applyPixelFilter(ctx, cw, ch, currentFilter, filterIntensity);
             }
 
             // AR Belly-Shark Headgear (depth-sorted far-to-near so back never overlaps front)
@@ -337,6 +423,11 @@ function startRenderLoop() {
             liveStickers.forEach(st => {
                 drawStickerVector(ctx, st, cw, ch, st.id === selectedLiveStickerId, stickerAnimPhase);
             });
+
+            // Optional Rule-of-Thirds composition grid (viewfinder only, never baked into photo!)
+            if (showRuleOfThirdsGrid) {
+                drawRuleOfThirdsGrid(ctx, cw, ch);
+            }
 
             // Show exact 4:3 landscape crop frame in 人生四格 mode
             if (appMode === 'fourcut') {

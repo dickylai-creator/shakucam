@@ -87,8 +87,29 @@ function renderEditorFilterButtons() {
     }).join('');
 }
 
+function syncFilterIntensityUI() {
+    const bar = document.getElementById('filterIntensityBar');
+    const slider = document.getElementById('filterIntensitySlider');
+    const label = document.getElementById('filterIntensityLabel');
+    if (bar) bar.classList.toggle('hidden', currentFilter === 'original');
+    if (slider) slider.value = filterIntensity;
+    if (label) label.textContent = `${filterIntensity}%`;
+}
+
+function updateFilterIntensity() {
+    const slider = document.getElementById('filterIntensitySlider');
+    if (!slider) return;
+    filterIntensity = Math.max(0, Math.min(100, Number(slider.value) || 0));
+    const label = document.getElementById('filterIntensityLabel');
+    if (label) label.textContent = `${filterIntensity}%`;
+    if (!document.getElementById('editorScreen').classList.contains('hidden')) {
+        renderEditorCanvas(true);
+    }
+}
+
 function setFilter(filterId) {
     currentFilter = filterId;
+    syncFilterIntensityUI();
     renderDrawerFilterStrip();
     if (!document.getElementById('editorScreen').classList.contains('hidden')) {
         renderEditorFilterButtons();
@@ -96,14 +117,16 @@ function setFilter(filterId) {
     }
 }
 
-function applyPixelFilter(ctx, width, height, filterId) {
-    if (filterId === 'original') return;
+function applyPixelFilter(ctx, width, height, filterId, intensity = 100) {
+    if (filterId === 'original' || intensity <= 0) return;
+    const mix = Math.max(0, Math.min(1, intensity / 100));
     const imgData = ctx.getImageData(0, 0, width, height);
     const d = imgData.data;
     const clamp = v => (v < 0 ? 0 : v > 255 ? 255 : v);
 
     for (let i = 0; i < d.length; i += 4) {
-        let r = d[i], g = d[i + 1], b = d[i + 2];
+        const or = d[i], og = d[i + 1], ob = d[i + 2];
+        let r = or, g = og, b = ob;
         if (filterId === 'soft_light') {
             // IG Soft Light Step 1: Lifted dreamy shadows + warm creamy portrait highlight glow
             const lum = 0.299 * r + 0.587 * g + 0.114 * b;
@@ -137,9 +160,9 @@ function applyPixelFilter(ctx, width, height, filterId) {
             g = (lum + (g - lum) * 1.48 - 128) * 1.12 + 132;
             b = (lum + (b - lum) * 1.48 - 128) * 1.12 + 132;
         }
-        d[i] = clamp(r);
-        d[i + 1] = clamp(g);
-        d[i + 2] = clamp(b);
+        d[i] = clamp(mix < 1 ? (or + (r - or) * mix) : r);
+        d[i + 1] = clamp(mix < 1 ? (og + (g - og) * mix) : g);
+        d[i + 2] = clamp(mix < 1 ? (ob + (b - ob) * mix) : b);
     }
     ctx.putImageData(imgData, 0, 0);
 
@@ -163,14 +186,12 @@ function applyPixelFilter(ctx, width, height, filterId) {
 
                 ctx.save();
                 ctx.imageSmoothingEnabled = true;
-                // True Soft Light pass gives creamy luminous depth
                 ctx.globalCompositeOperation = 'soft-light';
-                ctx.globalAlpha = 0.46;
+                ctx.globalAlpha = 0.46 * mix;
                 ctx.drawImage(_softLightBlurCanvas, 0, 0, blurW, blurH, 0, 0, width, height);
 
-                // Subtle Screen bloom pass adds IG dreamy airbrushed highlight glow
                 ctx.globalCompositeOperation = 'screen';
-                ctx.globalAlpha = 0.16;
+                ctx.globalAlpha = 0.16 * mix;
                 ctx.drawImage(_softLightBlurCanvas, 0, 0, blurW, blurH, 0, 0, width, height);
                 ctx.restore();
             }
@@ -237,8 +258,22 @@ function playShutterSound() {
 function stopAutoSequence() {
     isAutoSequence = false;
     isCountingDown = false;
-    document.getElementById('countdownOverlay').classList.add('hidden');
-    document.getElementById('countdownOverlay').classList.remove('flex');
+    clearTimeout(countdownTimerId);
+    clearTimeout(fourCutStepTimerId);
+    countdownTimerId = null;
+    fourCutStepTimerId = null;
+    const ov = document.getElementById('countdownOverlay');
+    if (ov) {
+        ov.classList.add('hidden');
+        ov.classList.remove('flex');
+    }
+}
+
+function cancelCountdownCapture() {
+    stopAutoSequence();
+    if (typeof stopAllVoiceOutput === 'function') stopAllVoiceOutput();
+    if (typeof triggerHaptic === 'function') triggerHaptic(15);
+    showToast(t('toastCancelled'), '✋');
 }
 
 function startAutoFourCutSequence() {
@@ -267,32 +302,33 @@ function runNextFourCutShot() {
                     }, 320);
                 }
                 activeSlotIndex++;
-                setTimeout(runNextFourCutShot, voiceEnabled ? 1750 : 950);
+                fourCutStepTimerId = setTimeout(runNextFourCutShot, voiceEnabled ? 1750 : 950);
             } else {
                 isAutoSequence = false;
                 if (voiceEnabled) {
                     setTimeout(() => speakCoachCommand('allDone'), 260);
                 }
                 showToast(t('toastFourCutDone'), '🎞️');
-                setTimeout(openEditor, 850);
+                fourCutStepTimerId = setTimeout(openEditor, 850);
             }
         });
     };
 
     if (!voiceEnabled) {
-        setTimeout(startShotCountdown, 150);
+        fourCutStepTimerId = setTimeout(startShotCountdown, 150);
         return;
     }
 
     // Let iPhone finish reading the pose announcement before starting "3, 2, 1" (avoids iOS cancel() bug)
     let started = false;
     const goOnce = () => {
-        if (started) return;
+        if (started || !isAutoSequence) return;
         started = true;
         clearTimeout(safetyTimer);
-        setTimeout(startShotCountdown, 220);
+        fourCutStepTimerId = setTimeout(startShotCountdown, 220);
     };
     const safetyTimer = setTimeout(goOnce, 2600);
+    fourCutStepTimerId = safetyTimer;
     speakCoachCommand('shotStart', { num: activeSlotIndex + 1, pose: getPoseSpokenName(pose) }, false, { onDone: goOnce });
 }
 
@@ -353,11 +389,12 @@ function runCountdownAndCapture(onDone) {
             playCountdownTone(false);
             if (voiceEnabled) speakCoachCommand('countdown', { n: count }, false, { silentCaption: true });
             count--;
-            setTimeout(tick, 1020);
+            countdownTimerId = setTimeout(tick, 1020);
         } else {
             playCountdownTone(true);
             if (voiceEnabled) speakCoachCommand('cheese', {}, false, { silentCaption: true });
-            setTimeout(() => {
+            countdownTimerId = setTimeout(() => {
+                if (!isCountingDown) return;
                 ov.classList.add('hidden');
                 ov.classList.remove('flex');
                 isCountingDown = false;
@@ -371,48 +408,63 @@ function runCountdownAndCapture(onDone) {
 
 function captureCurrentFrame() {
     playShutterSound();
+    if (typeof triggerHaptic === 'function') triggerHaptic(18);
     const flash = document.getElementById('shutterFlash');
     flash.classList.remove('animate-flash');
     void flash.offsetWidth;
     flash.classList.add('animate-flash');
 
-    // Render an unfiltered frame (+ optional AR headgear) so filters are applied once in the editor
+    // Render an HD unfiltered frame (+ optional AR headgear & live stickers) so filters apply once in editor
     const camCanvas = document.getElementById('cameraCanvas');
+    const baseW = camCanvas.width || 720;
+    const baseH = camCanvas.height || 1280;
+    const maxEdge = Math.max(baseW, baseH);
+    const hdScale = maxEdge > 0 ? Math.min(1.65, 1360 / maxEdge) : 1;
+    const capW = Math.round(baseW * hdScale);
+    const capH = Math.round(baseH * hdScale);
+
     const cleanFrame = document.createElement('canvas');
-    cleanFrame.width = camCanvas.width;
-    cleanFrame.height = camCanvas.height;
+    cleanFrame.width = capW;
+    cleanFrame.height = capH;
     const cctx = cleanFrame.getContext('2d');
-    drawCameraSourceToCanvas(cctx, cleanFrame.width, cleanFrame.height, performance.now(), false);
+    drawCameraSourceToCanvas(cctx, capW, capH, performance.now(), false);
     if (sharkHeadgearEnabled) {
-        drawLayeredSharkHeadgears(cctx, trackedFaces, headgearStyle, headgearScale, headgearOffsetY, cleanFrame.width, cleanFrame.height);
+        const scaledFaces = trackedFaces.map(f => ({
+            cx: f.cx * hdScale,
+            cy: f.cy * hdScale,
+            w: f.w * hdScale,
+            h: f.h * hdScale,
+            roll: f.roll || 0
+        }));
+        drawLayeredSharkHeadgears(cctx, scaledFaces, headgearStyle, headgearScale, headgearOffsetY * hdScale, capW, capH);
     }
 
     // Include live on-screen stickers cleanly without selection outline
     liveStickers.forEach(st => {
-        drawStickerVector(cctx, st, cleanFrame.width, cleanFrame.height, false);
+        drawStickerVector(cctx, st, capW, capH, false);
     });
 
     const raw = document.createElement('canvas');
     if (appMode === 'fourcut') {
-        // Capture the exact 4:3 landscape window shown inside the viewfinder mask
-        const crop = getFourCutCropRect(cleanFrame.width, cleanFrame.height);
-        raw.width = 800;
-        raw.height = 600;
+        // Capture the exact 4:3 landscape window shown inside the viewfinder mask at HD 960x720
+        const crop = getFourCutCropRect(capW, capH);
+        raw.width = 960;
+        raw.height = 720;
         const rctx = raw.getContext('2d');
-        rctx.drawImage(cleanFrame, crop.x, crop.y, crop.w, crop.h, 0, 0, 800, 600);
+        rctx.drawImage(cleanFrame, crop.x, crop.y, crop.w, crop.h, 0, 0, 960, 720);
 
         if (keepSharkInPhoto) {
             rctx.save();
             rctx.globalAlpha = Math.max(0.88, overlayOpacity);
-            drawPureCanvasShark(rctx, 400, 300, 150 * overlayScale, currentPoseId === 'king' ? 'cool' : 'normal');
+            drawPureCanvasShark(rctx, 480, 360, 180 * overlayScale, currentPoseId === 'king' ? 'cool' : 'normal');
             rctx.restore();
         }
     } else {
-        // Single mode preserves full viewfinder aspect ratio (portrait stays portrait)
-        const longSide = 960;
-        const scale = longSide / Math.max(cleanFrame.width, cleanFrame.height);
-        raw.width = Math.round(cleanFrame.width * scale);
-        raw.height = Math.round(cleanFrame.height * scale);
+        // Single mode preserves full viewfinder aspect ratio at crisp Retina HD (1280px long side)
+        const longSide = 1280;
+        const scale = longSide / Math.max(capW, capH);
+        raw.width = Math.round(capW * scale);
+        raw.height = Math.round(capH * scale);
         const rctx = raw.getContext('2d');
         rctx.drawImage(cleanFrame, 0, 0, raw.width, raw.height);
 

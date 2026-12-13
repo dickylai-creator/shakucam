@@ -1357,10 +1357,58 @@ function drawStickerVector(ctx, sticker, canvasW, canvasH, isSelected, animPhase
     ctx.restore();
 }
 
+function syncStickerCategoryUI() {
+    ['all', 'xmas', 'shark', 'y2k'].forEach(cat => {
+        const btn = document.getElementById(`stickerCatBtn-${cat}`);
+        if (!btn) return;
+        const active = activeStickerCategory === cat;
+        btn.className = active
+            ? 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-ikeaBlue text-ikeaYellow shadow-sm transition-all'
+            : 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black bg-white/80 text-ikeaBlue/80 border border-ikeaBlue/15 hover:bg-white transition-all';
+    });
+}
+
+function setStickerCategory(cat) {
+    activeStickerCategory = cat || 'all';
+    syncStickerCategoryUI();
+    renderStickerPicker();
+}
+
+function pushStickerUndo() {
+    stickerUndoStack.push(editorStickers.map(s => ({ ...s })));
+    if (stickerUndoStack.length > 20) stickerUndoStack.shift();
+    updateStickerUndoUI();
+}
+
+function updateStickerUndoUI() {
+    const btn = document.getElementById('btnUndoEditorSticker');
+    if (!btn) return;
+    const onStickerTab = typeof activeEditorTab === 'undefined' || activeEditorTab === 'sticker';
+    btn.classList.toggle('hidden', !onStickerTab || stickerUndoStack.length === 0);
+}
+
+function undoEditorSticker() {
+    if (!stickerUndoStack.length) return;
+    editorStickers = stickerUndoStack.pop();
+    if (selectedStickerId && !editorStickers.some(s => s.id === selectedStickerId)) {
+        selectedStickerId = null;
+        const ctrl = document.getElementById('selectedStickerControls');
+        if (ctrl) ctrl.classList.add('hidden');
+    }
+    updateStickerUndoUI();
+    if (typeof triggerHaptic === 'function') triggerHaptic(8);
+    renderEditorCanvas(true);
+    if (typeof showToast === 'function' && typeof t === 'function') showToast(t('toastUndone'), '↩️');
+}
+
 function renderStickerPicker() {
     const el = document.getElementById('stickerPickerGrid');
     if (!el) return;
-    el.innerHTML = STICKER_CATALOG.map(s => {
+    syncStickerCategoryUI();
+    const list = activeStickerCategory === 'all'
+        ? STICKER_CATALOG
+        : STICKER_CATALOG.filter(s => s.cat === activeStickerCategory);
+    el.innerHTML = list.map(s => {
         const sname = getStickerName(s);
         const isAnim = Boolean(s.animated);
         return `
@@ -1378,6 +1426,7 @@ function renderStickerPicker() {
 }
 
 function addSticker(type) {
+    pushStickerUndo();
     const id = 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     // Drop sticker right into the currently visible vertical center of the preview
     let spawnY = 0.45;
@@ -1403,6 +1452,35 @@ function addSticker(type) {
     });
     selectedStickerId = id;
     document.getElementById('selectedStickerControls').classList.remove('hidden');
+    if (typeof triggerHaptic === 'function') triggerHaptic(8);
+    renderEditorCanvas(true);
+}
+
+function duplicateSelectedSticker() {
+    const st = editorStickers.find(s => s.id === selectedStickerId);
+    if (!st) return;
+    pushStickerUndo();
+    const id = 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const clone = {
+        ...st,
+        id,
+        x: Math.min(0.92, st.x + 0.045),
+        y: Math.min(0.92, st.y + 0.035)
+    };
+    editorStickers.push(clone);
+    selectedStickerId = id;
+    if (typeof triggerHaptic === 'function') triggerHaptic(8);
+    renderEditorCanvas(true);
+    if (typeof showToast === 'function' && typeof t === 'function') showToast(t('toastDuplicated'), '⧉');
+}
+
+function bringSelectedStickerToFront() {
+    const idx = editorStickers.findIndex(s => s.id === selectedStickerId);
+    if (idx < 0 || idx === editorStickers.length - 1) return;
+    pushStickerUndo();
+    const [st] = editorStickers.splice(idx, 1);
+    editorStickers.push(st);
+    if (typeof triggerHaptic === 'function') triggerHaptic(8);
     renderEditorCanvas(true);
 }
 
@@ -1415,13 +1493,18 @@ function modifySelectedSticker(prop, delta) {
 }
 
 function deleteSelectedSticker() {
+    if (!selectedStickerId) return;
+    pushStickerUndo();
     editorStickers = editorStickers.filter(s => s.id !== selectedStickerId);
     selectedStickerId = null;
     document.getElementById('selectedStickerControls').classList.add('hidden');
+    if (typeof triggerHaptic === 'function') triggerHaptic(8);
     renderEditorCanvas(true);
 }
 
 function clearAllStickers() {
+    if (!editorStickers.length) return;
+    pushStickerUndo();
     editorStickers = [];
     selectedStickerId = null;
     document.getElementById('selectedStickerControls').classList.add('hidden');

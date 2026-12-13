@@ -144,6 +144,7 @@ function switchEditorTab(tab, forceOpen = false) {
     if (titleEl) titleEl.textContent = titles[tab] || '';
     const clearBtn = document.getElementById('btnClearEditorStickers');
     if (clearBtn) clearBtn.classList.toggle('hidden', tab !== 'sticker');
+    if (typeof updateStickerUndoUI === 'function') updateStickerUndoUI();
 
     ['sticker', 'filter', 'theme', 'price'].forEach(t => {
         document.getElementById(`edPanel-${t}`).classList.toggle('hidden', t !== tab);
@@ -2616,7 +2617,7 @@ function renderEditorCanvas(showSelectionUI = true, targetCanvas = null) {
             const containScale = Math.min(slot.w / src.width, slot.h / src.height);
             const dw = src.width * containScale, dh = src.height * containScale;
             tctx.drawImage(src, (slot.w - dw) / 2, (slot.h - dh) / 2, dw, dh);
-            applyPixelFilter(tctx, slot.w, slot.h, currentFilter);
+            applyPixelFilter(tctx, slot.w, slot.h, currentFilter, filterIntensity);
         } else {
             tctx.fillStyle = '#CBD5E1'; tctx.fillRect(0, 0, slot.w, slot.h);
         }
@@ -2742,4 +2743,83 @@ function copyFinalImageToClipboard() {
     } catch (e) {
         openSavePreviewModal();
     }
+}
+
+// ==========================================
+// 12B. 4-CUT EDITOR SLOT SWAP & SINGLE-SLOT RETAKE (Life4Cut / Photoism Style)
+// ==========================================
+function renderEditorFourCutSlots() {
+    const wrap = document.getElementById('editorFourCutSlotsWrap');
+    const grid = document.getElementById('editorFourCutSlots');
+    if (!wrap || !grid) return;
+    if (appMode !== 'fourcut') {
+        wrap.classList.add('hidden');
+        return;
+    }
+    wrap.classList.remove('hidden');
+
+    grid.innerHTML = [0, 1, 2, 3].map(idx => {
+        const src = capturedCanvases[idx];
+        const isPicked = swapSourceSlotIdx === idx;
+        let imgHtml = `<div class="w-full h-full flex items-center justify-center text-xs font-black text-slate-400 bg-slate-100">#${idx + 1}</div>`;
+        if (src) {
+            try {
+                const url = src.toDataURL('image/jpeg', 0.65);
+                imgHtml = `<img src="${url}" alt="#${idx + 1}" class="w-full h-full object-cover pointer-events-none">`;
+            } catch (e) {}
+        }
+        return `
+            <div onclick="onEditorSlotTap(${idx})" class="relative aspect-[4/3] rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95 ${
+                isPicked
+                    ? 'ring-2 ring-[#FF4D9D] scale-[1.03] shadow-md'
+                    : 'border border-ikeaBlue/20 hover:border-ikeaBlue/50 shadow-sm'
+            }">
+                ${imgHtml}
+                <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded-md text-[10px] font-black leading-none ${
+                    isPicked ? 'bg-[#FF4D9D] text-white' : 'bg-black/60 text-ikeaYellow'
+                }">#${idx + 1}</span>
+                <button type="button" onclick="event.stopPropagation(); retakeFourCutSlot(${idx});" title="重影呢格" class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-ikeaBlue/90 hover:bg-ikeaBlue text-ikeaYellow text-[11px] flex items-center justify-center shadow border border-white/60 active:scale-90">📷</button>
+            </div>
+        `;
+    }).join('');
+}
+
+function onEditorSlotTap(idx) {
+    if (appMode !== 'fourcut') return;
+    if (swapSourceSlotIdx === null) {
+        swapSourceSlotIdx = idx;
+        if (typeof triggerHaptic === 'function') triggerHaptic(8);
+        renderEditorFourCutSlots();
+        showToast(t('toastSwapPick', { n: idx + 1 }), '🔀');
+        return;
+    }
+    if (swapSourceSlotIdx === idx) {
+        swapSourceSlotIdx = null;
+        renderEditorFourCutSlots();
+        return;
+    }
+    const a = swapSourceSlotIdx;
+    const b = idx;
+    const tmpCanvas = capturedCanvases[a];
+    capturedCanvases[a] = capturedCanvases[b];
+    capturedCanvases[b] = tmpCanvas;
+
+    const tmpPose = fourCutPoses[a];
+    fourCutPoses[a] = fourCutPoses[b];
+    fourCutPoses[b] = tmpPose;
+
+    swapSourceSlotIdx = null;
+    if (typeof filterThumbCacheSrc !== 'undefined') filterThumbCacheSrc = null;
+    if (typeof triggerHaptic === 'function') triggerHaptic(14);
+    renderEditorFourCutSlots();
+    renderEditorFilterButtons();
+    renderEditorCanvas(true);
+    showToast(t('toastSwapped', { a: a + 1, b: b + 1 }), '🔀');
+}
+
+function retakeFourCutSlot(idx) {
+    swapSourceSlotIdx = null;
+    returnToCamera();
+    if (typeof selectSlot === 'function') selectSlot(idx);
+    showToast(t('toastRetakeSlot', { n: idx + 1 }), '📷');
 }
